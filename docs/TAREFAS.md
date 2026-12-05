@@ -60,3 +60,5 @@ O código fica em `fontes/frontend`.
 - **Chat x voz:** o `ARCHITECTURE.md` fala em chat; o Figma mostra o fluxo de voz, rascunho e confirmação. Vale o Figma.
 - **API:** mockada em `src/services/` até o backend ter os endpoints (`/api/mensagens`, `/api/rascunhos/{id}/confirmar`, `/api/me`).
 - **Figma:** o plano Starter tem limite de chamadas do MCP. Se esgotar, exportar os frames em PNG para `docs/design/`.
+- **Estado de erro (pendente, A2):** o design não tem cor nem estilo de erro. O `Input` mostra a mensagem abaixo do campo com `role="alert"` e `aria-invalid`, mas só com tokens existentes (borda `text-secondary`), sem cor de erro. Decidir com o design uma cor (por exemplo `--color-danger`) para campo, mensagem e toasts, e então atualizar `design-tokens.md`, `index.css` e `Input.tsx`. A A3 (Entrar e Criar Conta) é a primeira a precisar.
+- **Estado de foco (pendente, A2):** o design também não define foco. Valores provisórios: campos com `focus-within:border-mint` (escuro) ou `border-accent` (claro); botões e chips com `outline-2 outline-offset-2 outline-mint-mid`. Confirmar com o design e checar o contraste em fundo claro e escuro.
