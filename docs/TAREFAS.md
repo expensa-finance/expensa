@@ -28,7 +28,7 @@ O código fica em `fontes/frontend`.
 | A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Arthur | Feito | [#12](https://github.com/expensa-finance/expensa/pull/12) | Arthur, 2026-12-05 | 0.1, 0.3 |
 | A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | Em andamento | | | A1 |
 | B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Luca | A fazer | | | A1 |
-| B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Luca | A fazer | | | |
+| B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Luca | Em andamento | | | |
 
 ## Fase 2: entrada e voz
 
@@ -58,7 +58,11 @@ O código fica em `fontes/frontend`.
 - **Login com Google:** fora por ora. O backend planejado só tem e-mail e senha com sessão por cookie.
 - **Landing page ("Site Expensa"):** fora da fase 1. Confirmar se entra depois.
 - **Chat x voz:** o `ARCHITECTURE.md` fala em chat; o Figma mostra o fluxo de voz, rascunho e confirmação. Vale o Figma.
-- **API:** mockada em `src/services/` até o backend ter os endpoints (`/api/mensagens`, `/api/rascunhos/{id}/confirmar`, `/api/me`).
+- **API:** mockada com MSW em `src/mocks/` até o backend ter os endpoints. O contrato proposto pelo front está em [src/mocks/README.md](../fontes/frontend/src/mocks/README.md). Validar com o backend:
+  - rotas de autenticação: `POST /api/auth/login`, `/api/auth/cadastro` e `/api/auth/logout`;
+  - a transação ganha `formaPagamento`, `conta`, `dataHora` (data **com hora**: o design mostra "Hoje, 08:12") e `duracaoAudioSegundos`, campos que ainda não estão no modelo do `ARCHITECTURE.md`;
+  - erros no formato ProblemDetail do Spring (`detail`), com os erros de validação em `erros: { campo: mensagem }`;
+  - CSRF para SPA: o Spring precisa gravar o cookie `XSRF-TOKEN` já na primeira resposta (por exemplo, em `GET /api/me`) e aceitar o valor cru no header `X-XSRF-TOKEN`, como faz o `csrf.spa()` do Spring Security.
 - **Figma:** o plano Starter tem limite de chamadas do MCP. Se esgotar, exportar os frames em PNG para `docs/design/`.
 - **Estado de erro (pendente, A2):** o design não tem cor nem estilo de erro. O `Input` mostra a mensagem abaixo do campo com `role="alert"` e `aria-invalid`, mas só com tokens existentes (borda `text-secondary`), sem cor de erro. Decidir com o design uma cor (por exemplo `--color-danger`) para campo, mensagem e toasts, e então atualizar `design-tokens.md`, `index.css` e `Input.tsx`. A A3 (Entrar e Criar Conta) é a primeira a precisar.
 - **Estado de foco (pendente, A2):** o design também não define foco. Valores provisórios: campos com `focus-within:border-mint` (escuro) ou `border-accent` (claro); botões e chips com `outline-2 outline-offset-2 outline-mint-mid`. Confirmar com o design e checar o contraste em fundo claro e escuro.

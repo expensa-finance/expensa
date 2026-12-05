@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from "react";
-import { formatarBRL } from "../../utils/formatters";
+import { formatarMoeda } from "../../utils/formatters";
 
 const sizes = {
   xs: "text-[12px]",
@@ -45,7 +45,7 @@ export function Money({
       className={`font-mono whitespace-nowrap tabular-nums ${light ? "font-normal" : "font-medium"} ${sizes[size]} ${tones[tone]} ${className}`}
       {...props}
     >
-      {formatarBRL(value, { centavos: cents })}
+      {formatarMoeda(value, { centavos: cents })}
     </span>
   );
 }
