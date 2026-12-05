@@ -2,7 +2,7 @@
 
 A arquitetura segue a ideia do professor: um servidor só, Docker Compose, fila no banco, worker separado e IA para entender o que o usuário mandou. O usuário conversa pelo **nosso frontend**, um chat web em React. Não há WhatsApp nem Evolution API.
 
-O Expensa é um **SaaS multi-tenant**: várias contas (uma família, um casal, uma pequena empresa) usam a mesma aplicação e o mesmo banco, e cada conta só enxerga os próprios dados. A seção 5 explica como isso funciona.
+O Expensa é um **SaaS de finanças pessoais**: cada pessoa assina e usa a própria conta. Todos os usuários compartilham a mesma aplicação e o mesmo banco, e cada um só enxerga os próprios dados. Não há contas compartilhadas (família ou empresa), então o próprio usuário é a unidade de isolamento. A seção 5 explica como isso funciona.
 
 Os diagramas usam [Mermaid](https://mermaid.js.org/). GitHub, GitLab, VS Code e IntelliJ desenham os diagramas direto do `.md`.
 
@@ -14,7 +14,7 @@ Os diagramas usam [Mermaid](https://mermaid.js.org/). GitHub, GitLab, VS Code e 
 | Backend | Java 25, Spring Boot 4.2, monólito modular |
 | Segurança | Spring Security, sessão com cookie, CSRF, RBAC em tabelas próprias, bcrypt |
 | Persistência | PostgreSQL 17, Spring Data JPA, Flyway |
-| Multi-tenant | Banco e schema compartilhados, coluna `tenant_id` em toda tabela de negócio, `@TenantId` do Hibernate, Row Level Security no Postgres |
+| Isolamento de dados | Banco compartilhado, coluna `usuario_id` em toda tabela do cliente, filtro pelo usuário logado em toda consulta, Row Level Security no Postgres (opcional) |
 | Fila | JobRunr, com a fila guardada no próprio Postgres |
 | IA | Spring AI com OpenAI ou Gemini (transcrição, extração de gasto, leitura de foto) |
 | PDF | Apache PDFBox |
@@ -36,7 +36,6 @@ flowchart TB
     subgraph API["Spring Boot 4.2 (perfil api)"]
         MSG["mensagem<br/>recebe e enfileira"]
         SEG["seguranca<br/>Spring Security + RBAC"]
-        TEN["tenant<br/>TenantContext"]
         ING["ingestao<br/>rascunhos"]
         TRX["transacao"]
         CAT["categoria"]
@@ -59,7 +58,6 @@ flowchart TB
     DASH -.-> REL
     DASH -.-> TRX
     LOGIN -.-> SEG
-    SEG -- "tenant do usuário logado" --> TEN
 
     MSG --> Q
     Q --> JOB
@@ -120,9 +118,9 @@ sequenceDiagram
 
     U->>FE: Grava o áudio
     FE->>API: POST /api/mensagens (multipart, cookie + CSRF)
-    API->>DB: Salva mensagem e enfileira job com tenantId (JobRunr)
+    API->>DB: Salva mensagem e enfileira job com usuarioId (JobRunr)
     API-->>FE: 202 Accepted { id }
-    W->>DB: Pega o job da fila e abre o TenantContext do tenantId
+    W->>DB: Pega o job da fila e abre o contexto do usuarioId
     W->>IA: Transcreve e extrai o gasto (JSON)
     W->>DB: Valida e grava rascunho
     loop a cada 1–2 s
@@ -141,44 +139,36 @@ O polling é a forma mais simples de entregar a resposta. Se sobrar tempo, dá p
 
 ```mermaid
 erDiagram
-    TENANT ||--o{ USUARIO : possui
-    TENANT ||--o{ CATEGORIA : possui
-    TENANT ||--o{ MENSAGEM : possui
-    TENANT ||--o{ TRANSACAO : possui
     ROLE ||--o{ USUARIO : define
+    USUARIO ||--o{ CATEGORIA : cria
     USUARIO ||--o{ MENSAGEM : envia
     USUARIO ||--o{ TRANSACAO : registra
     CATEGORIA ||--o{ TRANSACAO : classifica
     MENSAGEM |o--o| TRANSACAO : origina
 
-    TENANT {
-        uuid id PK
-        string nome
-        string plano "FREE ou PRO"
-        string status "ATIVO ou SUSPENSO"
-        timestamptz criado_em
-    }
     ROLE {
         bigint id PK
         string nome "ADMIN ou USUARIO"
     }
     USUARIO {
         bigint id PK
-        uuid tenant_id FK
         bigint role_id FK
-        string email UK "único na plataforma"
+        string nome
+        string email UK
         string senha_hash
+        string plano "FREE ou PRO"
+        string status "ATIVO ou SUSPENSO"
         int tentativas_falhas
         timestamptz bloqueado_ate
+        timestamptz criado_em
     }
     CATEGORIA {
         bigint id PK
-        uuid tenant_id FK
-        string nome "único por tenant"
+        bigint usuario_id FK "nulo = categoria padrão"
+        string nome
     }
     MENSAGEM {
         bigint id PK
-        uuid tenant_id FK
         bigint usuario_id FK
         string tipo "TEXTO, AUDIO, FOTO ou PDF"
         string status "PROCESSANDO, RASCUNHO, CONFIRMADA, ERRO"
@@ -186,7 +176,6 @@ erDiagram
     }
     TRANSACAO {
         bigint id PK
-        uuid tenant_id FK
         bigint usuario_id FK
         bigint categoria_id FK
         bigint mensagem_id FK "nulo se manual"
@@ -204,70 +193,73 @@ erDiagram
 - Bloqueio depois de 5 tentativas erradas.
 - CSRF com `CookieCsrfTokenRepository`, que o React lê e devolve no header.
 - Autorização por role: cada usuário tem uma `ROLE`, checada com `@PreAuthorize("hasRole('ADMIN')")`.
-  - `ADMIN`: dono da conta. Convida e remove usuários, gerencia categorias e vê os lançamentos de todo o tenant.
-  - `USUARIO`: registra e vê os próprios lançamentos.
-- Toda consulta filtra por `tenant_id` (automático, ver seção 5) e, para a role `USUARIO`, também por `usuario_id`. Isso impede que alguém acesse dados de outra conta ou de outro membro (IDOR).
+  - `USUARIO`: o cliente que assina o Expensa. Registra e consulta os próprios gastos.
+  - `ADMIN`: a equipe do Expensa. Gerencia planos, suspende contas e vê métricas de uso, sem acessar os lançamentos dos clientes.
+- Plano e status da assinatura ficam no próprio `usuario`.
+- Categorias: as padrão (Alimentação, Transporte...) têm `usuario_id` nulo e valem para todos. O usuário pode criar as suas, que só ele vê.
 
-## 5. Multi-tenant
+## 5. Isolamento entre usuários
 
-### Estratégia: banco compartilhado com `tenant_id`
+### Um banco, todos os usuários
 
-Existem três formas comuns de separar tenants:
+Todos os usuários ficam nas mesmas tabelas. O que separa os dados é a coluna `usuario_id`:
 
-| Estratégia | Isolamento | Custo e operação | Uso no Expensa |
-|---|---|---|---|
-| Um banco por tenant | Máximo | Alto: N bancos, N migrações | Não |
-| Um schema por tenant | Alto | Médio: Flyway roda N vezes | Não |
-| **Tabelas compartilhadas com `tenant_id`** | Garantido pela aplicação e pelo RLS | Baixo: um banco, uma migração | **Sim** |
+```
+transacao
+id | usuario_id | descricao   | valor
+1  | joao       | mercado     | 250.00
+2  | ana        | hambúrguer  |  40.00
+```
 
-A terceira opção cabe numa EC2 t3.small, escala para milhares de contas pequenas e é a mais comum em SaaS desse porte.
+Quando a Ana faz login, toda consulta passa a ter `where usuario_id = 'ana'`. Ela vê a linha 2 e nunca a linha 1.
 
-### Como o tenant é resolvido
+Um banco ou um schema por cliente só compensa quando há exigência legal de isolamento físico ou clientes muito grandes, o que não é o caso aqui. Se um dia surgir um plano família ou empresa, com várias pessoas na mesma conta, basta criar uma tabela `conta` e migrar.
+
+### Como o isolamento é garantido
 
 ```mermaid
 flowchart LR
     REQ["Requisição<br/>cookie de sessão"] --> SEC["Spring Security<br/>autentica o usuário"]
-    SEC --> CTX["TenantContext<br/>tenant_id do usuário"]
-    CTX --> HIB["Hibernate @TenantId<br/>filtra e preenche tenant_id"]
-    CTX --> RLS["SET LOCAL app.tenant_id<br/>no início da transação"]
-    HIB --> PG[("PostgreSQL<br/>políticas RLS")]
-    RLS --> PG
+    SEC --> CTX["UsuarioContext<br/>usuario_id da sessão"]
+    CTX --> REP["Repositórios<br/>findByIdAndUsuarioId"]
+    CTX -. "opcional" .-> RLS["SET LOCAL app.usuario_id<br/>no início da transação"]
+    REP --> PG[("PostgreSQL")]
+    RLS -.-> PG
 
-    JOB["Job JobRunr<br/>parâmetro tenantId"] --> CTX
+    JOB["Job JobRunr<br/>parâmetro usuarioId"] --> CTX
 ```
 
-1. **O `tenant_id` vem sempre do usuário logado.** Nunca vem de header, URL ou corpo da requisição, porque o cliente poderia trocar o valor.
-2. Um filtro depois da autenticação guarda o tenant num `TenantContext` (um `ScopedValue` do Java 25 ou um `ThreadLocal`) e o limpa no fim da requisição.
-3. **Hibernate `@TenantId`.** As entidades de negócio marcam o campo `tenantId` com `@TenantId`. Um `CurrentTenantIdentifierResolver` lê o `TenantContext`, e o Hibernate passa a acrescentar `where tenant_id = ?` em toda consulta e a preencher o campo em todo insert. Ninguém precisa lembrar de filtrar no repositório.
-4. **Row Level Security no Postgres, como segunda barreira.** Mesmo que alguém escreva uma query nativa sem filtro, o banco bloqueia:
+1. **O `usuario_id` vem sempre da sessão.** Nunca vem do corpo, da URL ou de um header, porque o cliente poderia trocar o valor e ler dados de outra pessoa (IDOR).
+2. Um filtro depois da autenticação guarda o id num `UsuarioContext` (um `ScopedValue` do Java 25 ou um `ThreadLocal`) e o limpa no fim da requisição.
+3. **Filtro em toda consulta.** Os métodos de repositório sempre recebem o usuário logado, como `findByIdAndUsuarioId` e `findAllByUsuarioIdAndDataBetween`. Os serviços leem o id do `UsuarioContext` e nunca chamam `findById` sozinho nas tabelas do cliente. Ao gravar, o serviço preenche o `usuario_id` com o mesmo valor.
+4. **Worker.** O job do JobRunr recebe o `usuarioId` como parâmetro. O worker abre o `UsuarioContext` com esse valor antes de processar e o fecha no fim.
+5. **Row Level Security (opcional).** Uma segunda barreira no próprio Postgres, para o caso de alguém escrever SQL nativo sem filtro:
 
    ```sql
    ALTER TABLE transacao ENABLE ROW LEVEL SECURITY;
    ALTER TABLE transacao FORCE ROW LEVEL SECURITY;
 
-   CREATE POLICY isolamento_tenant ON transacao
-       USING (tenant_id = current_setting('app.tenant_id')::uuid)
-       WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);
+   CREATE POLICY isolamento_usuario ON transacao
+       USING (usuario_id = current_setting('app.usuario_id')::bigint)
+       WITH CHECK (usuario_id = current_setting('app.usuario_id')::bigint);
    ```
 
-   A aplicação conecta com um usuário do Postgres que **não** é dono das tabelas. No início de cada transação ela roda `SET LOCAL app.tenant_id = '<uuid>'`. O `SET LOCAL` vale só para aquela transação, o que é seguro com o pool do HikariCP.
-5. **Worker.** O job do JobRunr recebe o `tenantId` como parâmetro. O worker abre o `TenantContext` com esse valor antes de processar e o fecha no fim.
+   A aplicação conecta com um usuário do Postgres que não é dono das tabelas e roda `SET LOCAL app.usuario_id = <id>` no início de cada transação.
 
 ### Regras no banco
 
-- `tenant_id uuid not null` com FK para `tenant` em `usuario`, `categoria`, `mensagem` e `transacao`. As tabelas `tenant` e `role` são globais.
-- O UUID do tenant não é sequencial, então não dá para adivinhar o id de outra conta.
-- Os índices começam pelo tenant: `(tenant_id, data)` em `transacao` e `(tenant_id, status)` em `mensagem`.
-- As restrições de unicidade incluem o tenant: `unique (tenant_id, nome)` em `categoria`. A exceção é `usuario.email`, que é único na plataforma para que o login só precise do e-mail.
-- As migrações Flyway rodam uma vez só, para todos os tenants.
+- `usuario_id bigint not null` com FK para `usuario` em `mensagem` e `transacao`. Em `categoria` a coluna aceita nulo, para as categorias padrão.
+- Os índices começam pelo usuário: `(usuario_id, data)` em `transacao` e `(usuario_id, status)` em `mensagem`.
+- Nome de categoria é único por usuário: `unique (usuario_id, nome)`.
+- `usuario.email` é único na plataforma.
 
-### Cadastro de uma nova conta (onboarding)
+### Cadastro (onboarding)
 
 1. A pessoa se cadastra no React.
-2. A API cria o `tenant`, o primeiro `usuario` com role `ADMIN` e as categorias padrão desse tenant, tudo numa transação.
-3. O `ADMIN` convida outros membros, que entram no mesmo tenant com role `USUARIO`.
+2. A API cria o `usuario` com role `USUARIO` e plano `FREE`.
+3. As categorias padrão já aparecem para ela, porque são globais.
 
 ### Testes de isolamento
 
-- Um teste de integração com Testcontainers cria dois tenants, grava dados nos dois e verifica que o tenant A não lê, não altera e não apaga nada do tenant B, tanto pela API quanto por query nativa (para validar o RLS).
-- Um teste que tenta `GET /api/transacoes/{id}` com o id de outro tenant precisa receber `404`.
+- Um teste de integração com Testcontainers cria dois usuários, grava dados nos dois e verifica que o usuário A não lê, não altera e não apaga nada do usuário B.
+- Um teste que tenta `GET /api/transacoes/{id}` com o id de uma transação de outro usuário precisa receber `404`.
