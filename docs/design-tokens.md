@@ -62,7 +62,7 @@ Implementado em `fontes/frontend/src/index.css` (`@theme` do Tailwind 4, tarefa 
 | Design | Token Tailwind | Exemplo de classe |
 |---|---|---|
 | `paper`, `card`, `tint`, `line` | `--color-paper`, `-card`, `-tint`, `-line` | `bg-paper`, `border-line` |
-| `text-primary` / `text-secondary` / `text-tertiary` | `--color-fg` / `-fg-muted` / `-fg-subtle` | `text-fg`, `text-fg-muted` |
+| `text-primary` / `text-secondary` / `text-tertiary` | `--color-text-primary` / `-text-secondary` / `-text-tertiary` | `text-text-primary`, `text-text-secondary` |
 | `ink`, `inkSoft` | `--color-ink`, `-ink-soft` | `bg-ink` |
 | `accent`, `accent-soft` | `--color-accent`, `-accent-soft` | `bg-accent` |
 | `dark`, `dark-soft` | `--color-dark`, `-dark-soft` | `bg-dark` |
@@ -73,4 +73,4 @@ Implementado em `fontes/frontend/src/index.css` (`@theme` do Tailwind 4, tarefa 
 | Raios 10 / 14 / 22 / 28 | `--radius-field` / `-control` / `-card` / `-panel` | `rounded-card` |
 | Sombras com brilho menta | `--shadow-mint-glow`, `-mint-glow-strong` | `shadow-mint-glow` |
 
-Pílulas usam `rounded-full`. Translúcidos sobre o escuro usam a opacidade do Tailwind (`border-white/10`, `bg-white/6`).
+Regra: nome do token = nome da variável do design em kebab-case. Áreas seguras do celular: `pt-safe` e `pb-safe` (utilitários em `index.css`). Pílulas usam `rounded-full`. Translúcidos sobre o escuro usam a opacidade do Tailwind (`border-white/10`, `bg-white/6`).

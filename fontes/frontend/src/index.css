@@ -7,7 +7,7 @@
 
 /*
  * Tokens de design do Expensa. Fonte: expensa_project.pen (ver docs/design-tokens.md).
- * Nomes de texto: fg = text-primary, fg-muted = text-secondary, fg-subtle = text-tertiary.
+ * O nome do token é o da variável do design, em kebab-case (paper, text-primary, ink-soft...).
  */
 @theme {
   --color-paper: #f2f2f0;
@@ -18,9 +18,9 @@
 
   --color-ink: #101311;
   --color-ink-soft: #1e2422;
-  --color-fg: #101311;
-  --color-fg-muted: #636a66;
-  --color-fg-subtle: #a8aeaa;
+  --color-text-primary: #101311;
+  --color-text-secondary: #636a66;
+  --color-text-tertiary: #a8aeaa;
 
   --color-accent: #17624b;
   --color-accent-soft: #dcede4;
@@ -48,10 +48,18 @@
   --shadow-mint-glow-strong: 0 10px 34px #6fd9ae59;
 }
 
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 @layer base {
   html {
     background-color: var(--color-paper);
-    color: var(--color-fg);
+    color: var(--color-text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }

@@ -35,13 +35,13 @@ Não há Storybook, CSS Modules, styled-components nem biblioteca de UI (shadcn,
 
 ```
 fontes/frontend/
-├─ index.html            # <html lang="pt-BR">; title vazio e favicon tre-ce.ico herdados do template
-├─ public/               # arquivos com URL fixa (favicon, manifest do PWA)
+├─ index.html            # <html lang="pt-BR">; título, description, theme-color, viewport-fit=cover e favicon.svg
+├─ public/               # arquivos com URL fixa: favicon.svg (manifest e ícones do PWA entram na A6)
 └─ src/
    ├─ main.tsx           # monta <App/> e importa index.css
    ├─ App.tsx            # AppProviders + RouterProvider
    ├─ router.tsx         # createBrowserRouter([]), ainda sem rotas (tarefa B1)
-   ├─ index.css          # só `@import "tailwindcss";`, tema ainda não aplicado (tarefa A1)
+   ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
    ├─ providers/         # AppProviders (QueryClient, Toaster, Devtools em dev)
    ├─ pages/             # uma pasta por tela (vazio)
    ├─ components/        # componentes reutilizáveis (vazio)
@@ -72,14 +72,14 @@ export function useDespesasQuery() {
 }
 ```
 
-## 3. Tokens no código (a criar, tarefa A1)
+## 3. Tokens no código
 
-Os **valores** estão em [docs/design-tokens.md](../../docs/design-tokens.md). Esta seção só define **como** eles entram no código.
+Os **valores** estão em [docs/design-tokens.md](../../docs/design-tokens.md). Esta seção só define **como** eles entram no código. O `@theme` já está implementado em `src/index.css` (tarefa A1); para um token novo, siga as regras abaixo.
 
 - Defina os tokens com `@theme` em `src/index.css`. Não crie `tailwind.config.js` nem arquivos de tokens em JS/JSON.
 - Nome do token = nome da variável do design, em kebab-case, com o prefixo do namespace do Tailwind: `paper` → `--color-paper` → `bg-paper`; `inkSoft` → `--color-ink-soft` → `text-ink-soft`; `text-secondary` → `--color-text-secondary` → `text-text-secondary`.
 - As cores "sem variável" da seção 2 do design-tokens.md entram com os nomes sugeridos lá (`--color-mint-mid`, `--color-on-dark-muted` etc.). Não invente outro nome.
-- Fontes: `--font-sans` (Inter), `--font-display` (Space Grotesk) e `--font-mono` (IBM Plex Mono). Carregue as três do Google Fonts no `index.html`, só com os pesos listados no design-tokens.md.
+- Fontes: `--font-sans` (Inter), `--font-display` (Space Grotesk) e `--font-mono` (IBM Plex Mono). As três são self-hosted com `@fontsource` (`@fontsource-variable/space-grotesk`, `@fontsource-variable/inter` e `@fontsource/ibm-plex-mono`), importadas no `index.css`, só com os pesos listados no design-tokens.md. Não use Google Fonts: o PWA precisa abrir offline e não deve depender de domínio externo.
 - Raios, sombras e desfoques que se repetem viram tokens (`--radius-*`, `--shadow-*`). Valores que aparecem uma vez só podem ficar como classe arbitrária.
 - Mudou o design? Atualize primeiro o design-tokens.md e depois o `@theme`.
 
@@ -142,7 +142,7 @@ import { Mic } from "lucide-react";
 
 - **Logo:** já exportado em `src/assets/expensa-logo.svg` (ícone + palavra, 122×30) e `src/assets/expensa-icone.svg` (só o ícone, 96×96). Importe esses arquivos ou crie um componente `Logo` que os usa. Não reexporte o logo do Figma.
 - `src/assets/`: imagens e SVGs importados pelo código (`import logo from "../assets/expensa-logo.svg"`). O Vite gera hash no nome e otimiza no build.
-- `public/`: só o que precisa de URL fixa (favicon, ícones do PWA). O favicon atual (`tre-ce.ico`) veio de outro projeto. Troque pelo `expensa-icone.svg` na A1; os ícones do PWA vêm na A6 (seção 9).
+- `public/`: só o que precisa de URL fixa (favicon, ícones do PWA). O favicon é `public/favicon.svg`, cópia de `src/assets/expensa-icone.svg`. Os ícones do PWA vêm na A6 (seção 9).
 - Não há CDN nem pipeline de otimização além do Vite. Em produção, o Nginx serve o build estático (ver ARCHITECTURE.md).
 - O design não tem fotos. Se aparecerem, use WebP/AVIF em `src/assets/`.
 
@@ -179,22 +179,11 @@ Escopo e responsáveis seguem o TAREFAS.md. Login com Google e a landing page es
 
 O Expensa é um PWA (ARCHITECTURE.md): no celular, ele deve poder ser instalado e abrir em tela cheia, como um app. O manifest, o service worker e o offline ficam para a tarefa **A6**. Mas o layout precisa nascer pronto para o modo instalado, senão a A6 vira retrabalho. Por isso as regras abaixo dizem em qual tarefa cada item entra.
 
-### Desde já (A1 e B1)
+### Desde já (A1 feita, B1 usa)
 
-- **`index.html` (A1):** preencher `<title>Expensa</title>` e uma `<meta name="description">`, adicionar `<meta name="theme-color">` com a cor `paper` e trocar o viewport por:
-
-  ```html
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  ```
-
-  O `viewport-fit=cover` permite que o app ocupe a área do notch e da barra de gestos, desde que o layout respeite as áreas seguras (próximo item). Não bloqueie o zoom (`maximum-scale`, `user-scalable=no`), porque isso prejudica a acessibilidade.
-- **Favicon (A1):** trocar o `tre-ce.ico` por um `favicon.svg` copiado de `src/assets/expensa-icone.svg` para `public/`.
-- **Áreas seguras (A1 + B1):** crie utilitários em `src/index.css` e use-os em tudo que encosta na borda da tela: a barra inferior do mobile, o topo das telas e as telas escuras de tela cheia (Ouvindo, Entrar).
-
-  ```css
-  @utility pt-safe { padding-top: env(safe-area-inset-top); }
-  @utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-  ```
+- **`index.html` (feito na A1):** já tem `<title>`, `description`, `theme-color` com a cor `paper` e o viewport com `viewport-fit=cover`, que deixa o app ocupar a área do notch e da barra de gestos, desde que o layout respeite as áreas seguras (próximo item). Não bloqueie o zoom (`maximum-scale`, `user-scalable=no`), porque isso prejudica a acessibilidade.
+- **Favicon (feito na A1):** `public/favicon.svg`, cópia de `src/assets/expensa-icone.svg`.
+- **Áreas seguras:** os utilitários `pt-safe` e `pb-safe` já existem em `src/index.css` (A1). Use-os em tudo que encosta na borda da tela: a barra inferior do mobile, o topo das telas e as telas escuras de tela cheia (Ouvindo, Entrar). O `AppShell` (B1) é o primeiro a usá-los.
 
   ```tsx
   <nav className="fixed inset-x-0 bottom-0 pb-safe lg:hidden">…</nav>
