@@ -5,6 +5,9 @@ import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { Chip } from "../components/ui/Chip";
 import { Input } from "../components/ui/Input";
+import { Money } from "../components/ui/Money";
+import { ProgressBar } from "../components/ui/ProgressBar";
+import { Waveform } from "../components/ui/Waveform";
 
 function Section({ title, dark = false, children }: { title: string; dark?: boolean; children: React.ReactNode }) {
   return (
@@ -69,6 +72,39 @@ export function ViewComponent() {
       <Section title="Badge (escuro)" dark>
         <Badge variant="dark" size="md" icon={Check}>Valor</Badge>
         <Badge variant="mint" size="md" mono icon={ArrowDownRight}>-R$ 120</Badge>
+      </Section>
+      <Section title="Money">
+        <Money value={42.9} size="display" />
+        <Money value={1842.6} size="xl" />
+        <Money value={698.1} size="lg" />
+        <Money value={24.9} size="md" />
+        <Money value={61.4} size="sm" tone="secondary" />
+        <Money value={3000} size="xs" tone="tertiary" cents={false} light />
+      </Section>
+      <Section title="Money (escuro)" dark>
+        <Money value={1842.6} size="xl" tone="paper" />
+        <Money value={1157.4} size="lg" tone="onDark" />
+        <Money value={42.9} size="md" tone="mint" />
+      </Section>
+      <Section title="ProgressBar">
+        <div className="flex w-full max-w-md flex-col gap-4">
+          <ProgressBar label="Alimentação" value={163} max={432} size="xs" />
+          <ProgressBar label="Mercado" value={112} max={432} size="xs" tone="muted" />
+          <ProgressBar label="Moradia" value={248} max={323} size="sm" />
+          <ProgressBar label="Transporte" value={254} max={323} size="sm" tone="ink" />
+          <ProgressBar label="Meta global" value={78} size="lg" />
+        </div>
+      </Section>
+      <Section title="ProgressBar (escuro)" dark>
+        <div className="flex w-full max-w-md flex-col gap-4">
+          <ProgressBar label="Meta global" value={78} size="lg" tone="mint" surface="dark" />
+          <ProgressBar label="Meta do mês" value={228} max={372} size="md" tone="mint" surface="dark" />
+        </div>
+      </Section>
+      <Section title="Waveform" dark>
+        <Waveform className="w-full" />
+        <Waveform className="w-full" height={42} gap="lg" bars={30} animated />
+        <Waveform className="w-full" height={56} gap="sm" bars={36} levels={Array.from({ length: 36 }, (_, i) => (i % 9) / 9)} />
       </Section>
       <Section title="Card">
         <Card className="w-56">Light</Card>

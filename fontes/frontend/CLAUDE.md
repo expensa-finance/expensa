@@ -44,17 +44,17 @@ fontes/frontend/
    ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
    ├─ providers/         # AppProviders (QueryClient, Toaster, Devtools em dev)
    ├─ pages/             # uma pasta por tela (vazio)
-   ├─ components/        # componentes reutilizáveis (vazio)
+   ├─ components/        # componentes reutilizáveis; ui/ tem os primitivos da A2
    ├─ services/          # hooks useXxxQuery / useXxxMutation (vazio)
    ├─ schemas/           # schemas Zod + tipos via z.infer (vazio)
    ├─ assets/            # expensa-icone.svg, expensa-logo.svg
-   └─ utils/             # api.ts (axios), queryClient.ts
+   └─ utils/             # api.ts (axios), queryClient.ts, formatters.ts (temporário até a B2)
 ```
 
 Onde cada coisa vai:
 
 - **Telas** em `src/pages/<Tela>/<Tela>.tsx` (ex.: `src/pages/Inicio/Inicio.tsx`), registradas em `src/router.tsx`. Peças usadas por uma única tela ficam na pasta dela.
-- **Primitivos** em `src/components/ui/`. A lista combinada está na tarefa A2: Button, Input, Chip, Card, ProgressBar, Badge, Money e Waveform.
+- **Primitivos** em `src/components/ui/` (tarefa A2): Button, Input, Chip, Card, ProgressBar, Badge, Money e Waveform. Para ver todos no navegador, rode `pnpm dev` e abra `/view-component` (rota só de desenvolvimento, em `src/pages/view-component.tsx`). Ao criar ou mudar um primitivo, atualize essa página.
 - **Layouts** (`AppShell` e `AuthLayout`, tarefa B1) em `src/components/layout/`.
 - **Dados** nunca são buscados com axios direto no componente. Crie um hook em `src/services/` usando `api` + TanStack Query, e valide a resposta com Zod.
 
@@ -122,9 +122,9 @@ O design tem duas famílias de tela: **mobile** (390 px) e **web** (1440 px, com
 - Áreas seguras do celular e altura da tela (`pb-safe`, `min-h-dvh`) seguem a seção 9.
 - Containers sem largura fixa em px: use `w-full`, `max-w-*`, `flex` e `grid`.
 
-## 5. Ícones (a criar)
+## 5. Ícones
 
-O design usa exclusivamente **Lucide**, com stroke padrão e tamanhos de 14 a 18 px (16 px é o mais comum). Use o pacote `lucide-react`, que ainda não está instalado (`pnpm add lucide-react`, na tarefa A2).
+O design usa exclusivamente **Lucide**, com stroke padrão e tamanhos de 14 a 18 px (16 px é o mais comum). Use o pacote `lucide-react` (instalado na A2). Os componentes de `components/ui` recebem o ícone como prop (`icon={Mic}`).
 
 ```tsx
 import { Mic } from "lucide-react";
