@@ -5,9 +5,15 @@ import { Eye, EyeOff } from "lucide-react";
 
 // `dark`: campo sobre o fundo escuro da tela (mobile). `inset`: campo dentro de um cartão escuro (web).
 const tones = {
-  light: "border-line bg-card text-text-primary focus-within:border-accent",
-  dark: "border-white/10 bg-dark-soft text-paper focus-within:border-mint",
-  inset: "border-white/10 bg-dark text-paper focus-within:border-mint",
+  light: "bg-card text-text-primary",
+  dark: "bg-dark-soft text-paper",
+  inset: "bg-dark text-paper",
+} as const;
+
+const borders = {
+  light: "border-line focus-within:border-accent",
+  dark: "border-white/10 focus-within:border-mint",
+  inset: "border-white/10 focus-within:border-mint",
 } as const;
 
 const placeholders = {
@@ -26,6 +32,18 @@ const labelColors = {
   light: "text-text-secondary",
   dark: "text-on-dark",
   inset: "text-on-dark",
+} as const;
+
+const errorBorders = {
+  light: "border-danger focus-within:border-danger",
+  dark: "border-danger-on-dark focus-within:border-danger-on-dark",
+  inset: "border-danger-on-dark focus-within:border-danger-on-dark",
+} as const;
+
+const errorTexts = {
+  light: "text-danger",
+  dark: "text-danger-on-dark",
+  inset: "text-danger-on-dark",
 } as const;
 
 const sizes = {
@@ -73,7 +91,7 @@ export function Input({
         {label}
       </label>
       <div
-        className={`flex items-center border transition-colors ${tones[tone]} ${sizes[size]} ${error ? "border-text-secondary" : ""}`}
+        className={`flex items-center border transition-colors ${tones[tone]} ${sizes[size]} ${error ? errorBorders[tone] : borders[tone]}`}
       >
         {Icon && <Icon className={`size-4 shrink-0 ${iconColors[tone]}`} aria-hidden />}
         <input
@@ -101,7 +119,7 @@ export function Input({
         )}
       </div>
       {error && (
-        <p id={errorId} role="alert" className={`text-xs font-medium ${labelColors[tone]}`}>
+        <p id={errorId} role="alert" className={`text-xs font-medium ${errorTexts[tone]}`}>
           {error}
         </p>
       )}

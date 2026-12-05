@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Check, Mic, Search, Sparkles, X, Mail, Lock, ArrowDownRight } from "lucide-react";
-import { Badge } from "../components/ui/Badge";
-import { Button } from "../components/ui/Button";
-import { Card } from "../components/ui/Card";
-import { Chip } from "../components/ui/Chip";
-import { Input } from "../components/ui/Input";
-import { Money } from "../components/ui/Money";
-import { ProgressBar } from "../components/ui/ProgressBar";
-import { Waveform } from "../components/ui/Waveform";
+import { Badge } from "../components/ui/badge";
+import { Button } from "../components/ui/button";
+import { Card } from "../components/ui/card";
+import { Chip } from "../components/ui/chip";
+import { Input } from "../components/ui/input";
+import { Money } from "../components/ui/money";
+import { ProgressBar } from "../components/ui/progress-bar";
+import { Waveform } from "../components/ui/waveform";
 
 function Section({ title, dark = false, children }: { title: string; dark?: boolean; children: React.ReactNode }) {
   return (

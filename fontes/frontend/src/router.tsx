@@ -2,6 +2,8 @@ import { Navigate, createBrowserRouter, type RouteObject } from "react-router";
 import { AppShell, type HandleDaRota } from "./components/layout/app-shell";
 import { AuthLayout } from "./components/layout/auth-layout";
 import { RotaProtegida, RotaVisitante } from "./components/layout/guardas";
+import { CriarConta } from "./pages/criar-conta";
+import { Entrar } from "./pages/entrar";
 import { EmConstrucao } from "./pages/em-construcao";
 import { PaginaDeErro } from "./pages/pagina-de-erro";
 
@@ -22,8 +24,8 @@ const rotas: RouteObject[] = [
       {
         element: <AuthLayout />,
         children: [
-          { path: "entrar", element: <EmConstrucao titulo="Bem-vindo de volta" tarefa="A3" /> },
-          { path: "criar-conta", element: <EmConstrucao titulo="Criar sua conta" tarefa="A3" /> },
+          { path: "entrar", element: <Entrar /> },
+          { path: "criar-conta", element: <CriarConta />, handle: { voltarPara: "/entrar" } },
         ],
       },
     ],

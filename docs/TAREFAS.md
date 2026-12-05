@@ -26,7 +26,7 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Arthur | Feito | [#12](https://github.com/expensa-finance/expensa/pull/12) | Arthur, 2026-12-05 | 0.1, 0.3 |
-| A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | Em revisão | [#15](https://github.com/expensa-finance/expensa/pull/15) | | A1 |
+| A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | Feito | [#15](https://github.com/expensa-finance/expensa/pull/15) | Arthur, 2026-12-05 | A1 |
 | B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Luca | Em revisão | [#20](https://github.com/expensa-finance/expensa/pull/20) | | A1 |
 | B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Luca | Feito | [#14](https://github.com/expensa-finance/expensa/pull/14) | Luca, 2026-12-05 | |
 
@@ -34,7 +34,7 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | A fazer | | | A2, B1, B2 |
+| A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | Em revisão | [#30](https://github.com/expensa-finance/expensa/pull/30) | | A2, B1, B2 |
 | A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | A fazer | | | A2, B1, B2 |
 | B3 | Início (mobile) / Visão geral (web) | Luca | A fazer | | | A2, B1, B2 |
 | B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | A fazer | | | A2, B1, B2 |
@@ -64,5 +64,6 @@ O código fica em `fontes/frontend`.
   - erros no formato ProblemDetail do Spring (`detail`), com os erros de validação em `erros: { campo: mensagem }`;
   - CSRF para SPA: o Spring precisa gravar o cookie `XSRF-TOKEN` já na primeira resposta (por exemplo, em `GET /api/me`) e aceitar o valor cru no header `X-XSRF-TOKEN`, como faz o `csrf.spa()` do Spring Security.
 - **Figma:** o plano Starter tem limite de chamadas do MCP. Se esgotar, exportar os frames em PNG para `docs/design/`.
-- **Estado de erro (pendente, A2):** o design não tem cor nem estilo de erro. O `Input` mostra a mensagem abaixo do campo com `role="alert"` e `aria-invalid`, mas só com tokens existentes (borda `text-secondary`), sem cor de erro. Decidir com o design uma cor (por exemplo `--color-danger`) para campo, mensagem e toasts, e então atualizar `design-tokens.md`, `index.css` e `Input.tsx`. A A3 (Entrar e Criar Conta) é a primeira a precisar.
+- **Estado de erro (provisório, A3):** o design não tem cor de erro. Foram criados `--color-danger` (`#B3261E`, fundo claro) e `--color-danger-on-dark` (`#FF9A8F`, fundo escuro), usados pelo `Input` (borda e mensagem, com `role="alert"` e `aria-invalid`) e pelos formulários de auth. Confirmar os valores com o design e checar o contraste; também falta definir toasts de erro.
+- **Telas de auth (A3):** usam o `AuthLayout` e os guards da B1; depois do login ou cadastro, o `RotaVisitante` redireciona para `/app` ou para a tela pedida. Textos, rótulos, botão de voltar (Criar conta, celular) e proporção da web conferidos com os frames do Figma. Ficam de fora, por escopo da fase 1, "Continuar com Google" e "Esqueci a senha".
 - **Estado de foco (pendente, A2):** o design também não define foco. Valores provisórios: campos com `focus-within:border-mint` (escuro) ou `border-accent` (claro); botões e chips com `outline-2 outline-offset-2 outline-mint-mid`. Confirmar com o design e checar o contraste em fundo claro e escuro.

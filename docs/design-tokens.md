@@ -35,6 +35,15 @@ Sugestão: criar variáveis para as que se repetem muito.
 | `#FFFFFF0F`, `#FFFFFF14`, `#FFFFFF1A` | bordas e fundos translúcidos sobre o escuro | `white-6`, `white-8`, `white-10` |
 | `#4285F4` | ícone do Google | só se o login com Google entrar |
 
+## Estado de erro (provisório)
+
+O design não define cor de erro. Valores provisórios, criados na A3, a confirmar com o design:
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--color-danger` | `#B3261E` | borda e mensagem de erro em fundo claro |
+| `--color-danger-on-dark` | `#FF9A8F` | borda e mensagem de erro em fundo escuro |
+
 ## Tipografia
 
 | Família | Pesos | Uso |

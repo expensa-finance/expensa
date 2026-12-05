@@ -1,5 +1,6 @@
-import { Outlet } from "react-router";
-import { Money } from "../ui/Money";
+import { ChevronLeft } from "lucide-react";
+import { Link, Outlet, useMatches } from "react-router";
+import { Money } from "../ui/money";
 import { formatarDuracao } from "../../utils/formatters";
 import { Logo } from "./logo";
 
@@ -15,7 +16,7 @@ const exemplo = [
 /** Coluna da esquerda na web: marca, chamada e um exemplo de registro por voz. */
 function Vitrine() {
   return (
-    <section className="relative isolate hidden flex-1 flex-col justify-between overflow-hidden px-16 py-12 lg:flex">
+    <section className="relative isolate hidden flex-col justify-between overflow-hidden px-16 py-12 lg:flex lg:w-[48.4%] lg:shrink-0">
       <div className={`${brilho} top-55 -left-30 size-160`} aria-hidden />
       <Logo tone="dark" size="lg" />
 
@@ -66,17 +67,31 @@ function Vitrine() {
  * marca no topo; na web, a vitrine à esquerda e o formulário num cartão à
  * direita. A tela (A3) entra no `<Outlet />`: título, subtítulo e formulário.
  * O conteúdo é uma coluna flex, então um `flex-1` empurra o botão para baixo
- * no celular, como no design.
+ * no celular, como no design. O cartão da web ocupa a coluna da direita, com 72 px de margem.
  */
 export function AuthLayout() {
+  // Rotas com `handle: { voltarPara }` trocam a marca do topo (só no celular) por um botão de voltar.
+  const voltarPara = useMatches().find((m) => (m.handle as { voltarPara?: string } | undefined)?.voltarPara)
+    ?.handle as { voltarPara: string } | undefined;
+
   return (
     <div className="relative isolate flex min-h-dvh overflow-hidden bg-dark text-paper">
       <div className={`${brilho} top-0 -left-36 size-120 lg:hidden`} aria-hidden />
       <Vitrine />
 
-      <main className="flex w-full flex-col pt-safe pb-safe lg:w-150 lg:shrink-0 lg:items-center lg:justify-center lg:border-l lg:border-white/8 lg:px-18 lg:py-12">
+      <main className="flex w-full flex-col pt-safe pb-safe lg:flex-1 lg:items-center lg:justify-center lg:border-l lg:border-white/8 lg:px-18 lg:py-12">
         <div className="flex flex-1 flex-col gap-5 px-6 pt-9 pb-6 lg:w-full lg:flex-none lg:rounded-3xl lg:border lg:border-white/8 lg:bg-dark-soft lg:p-9">
-          <Logo tone="dark" somenteMarca className="lg:hidden" />
+          {voltarPara ? (
+            <Link
+              to={voltarPara.voltarPara}
+              aria-label="Voltar"
+              className="flex size-11 items-center justify-center rounded-full bg-dark-soft text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-mid lg:hidden"
+            >
+              <ChevronLeft className="size-5" aria-hidden />
+            </Link>
+          ) : (
+            <Logo tone="dark" somenteMarca className="lg:hidden" />
+          )}
           <Outlet />
         </div>
       </main>
