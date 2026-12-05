@@ -1,20 +1,17 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router";
 import { Lock, Mail } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { loginSchema } from "../../schemas/auth";
-import { useLogin } from "../../services/auth";
+import { useLogin } from "../../services/use-autenticacao";
 import { errosDeCampo, mensagemDeErro } from "../../utils/api";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useMediaQuery } from "../../hooks/use-media-query";
 import { errosDoZod } from "./erros";
 
 export function FormEntrar() {
-  const navigate = useNavigate();
-  const location = useLocation();
   const login = useLogin();
-  const web = useMediaQuery("(min-width: 768px)");
+  const web = useMediaQuery("(min-width: 1024px)");
   const [erros, setErros] = useState<Record<string, string>>({});
   const [erroGeral, setErroGeral] = useState<string>();
 
@@ -34,10 +31,6 @@ export function FormEntrar() {
     }
     setErros({});
     login.mutate(resultado.data, {
-      onSuccess: () => {
-        const destino = (location.state as { de?: string } | null)?.de ?? "/";
-        void navigate(destino, { replace: true });
-      },
       onError: (error) => {
         const doServidor = errosDeCampo(error);
         setErros(doServidor);

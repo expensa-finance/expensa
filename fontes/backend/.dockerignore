@@ -1,0 +1,9 @@
+.env
+.git
+.gitignore
+.idea
+.mvn
+target
+*.iml
+docker-compose.yaml
+README.MD

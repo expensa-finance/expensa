@@ -1,20 +1,74 @@
-import { createBrowserRouter } from "react-router";
+import { Navigate, createBrowserRouter, type RouteObject } from "react-router";
+import { AppShell, type HandleDaRota } from "./components/layout/app-shell";
+import { AuthLayout } from "./components/layout/auth-layout";
+import { RotaProtegida, RotaVisitante } from "./components/layout/guardas";
+import { CriarConta } from "./pages/criar-conta";
+import { Entrar } from "./pages/entrar";
+import { EmConstrucao } from "./pages/em-construcao";
+import { PaginaDeErro } from "./pages/pagina-de-erro";
 
-export const router = createBrowserRouter([
-  { path: "/entrar", lazy: async () => ({ Component: (await import("./pages/Entrar")).Entrar }) },
+// Fluxo de gravação no celular: tela cheia, sem a barra inferior.
+const telaCheia: HandleDaRota = { semBarraInferior: true };
+
+/**
+ * Mapa das rotas (ver seção 8 do CLAUDE.md do frontend). As telas que ainda
+ * não existem usam `EmConstrucao`: quem fizer a tarefa troca o `element`.
+ */
+const rotas: RouteObject[] = [
+  // A landing page está fora da fase 1.
+  { path: "/", element: <Navigate to="/app" replace /> },
+
   {
-    path: "/criar-conta",
-    lazy: async () => ({ Component: (await import("./pages/CriarConta")).CriarConta }),
+    element: <RotaVisitante />,
+    children: [
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: "entrar", element: <Entrar /> },
+          { path: "criar-conta", element: <CriarConta /> },
+        ],
+      },
+    ],
   },
+
+  {
+    element: <RotaProtegida />,
+    children: [
+      {
+        path: "app",
+        element: <AppShell />,
+        children: [
+          { index: true, element: <EmConstrucao titulo="Início" tarefa="B3" /> },
+          {
+            path: "registrar",
+            handle: telaCheia,
+            children: [
+              { index: true, element: <EmConstrucao titulo="Registrar por voz" tarefa="A4" /> },
+              { path: "confirmar", element: <EmConstrucao titulo="Confirmar despesa" tarefa="A4" /> },
+              { path: "sucesso", element: <EmConstrucao titulo="Despesa salva" tarefa="A4" /> },
+            ],
+          },
+          { path: "despesas", element: <EmConstrucao titulo="Despesas" tarefa="B4" /> },
+          { path: "relatorios", element: <EmConstrucao titulo="Relatórios" tarefa="B5" /> },
+          { path: "orcamento", element: <EmConstrucao titulo="Orçamento" tarefa="A5" /> },
+        ],
+      },
+    ],
+  },
+
   // Vitrine dos componentes de `components/ui`. Só existe em desenvolvimento.
   ...(import.meta.env.DEV
     ? [
         {
-          path: "/view-component",
+          path: "view-component",
           lazy: async () => ({
             Component: (await import("./pages/view-component")).ViewComponent,
           }),
         },
       ]
     : []),
-]);
+
+  { path: "*", element: <PaginaDeErro /> },
+];
+
+export const router = createBrowserRouter([{ errorElement: <PaginaDeErro />, children: rotas }]);

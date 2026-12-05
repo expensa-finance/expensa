@@ -1,19 +1,17 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router";
 import { Lock, Mail, User } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { cadastroSchema } from "../../schemas/auth";
-import { useCadastro } from "../../services/auth";
+import { useCadastro } from "../../services/use-autenticacao";
 import { errosDeCampo, mensagemDeErro } from "../../utils/api";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useMediaQuery } from "../../hooks/use-media-query";
 import { errosDoZod } from "./erros";
 
 export function FormCriarConta() {
-  const navigate = useNavigate();
   const cadastro = useCadastro();
-  const web = useMediaQuery("(min-width: 768px)");
+  const web = useMediaQuery("(min-width: 1024px)");
   const [erros, setErros] = useState<Record<string, string>>({});
   const [erroGeral, setErroGeral] = useState<string>();
 
@@ -33,7 +31,6 @@ export function FormCriarConta() {
     }
     setErros({});
     cadastro.mutate(resultado.data, {
-      onSuccess: () => void navigate("/", { replace: true }),
       onError: (error) => {
         const doServidor = errosDeCampo(error);
         setErros(doServidor);
