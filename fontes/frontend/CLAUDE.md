@@ -57,7 +57,7 @@ fontes/frontend/
 
 Onde cada coisa vai:
 
-- **Nomes de arquivo e pasta em kebab-case**, sempre: `app-shell.tsx`, `use-sessao.ts`, `pagina-de-erro.tsx`. O componente ou hook exportado continua em PascalCase/camelCase (`AppShell`, `useSessao`). Os primitivos de `components/ui/` e alguns arquivos mais antigos (`AppProviders.tsx`, `queryClient.ts`) ainda estão no padrão anterior.
+- **Nomes de arquivo e pasta em kebab-case**, sempre: `app-shell.tsx`, `use-sessao.ts`, `pagina-de-erro.tsx`. O componente ou hook exportado continua em PascalCase/camelCase (`AppShell`, `useSessao`). Os primitivos de `components/ui/` e alguns arquivos mais antigos (`AppProviders.tsx`, `queryClient.ts`) ainda estão no padrão anterior. A skill `padroes-de-codigo` (em `.claude/skills/`) resume essas regras e traz o roteiro para migrar esses arquivos.
 - **Telas** direto em `src/pages/`, um arquivo por tela e sem subpastas: `src/pages/inicio.tsx`, `src/pages/registrar-confirmar.tsx`. Registre em `src/router.tsx`. Peças usadas por uma única tela ficam no próprio arquivo da tela; se forem reaproveitadas, vão para `src/components/`.
 - **Primitivos** em `src/components/ui/` (tarefa A2): Button, Input, Chip, Card, ProgressBar, Badge, Money e Waveform. Para ver todos no navegador, rode `pnpm dev` e abra `/view-component` (rota só de desenvolvimento, em `src/pages/view-component.tsx`). Ao criar ou mudar um primitivo, atualize essa página.
 - **Layouts** em `src/components/layout/`:
@@ -68,7 +68,7 @@ Onde cada coisa vai:
 - **Dados** nunca são buscados com axios direto no componente. Crie um hook em `src/services/` usando `api` + TanStack Query, e valide a resposta com Zod.
 
 ```tsx
-// src/services/useDespesasQuery.ts
+// src/services/use-despesas-query.ts
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../utils/api";
 import { transacaoListSchema } from "../schemas/transacao";
@@ -150,7 +150,7 @@ import { Mic } from "lucide-react";
 - Cor via `text-*` (o Lucide usa `currentColor`), tamanho via `size-*`.
 - Não desenhe ícones em SVG à mão nem exporte ícones do Figma como imagem.
 - Ícones do design: arrow-down-right, arrow-up-right, bell, calendar, car, chart-pie, check, chevron-down/left/right, coffee, credit-card, download, eye-off, fuel, heart-pulse, house, keyboard, lock, mail, mic, pencil, receipt, rotate-ccw, search, shopping-cart, sliders-horizontal, sparkles, square, store, user, utensils, wallet, x. (`battery-full`, `signal` e `wifi` são da barra de status simulada do mock e não entram no app.)
-- Os ícones de categoria (por exemplo Alimentação → `utensils`, Mercado → `shopping-cart`, Transporte → `car`, Saúde → `heart-pulse`, Casa → `house`; confira as demais no design) ficam num mapa único em `src/utils/categoriaIcones.ts`, não espalhados pelas telas.
+- Os ícones de categoria (por exemplo Alimentação → `utensils`, Mercado → `shopping-cart`, Transporte → `car`, Saúde → `heart-pulse`, Casa → `house`; confira as demais no design) ficam num mapa único em `src/utils/categoria-icones.ts`, não espalhados pelas telas.
 
 ## 6. Assets
 
