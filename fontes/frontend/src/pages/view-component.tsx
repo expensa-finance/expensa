@@ -1,0 +1,81 @@
+import { useState } from "react";
+import { Check, Mic, Search, Sparkles, X, Mail, Lock, ArrowDownRight } from "lucide-react";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { Chip } from "../components/ui/Chip";
+import { Input } from "../components/ui/Input";
+
+function Section({ title, dark = false, children }: { title: string; dark?: boolean; children: React.ReactNode }) {
+  return (
+    <section className={`rounded-panel p-6 ${dark ? "bg-dark" : "bg-paper"}`}>
+      <h2 className={`mb-4 font-display text-lg font-semibold ${dark ? "text-paper" : "text-text-primary"}`}>{title}</h2>
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+    </section>
+  );
+}
+
+export function ViewComponent() {
+  const [sel, setSel] = useState("Todos");
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
+      <Section title="Button (claro)">
+        <Button icon={Check} size="lg">Salvar despesa</Button>
+        <Button variant="dark" icon={Mic} iconClassName="text-mint" size="lg">Falar outra despesa</Button>
+        <Button variant="primary" size="md" icon={Mic}>Falar despesa</Button>
+        <Button variant="secondary" size="sm">Exportar CSV</Button>
+        <Button variant="soft" size="sm">Ouvir novamente</Button>
+        <Button size="pill" icon={Mic}>Começar agora</Button>
+        <Button variant="secondary" size="icon" icon={Search} aria-label="Buscar" />
+        <Button size="lg" disabled>Desabilitado</Button>
+      </Section>
+      <Section title="Button (escuro)" dark>
+        <Button variant="onDark" size="lg">G Continuar com Google</Button>
+        <Button size="lg">Entrar</Button>
+        <Button variant="translucent" size="icon" icon={X} aria-label="Fechar" />
+      </Section>
+      <Section title="Input (claro)">
+        <Input label="Buscar" hideLabel size="sm" icon={Search} placeholder="Buscar despesa..." className="max-w-xs" />
+      </Section>
+      <Section title="Input (dark, mobile)" dark>
+        <div className="flex w-full max-w-sm flex-col gap-3">
+          <Input label="E-mail" hideLabel tone="dark" size="lg" icon={Mail} placeholder="E-mail" />
+          <Input label="Senha" hideLabel tone="dark" size="lg" icon={Lock} type="password" placeholder="Senha" />
+          <Input label="E-mail" hideLabel tone="dark" size="lg" icon={Mail} defaultValue="x" error="Informe um e-mail válido." />
+        </div>
+      </Section>
+      <Section title="Input (inset, web)" dark>
+        <div className="w-full max-w-md rounded-3xl border border-white/8 bg-dark-soft p-9">
+          <div className="flex flex-col gap-4">
+            <Input label="E-mail" tone="inset" icon={Mail} placeholder="marina@exemplo.com" />
+            <Input label="Senha" tone="inset" icon={Lock} type="password" placeholder="••••••••" />
+          </div>
+        </div>
+      </Section>
+      <Section title="Chip">
+        {["Todos", "Alimentação", "Mercado", "Transporte"].map((c) => (
+          <Chip key={c} selected={sel === c} onClick={() => setSel(c)}>{c}</Chip>
+        ))}
+        <Chip size="sm" variant="outline">Pequeno</Chip>
+        <Chip size="sm" variant="outline" selected>Pequeno ativo</Chip>
+      </Section>
+      <Section title="Badge">
+        <Badge variant="soft" size="md">Despesa nova</Badge>
+        <Badge variant="soft" size="md" icon={Sparkles}>Confiança alta</Badge>
+        <Badge>Alimentação</Badge>
+        <Badge variant="mintSoft" mono icon={ArrowDownRight}>-8%</Badge>
+        <Badge variant="soft" mono>45%</Badge>
+      </Section>
+      <Section title="Badge (escuro)" dark>
+        <Badge variant="dark" size="md" icon={Check}>Valor</Badge>
+        <Badge variant="mint" size="md" mono icon={ArrowDownRight}>-R$ 120</Badge>
+      </Section>
+      <Section title="Card">
+        <Card className="w-56">Light</Card>
+        <Card variant="tint" className="w-56">Tint</Card>
+        <Card variant="dark" className="w-56">Dark</Card>
+        <Card variant="darkSoft" className="w-56">Dark soft</Card>
+      </Section>
+    </main>
+  );
+}
