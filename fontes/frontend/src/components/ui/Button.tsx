@@ -7,6 +7,7 @@ const variants = {
   secondary: "border border-line bg-card text-text-primary hover:bg-tint",
   soft: "bg-tint text-text-secondary hover:bg-tint-strong",
   onDark: "border border-white/10 bg-dark-soft text-paper hover:bg-dark-soft/80",
+  mint: "bg-mint text-ink hover:bg-mint/90",
   translucent: "bg-white/8 text-paper hover:bg-white/14",
 } as const;
 

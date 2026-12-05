@@ -35,6 +35,10 @@
   --color-mint: #6fd9ae;
   --color-mint-mid: #4fae8b;
 
+  /* Provisórios: o design não define estado de erro (ver docs/TAREFAS.md). */
+  --color-danger: #b3261e;
+  --color-danger-on-dark: #ff9a8f;
+
   --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
