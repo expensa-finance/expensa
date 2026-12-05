@@ -43,12 +43,12 @@ fontes/frontend/
 └─ src/
    ├─ main.tsx           # liga o MSW em dev, monta <App/> e importa index.css
    ├─ App.tsx            # AppProviders + RouterProvider
-   ├─ router.tsx         # createBrowserRouter([]), ainda sem rotas (tarefa B1)
+   ├─ router.tsx         # mapa das rotas, guards e layouts (seção 8)
    ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
    ├─ providers/         # AppProviders (QueryClient, Toaster, Devtools em dev)
-   ├─ pages/             # uma pasta por tela (vazio)
-   ├─ components/        # componentes reutilizáveis; ui/ tem os primitivos da A2
-   ├─ services/          # hooks useXxxQuery / useXxxMutation (vazio)
+   ├─ pages/             # uma pasta por tela; EmConstrucao marca as rotas sem tela, PaginaDeErro é o 404
+   ├─ components/        # ui/ (primitivos da A2) e layout/ (AppShell, AuthLayout, Guardas, Logo)
+   ├─ services/          # hooks useXxxQuery / useXxxMutation; useSessao.ts (quem está logado)
    ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, mensagem, comum
    ├─ mocks/             # MSW: handlers.ts (rotas), dados.ts (exemplos do design), browser.ts
    ├─ assets/            # expensa-icone.svg, expensa-logo.svg
@@ -59,7 +59,11 @@ Onde cada coisa vai:
 
 - **Telas** em `src/pages/<Tela>/<Tela>.tsx` (ex.: `src/pages/Inicio/Inicio.tsx`), registradas em `src/router.tsx`. Peças usadas por uma única tela ficam na pasta dela.
 - **Primitivos** em `src/components/ui/` (tarefa A2): Button, Input, Chip, Card, ProgressBar, Badge, Money e Waveform. Para ver todos no navegador, rode `pnpm dev` e abra `/view-component` (rota só de desenvolvimento, em `src/pages/view-component.tsx`). Ao criar ou mudar um primitivo, atualize essa página.
-- **Layouts** (`AppShell` e `AuthLayout`, tarefa B1) em `src/components/layout/`.
+- **Layouts** em `src/components/layout/`:
+  - `AppShell`: telas de `/app`. Sidebar na web (`lg:`) e barra inferior flutuante no celular, que já reserva o espaço de baixo do `<main>`. Cada tela faz o próprio cabeçalho e usa `pt-safe` no topo. Para esconder a barra no celular (tela cheia), ponha `handle: { semBarraInferior: true }` na rota, como no fluxo `/app/registrar`.
+  - `AuthLayout`: Entrar e Criar conta. Fundo escuro; na web, a vitrine à esquerda e o conteúdo num cartão à direita. A tela entra como uma coluna flex: título, subtítulo e formulário, sem repetir a marca nem o cartão. Use `flex-1` num espaçador para empurrar o botão para baixo no celular.
+  - `Guardas`: `RotaProtegida` (sem sessão, vai para `/entrar` guardando a URL em `location.state.de`) e `RotaVisitante` (com sessão, volta para essa URL ou `/app`).
+- **Tela nova:** crie a página e troque o `element` com `EmConstrucao` da rota em `router.tsx`.
 - **Dados** nunca são buscados com axios direto no componente. Crie um hook em `src/services/` usando `api` + TanStack Query, e valide a resposta com Zod.
 
 ```tsx
@@ -77,7 +81,8 @@ export function useDespesasQuery() {
 ```
 
 - **Erros da API:** mostre com `mensagemDeErro(error)` (texto em pt-BR, usa o `detail` do backend) e preencha os erros dos campos de formulário com `errosDeCampo(error)`. Os dois ficam em `src/utils/api.ts`.
-- **Sessão expirada:** quando a API responde 401 (fora de `/auth/*`), o `api.ts` chama quem se registrou com `aoExpirarSessao(fn)`. O guard de rotas (B1) é quem se registra.
+- **Sessão:** `useSessaoQuery()` (em `src/services/useSessao.ts`) diz quem está logado (`null` se ninguém). Dentro de `/app`, use `useUsuario()`, que nunca é `null`. Depois do login ou do cadastro, grave o usuário com `queryClient.setQueryData(sessaoQueryKey, usuario)`: o `RotaVisitante` redireciona sozinho. No logout, grave `null`.
+- **Sessão expirada:** quando a API responde 401 (fora de `/auth/*`), o `api.ts` chama quem se registrou com `aoExpirarSessao(fn)`. O `RotaProtegida` se registra: limpa o cache, mostra um toast e volta para `/entrar`.
 - **Rota nova na API:** adicione o handler em `src/mocks/handlers.ts` e a linha no contrato do `src/mocks/README.md`, no mesmo PR do hook.
 
 ## 3. Tokens no código
@@ -148,7 +153,7 @@ import { Mic } from "lucide-react";
 
 ## 6. Assets
 
-- **Logo:** já exportado em `src/assets/expensa-logo.svg` (ícone + palavra, 122×30) e `src/assets/expensa-icone.svg` (só o ícone, 96×96). Importe esses arquivos ou crie um componente `Logo` que os usa. Não reexporte o logo do Figma.
+- **Logo:** use o componente `Logo` (`src/components/layout/Logo.tsx`), com `tone="light" | "dark"`, `size="md" | "lg"` e `somenteMarca`. Ele desenha a marca com os tokens porque o design tem uma versão para fundo escuro, que os SVGs não têm. Os SVGs de `src/assets/` (`expensa-logo.svg`, 122×30, e `expensa-icone.svg`, 96×96) ficam para o favicon e os ícones do PWA. Não reexporte o logo do Figma.
 - `src/assets/`: imagens e SVGs importados pelo código (`import logo from "../assets/expensa-logo.svg"`). O Vite gera hash no nome e otimiza no build.
 - `public/`: só o que precisa de URL fixa (favicon, ícones do PWA). O favicon é `public/favicon.svg`, cópia de `src/assets/expensa-icone.svg`. Os ícones do PWA vêm na A6 (seção 9).
 - Não há CDN nem pipeline de otimização além do Vite. Em produção, o Nginx serve o build estático (ver ARCHITECTURE.md).
@@ -181,13 +186,15 @@ Escopo e responsáveis seguem o TAREFAS.md. Login com Google e a landing page es
 | App Web · Orçamento | `/app/orcamento` | web | A5 |
 | Relatórios | `/app/relatorios` | mobile | B5 |
 | Site Expensa | `/` (landing) | web | fora da fase 1 |
-| Marca Expensa | — | — | já em `src/assets/` |
+| Marca Expensa | — | — | componente `Logo` e `src/assets/` |
+
+`/` redireciona para `/app` (a landing está fora da fase 1). Rotas desconhecidas mostram a `PaginaDeErro`, que também é o `errorElement` da raiz.
 
 ## 9. PWA
 
 O Expensa é um PWA (ARCHITECTURE.md): no celular, ele deve poder ser instalado e abrir em tela cheia, como um app. O manifest, o service worker e o offline ficam para a tarefa **A6**. Mas o layout precisa nascer pronto para o modo instalado, senão a A6 vira retrabalho. Por isso as regras abaixo dizem em qual tarefa cada item entra.
 
-### Desde já (A1 feita, B1 usa)
+### Desde já (A1 e B1 feitas)
 
 - **`index.html` (feito na A1):** já tem `<title>`, `description`, `theme-color` com a cor `paper` e o viewport com `viewport-fit=cover`, que deixa o app ocupar a área do notch e da barra de gestos, desde que o layout respeite as áreas seguras (próximo item). Não bloqueie o zoom (`maximum-scale`, `user-scalable=no`), porque isso prejudica a acessibilidade.
 - **Favicon (feito na A1):** `public/favicon.svg`, cópia de `src/assets/expensa-icone.svg`.
