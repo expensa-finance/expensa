@@ -1,0 +1,85 @@
+import { Outlet } from "react-router";
+import { Money } from "../ui/Money";
+import { formatarDuracao } from "../../utils/formatters";
+import { Logo } from "./logo";
+
+// Brilho menta radial do design (#6FD9AE a 14% no centro, some na borda).
+const brilho = "pointer-events-none absolute -z-10 rounded-full bg-radial from-mint/14 to-mint/0 to-70%";
+
+const exemplo = [
+  ["Categoria", "Mercado"],
+  ["Local", "Bom Preço"],
+  ["Pagamento", "Crédito"],
+] as const;
+
+/** Coluna da esquerda na web: marca, chamada e um exemplo de registro por voz. */
+function Vitrine() {
+  return (
+    <section className="relative isolate hidden flex-1 flex-col justify-between overflow-hidden px-16 py-12 lg:flex">
+      <div className={`${brilho} top-55 -left-30 size-160`} aria-hidden />
+      <Logo tone="dark" size="lg" />
+
+      <div className="flex flex-col gap-7">
+        <p className="flex items-center gap-2.5 text-[11px] font-semibold tracking-[1.6px] text-mint">
+          <span className="h-0.5 w-6 bg-mint" aria-hidden />
+          REGISTRO DE DESPESAS POR VOZ
+        </p>
+        <h2 className="max-w-3xl font-display text-[46px] leading-[1.1] font-semibold tracking-[-1.6px] text-paper">
+          Fale o que pagou. O resto fica organizado.
+        </h2>
+        <p className="max-w-[520px] text-[15.5px] leading-normal text-on-dark-soft">
+          Do latim expensa — “o que foi pago”. Transcrição em português com extração automática de valor, local,
+          categoria e pagamento.
+        </p>
+
+        <figure className="flex w-full max-w-[520px] flex-col gap-4 rounded-[20px] border border-white/8 bg-dark-soft p-[22px]">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-1.5 rounded-full bg-dark px-2.5 py-[5px] text-[11px] font-medium text-on-dark">
+              <span className="size-1.5 rounded-full bg-mint" aria-hidden />
+              Exemplo ao vivo · {formatarDuracao(7)}
+            </span>
+            <Money value={42.9} tone="mint" />
+          </div>
+          <blockquote className="font-display text-[17px] leading-snug font-medium text-on-dark-strong">
+            “Gastei quarenta e dois reais e noventa no mercado Bom Preço no crédito”
+          </blockquote>
+          <figcaption className="flex flex-wrap gap-2">
+            {exemplo.map(([chave, valor]) => (
+              <span key={chave} className="flex items-center gap-[5px] rounded-lg bg-dark px-2.5 py-[5px] text-[10.5px]">
+                <span className="text-on-dark-soft">{chave}</span>
+                <span className="font-mono font-medium text-on-dark-strong">{valor}</span>
+              </span>
+            ))}
+          </figcaption>
+        </figure>
+      </div>
+
+      <p className="text-xs text-on-dark-muted">
+        © {new Date().getFullYear()} Expensa · Sincronizado entre iOS, Android e Web
+      </p>
+    </section>
+  );
+}
+
+/**
+ * Layout escuro de Entrar e Criar conta. No celular, a tela cheia com a
+ * marca no topo; na web, a vitrine à esquerda e o formulário num cartão à
+ * direita. A tela (A3) entra no `<Outlet />`: título, subtítulo e formulário.
+ * O conteúdo é uma coluna flex, então um `flex-1` empurra o botão para baixo
+ * no celular, como no design.
+ */
+export function AuthLayout() {
+  return (
+    <div className="relative isolate flex min-h-dvh overflow-hidden bg-dark text-paper">
+      <div className={`${brilho} top-0 -left-36 size-120 lg:hidden`} aria-hidden />
+      <Vitrine />
+
+      <main className="flex w-full flex-col pt-safe pb-safe lg:w-150 lg:shrink-0 lg:items-center lg:justify-center lg:border-l lg:border-white/8 lg:px-18 lg:py-12">
+        <div className="flex flex-1 flex-col gap-5 px-6 pt-9 pb-6 lg:w-full lg:flex-none lg:rounded-3xl lg:border lg:border-white/8 lg:bg-dark-soft lg:p-9">
+          <Logo tone="dark" somenteMarca className="lg:hidden" />
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+}

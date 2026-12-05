@@ -27,7 +27,7 @@ O código fica em `fontes/frontend`.
 |---|---|---|---|---|---|---|
 | A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Arthur | Feito | [#12](https://github.com/expensa-finance/expensa/pull/12) | Arthur, 2026-12-05 | 0.1, 0.3 |
 | A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | Em revisão | [#15](https://github.com/expensa-finance/expensa/pull/15) | | A1 |
-| B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Luca | A fazer | | | A1 |
+| B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Luca | Em revisão | [#20](https://github.com/expensa-finance/expensa/pull/20) | | A1 |
 | B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Luca | Feito | [#14](https://github.com/expensa-finance/expensa/pull/14) | Luca, 2026-12-05 | |
 
 ## Fase 2: entrada e voz
