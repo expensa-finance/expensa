@@ -1,3 +1,15 @@
+# Frontend Expensa
+
+## Convenções
+
+- **Requisições**: `src/utils/api.ts` (axios, `VITE_BACKEND_BASE_URL`) + TanStack Query. Hooks (`useXxxQuery`/`useXxxMutation`) ficam em `src/services/`; o `QueryClient` é configurado em `src/utils/queryClient.ts`.
+- **Validação**: schemas Zod em `src/schemas/*.ts`; tipos via `z.infer<typeof schema>`. Use `schema.safeParse` para formulários e respostas da API.
+- **Mensagens**: `import { toast } from "sonner"` e `toast.success/error(...)`. O `<Toaster />` já está em `src/providers/AppProviders.tsx`.
+- **Providers**: `QueryClientProvider`, `Toaster` e Devtools (só em dev) ficam em `src/providers/AppProviders.tsx`.
+- **Node**: use a versão do `.nvmrc` (`nvm use`).
+
+---
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
