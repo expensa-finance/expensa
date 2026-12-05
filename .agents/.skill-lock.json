@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "skills": {
+    "react-best-practices": {
+      "name": "react-best-practices",
+      "source": "local",
+      "contentHash": "e96f99e13dc2acc75efc1793aee08fe244802a97a4e190af38bd5a871a5c9636",
+      "installedAt": "2026-12-05T21:47:25.966Z",
+      "updatedAt": "2026-12-05T21:47:25.966Z",
+      "agents": [
+        "claude-code"
+      ],
+      "method": "copy",
+      "global": false
+    },
+    "figma": {
+      "name": "figma",
+      "source": "local",
+      "contentHash": "5da2000639e7aee302556408a161168b8955758da0da3305842e14a93a40a7b7",
+      "installedAt": "2026-12-05T21:47:29.930Z",
+      "updatedAt": "2026-12-05T21:47:29.930Z",
+      "agents": [
+        "claude-code"
+      ],
+      "method": "copy",
+      "global": false
+    }
+  }
+}
