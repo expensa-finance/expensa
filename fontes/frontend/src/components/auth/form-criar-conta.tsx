@@ -40,16 +40,18 @@ export function FormCriarConta() {
   }
 
   const tone = web ? "inset" : "dark";
+  const tamanho = web ? "md" : "lg";
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+    <form onSubmit={enviar} noValidate className="flex flex-1 flex-col gap-4 lg:flex-none">
       <Input
         name="nome"
-        label="Nome"
+        label="Nome completo"
+        hideLabel={!web}
         tone={tone}
-        size="lg"
+        size={tamanho}
         icon={User}
-        placeholder="Como devemos te chamar?"
+        placeholder={web ? "Como devemos te chamar?" : "Nome completo"}
         autoComplete="name"
         error={erros.nome}
       />
@@ -57,10 +59,11 @@ export function FormCriarConta() {
         name="email"
         type="email"
         label="E-mail"
+        hideLabel={!web}
         tone={tone}
-        size="lg"
+        size={tamanho}
         icon={Mail}
-        placeholder="voce@exemplo.com"
+        placeholder={web ? "voce@exemplo.com" : "E-mail"}
         autoComplete="email"
         error={erros.email}
       />
@@ -68,19 +71,22 @@ export function FormCriarConta() {
         name="senha"
         type="password"
         label="Senha"
+        hideLabel={!web}
         tone={tone}
-        size="lg"
+        size={tamanho}
         icon={Lock}
-        placeholder="Mínimo de 8 caracteres"
+        placeholder={web ? "Mínimo de 8 caracteres" : "Senha"}
         autoComplete="new-password"
         error={erros.senha}
       />
+      {!web && !erros.senha && <p className="text-xs text-on-dark-muted">Mínimo de 8 caracteres</p>}
       {erroGeral && (
         <p role="alert" className="text-[13px] font-medium text-danger-on-dark">
           {erroGeral}
         </p>
       )}
-      <Button type="submit" variant="mint" size="lg" fullWidth disabled={cadastro.isPending}>
+      <div className="flex-1 lg:hidden" aria-hidden />
+      <Button type="submit" variant="primary" size="lg" fullWidth disabled={cadastro.isPending}>
         {cadastro.isPending ? "Criando conta..." : "Criar conta"}
       </Button>
     </form>

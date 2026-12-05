@@ -6,10 +6,10 @@ export function Entrar() {
     <>
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-[32px] leading-tight font-medium tracking-[-1px]">Bem-vindo de volta</h1>
-        <p className="text-sm text-on-dark-soft">Entre para ver e registrar suas despesas.</p>
+        <p className="text-sm text-on-dark-soft">Acesse sua conta e registre despesas apenas falando.</p>
       </header>
       <FormEntrar />
-      <RodapeAuth texto="Ainda não tem conta?" linkTexto="Criar conta" para="/criar-conta" />
+      <RodapeAuth texto="Não tem uma conta?" linkTexto="Criar conta" para="/criar-conta" />
     </>
   );
 }

@@ -41,17 +41,19 @@ export function FormEntrar() {
   }
 
   const tone = web ? "inset" : "dark";
+  const tamanho = web ? "md" : "lg";
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+    <form onSubmit={enviar} noValidate className="flex flex-1 flex-col gap-4 lg:flex-none">
       <Input
         name="email"
         type="email"
         label="E-mail"
+        hideLabel={!web}
         tone={tone}
-        size="lg"
+        size={tamanho}
         icon={Mail}
-        placeholder="voce@exemplo.com"
+        placeholder={web ? "voce@exemplo.com" : "E-mail"}
         autoComplete="email"
         error={erros.email}
       />
@@ -59,23 +61,25 @@ export function FormEntrar() {
         name="senha"
         type="password"
         label="Senha"
+        hideLabel={!web}
         tone={tone}
-        size="lg"
+        size={tamanho}
         icon={Lock}
-        placeholder="Sua senha"
+        placeholder={web ? "Sua senha" : "Senha"}
         autoComplete="current-password"
         error={erros.senha}
       />
-      <label className="flex items-center gap-2.5 text-[13px] text-on-dark">
-        <input type="checkbox" name="lembrar" className="size-4 accent-mint" />
-        Manter conectado
+      <label className="flex items-center gap-2.5 text-[13px] text-on-dark-soft">
+        <input type="checkbox" name="lembrar" defaultChecked className="size-4 accent-mint" />
+        Lembrar de mim
       </label>
       {erroGeral && (
         <p role="alert" className="text-[13px] font-medium text-danger-on-dark">
           {erroGeral}
         </p>
       )}
-      <Button type="submit" variant="mint" size="lg" fullWidth disabled={login.isPending}>
+      <div className="flex-1 lg:hidden" aria-hidden />
+      <Button type="submit" variant="primary" size="lg" fullWidth disabled={login.isPending}>
         {login.isPending ? "Entrando..." : "Entrar"}
       </Button>
     </form>

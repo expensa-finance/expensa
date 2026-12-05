@@ -25,7 +25,7 @@ const rotas: RouteObject[] = [
         element: <AuthLayout />,
         children: [
           { path: "entrar", element: <Entrar /> },
-          { path: "criar-conta", element: <CriarConta /> },
+          { path: "criar-conta", element: <CriarConta />, handle: { voltarPara: "/entrar" } },
         ],
       },
     ],
