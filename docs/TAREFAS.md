@@ -26,7 +26,7 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Arthur | Feito | [#12](https://github.com/expensa-finance/expensa/pull/12) | Arthur, 2026-12-05 | 0.1, 0.3 |
-| A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | Em revisão | [#15](https://github.com/expensa-finance/expensa/pull/15) | | A1 |
+| A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | Feito | [#15](https://github.com/expensa-finance/expensa/pull/15) | Arthur, 2026-12-05 | A1 |
 | B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Luca | A fazer | | | A1 |
 | B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Luca | Feito | [#14](https://github.com/expensa-finance/expensa/pull/14) | Luca, 2026-12-05 | |
 
@@ -34,7 +34,7 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | A fazer | | | A2, B1, B2 |
+| A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | Em andamento | | | A2, B1, B2 |
 | A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | A fazer | | | A2, B1, B2 |
 | B3 | Início (mobile) / Visão geral (web) | Luca | A fazer | | | A2, B1, B2 |
 | B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | A fazer | | | A2, B1, B2 |
