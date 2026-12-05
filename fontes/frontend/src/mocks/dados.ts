@@ -1,0 +1,101 @@
+import type { Categoria } from "../schemas/categoria";
+import type { FormaPagamento, Origem, Transacao } from "../schemas/transacao";
+import type { Usuario } from "../schemas/usuario";
+
+/**
+ * Dados de exemplo do design (frames Home, Despesas e App Web · Despesas).
+ * As datas são relativas a hoje, para "Hoje" e "Ontem" aparecerem nas telas.
+ */
+
+/** Senha aceita pelo mock de login, para qualquer e-mail. */
+export const SENHA_MOCK = "expensa123";
+
+export const usuarioMock: Usuario = {
+  id: 1,
+  nome: "Marina Costa",
+  email: "marina@exemplo.com",
+  role: "USUARIO",
+  plano: "FREE",
+};
+
+export const categoriasMock: Categoria[] = [
+  { id: 1, nome: "Alimentação", padrao: true },
+  { id: 2, nome: "Mercado", padrao: true },
+  { id: 3, nome: "Transporte", padrao: true },
+  { id: 4, nome: "Casa", padrao: true },
+  { id: 5, nome: "Saúde", padrao: true },
+  { id: 6, nome: "Outros", padrao: true },
+];
+
+export function categoriaPorId(id: number) {
+  const categoria = categoriasMock.find((c) => c.id === id);
+  return categoria ? { id: categoria.id, nome: categoria.nome } : null;
+}
+
+/** ISO com o horário local de `diasAtras` dias atrás. */
+export function dataHoraRelativa(diasAtras: number, horas: number, minutos: number): string {
+  const data = new Date();
+  data.setDate(data.getDate() - diasAtras);
+  data.setHours(horas, minutos, 0, 0);
+  return data.toISOString();
+}
+
+type Linha = [
+  descricao: string,
+  categoriaId: number,
+  valor: number,
+  forma: FormaPagamento,
+  conta: string | null,
+  /** Segundos de áudio; `null` = lançamento manual. */
+  voz: number | null,
+  diasAtras: number,
+  horario: `${number}:${number}`,
+];
+
+const NUBANK = "Nubank 4421";
+
+// 23 lançamentos, como no design ("23 lançamentos em março · 14 por voz · 9 manuais").
+const linhas: Linha[] = [
+  ["Padaria Santa Efigênia", 1, 24.9, "CREDITO", NUBANK, 6, 0, "8:12"],
+  ["Uber", 3, 18.75, "DEBITO", "Nubank", 5, 0, "7:40"],
+  ["Mercado Bom Preço", 2, 214.36, "CREDITO", NUBANK, 7, 1, "19:02"],
+  ["Cantina do Nicola", 1, 68, "CREDITO", NUBANK, null, 1, "13:20"],
+  ["Posto Ipiranga", 3, 150, "PIX", null, 8, 2, "17:15"],
+  ["Drogaria São Paulo", 5, 49.2, "DEBITO", "Nubank", 6, 3, "11:05"],
+  ["Enel Energia", 4, 189.4, "PIX", null, null, 4, "9:30"],
+  ["Café do Largo", 1, 32, "CREDITO", NUBANK, 5, 5, "16:45"],
+  ["Pão de Açúcar", 2, 96.4, "CREDITO", NUBANK, 9, 6, "18:30"],
+  ["Restaurante Mocotó", 1, 142.5, "CREDITO", NUBANK, null, 6, "20:10"],
+  ["Uber", 3, 24.3, "DEBITO", "Nubank", 4, 7, "8:05"],
+  ["iFood", 1, 89.9, "CREDITO", NUBANK, null, 7, "21:15"],
+  ["Sabesp", 4, 90, "PIX", null, null, 8, "10:00"],
+  ["Hortifruti", 2, 45.3, "DEBITO", "Nubank", 6, 9, "17:40"],
+  ["Posto Shell", 3, 140, "CREDITO", NUBANK, 7, 10, "12:20"],
+  ["Padaria Santa Efigênia", 1, 18.4, "DINHEIRO", null, 5, 10, "7:55"],
+  ["Mercado Bom Preço", 2, 87.14, "CREDITO", NUBANK, null, 11, "19:30"],
+  ["99", 3, 16.85, "PIX", null, 4, 12, "23:10"],
+  ["Pizzaria Bráz", 1, 156, "CREDITO", NUBANK, null, 13, "20:45"],
+  ["Estacionamento Centro", 3, 37, "DEBITO", "Nubank", 6, 14, "14:00"],
+  ["Café do Largo", 1, 27.5, "PIX", null, 5, 15, "9:20"],
+  ["Atacadão", 2, 35, "DEBITO", "Nubank", null, 16, "11:30"],
+  ["Restaurante Coco Bambu", 1, 138.9, "CREDITO", NUBANK, 8, 17, "13:00"],
+];
+
+export function criarTransacoesMock(): Transacao[] {
+  return linhas.map(([descricao, categoriaId, valor, forma, conta, voz, dias, horario], i) => {
+    const [h, m] = horario.split(":").map(Number);
+    const origem: Origem = voz === null ? "MANUAL" : "AUDIO";
+    return {
+      id: i + 1,
+      tipo: "DESPESA",
+      valor,
+      descricao,
+      categoria: categoriaPorId(categoriaId)!,
+      formaPagamento: forma,
+      conta,
+      dataHora: dataHoraRelativa(dias, h, m),
+      origem,
+      duracaoAudioSegundos: voz,
+    };
+  });
+}
