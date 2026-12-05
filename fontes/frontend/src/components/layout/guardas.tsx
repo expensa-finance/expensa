@@ -3,7 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "../ui/Button";
+import { Button } from "../ui/button";
 import { aoExpirarSessao, mensagemDeErro } from "../../utils/api";
 import { sessaoQueryKey, useSessaoQuery } from "../../services/use-sessao";
 import { Logo } from "./logo";

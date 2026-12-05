@@ -1,12 +1,12 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Lock, Mail } from "lucide-react";
-import { Button } from "../ui/Button";
-import { Input } from "../ui/Input";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { loginSchema } from "../../schemas/auth";
 import { useLogin } from "../../services/use-autenticacao";
 import { errosDeCampo, mensagemDeErro } from "../../utils/api";
-import { useMediaQuery } from "../../hooks/use-media-query";
+import { useMediaQuery } from "../../services/use-media-query";
 import { errosDoZod } from "./erros";
 
 export function FormEntrar() {

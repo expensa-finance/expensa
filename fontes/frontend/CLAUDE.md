@@ -20,9 +20,9 @@ Partes marcadas como **(a criar)** descrevem o padrão a seguir em algo que aind
 | Build/dev | Vite 8 com `@vitejs/plugin-react-swc` | `vite.config.ts` |
 | Estilo | Tailwind CSS 4 via `@tailwindcss/vite` (sem `tailwind.config.js`) | `vite.config.ts`, `src/index.css` |
 | Rotas | React Router 8 (`createBrowserRouter`) | `src/router.tsx` |
-| Dados | axios + TanStack Query 5 | `src/utils/api.ts`, `src/utils/queryClient.ts` |
+| Dados | axios + TanStack Query 5 | `src/utils/api.ts`, `src/utils/query-client.ts` |
 | Validação | Zod 4 | `src/schemas/` |
-| Toasts | Sonner (`<Toaster>` já montado) | `src/providers/AppProviders.tsx` |
+| Toasts | Sonner (`<Toaster>` já montado) | `src/providers/app-providers.tsx` |
 | Mocks da API | MSW 3, só em `pnpm dev` (desliga com `VITE_API_MOCK=false`) | `src/mocks/` (contrato no README da pasta) |
 | Lint | ESLint 10 + typescript-eslint + react-hooks + react-refresh | `eslint.config.js` |
 | Ambiente | Node >= 26.14 (`.nvmrc`), pnpm 12.26 | `package.json` |
@@ -45,19 +45,19 @@ fontes/frontend/
    ├─ App.tsx            # AppProviders + RouterProvider
    ├─ router.tsx         # mapa das rotas, guards e layouts (seção 8)
    ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
-   ├─ providers/         # AppProviders (QueryClient, Toaster, Devtools em dev)
+   ├─ providers/         # app-providers.tsx (QueryClient, Toaster, Devtools em dev)
    ├─ pages/             # um arquivo por tela, sem subpastas; em-construcao.tsx marca as rotas sem tela, pagina-de-erro.tsx é o 404
    ├─ components/        # ui/ (primitivos da A2) e layout/ (app-shell, auth-layout, guardas, logo)
-   ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado)
+   ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado), use-media-query.ts
    ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, mensagem, comum
    ├─ mocks/             # MSW: handlers.ts (rotas), dados.ts (exemplos do design), browser.ts
    ├─ assets/            # expensa-icone.svg, expensa-logo.svg
-   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL e datas), queryClient.ts
+   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL e datas), query-client.ts
 ```
 
 Onde cada coisa vai:
 
-- **Nomes de arquivo e pasta em kebab-case**, sempre: `app-shell.tsx`, `use-sessao.ts`, `pagina-de-erro.tsx`. O componente ou hook exportado continua em PascalCase/camelCase (`AppShell`, `useSessao`). Os primitivos de `components/ui/` e alguns arquivos mais antigos (`AppProviders.tsx`, `queryClient.ts`) ainda estão no padrão anterior.
+- **Nomes de arquivo e pasta em kebab-case**, sempre: `app-shell.tsx`, `use-sessao.ts`, `pagina-de-erro.tsx`. O componente ou hook exportado continua em PascalCase/camelCase (`AppShell`, `useSessao`). Isso vale também para os primitivos de `components/ui/` (`button.tsx`, `progress-bar.tsx`). A skill `padroes-de-codigo` (em `.claude/skills/`) resume essas regras.
 - **Telas** direto em `src/pages/`, um arquivo por tela e sem subpastas: `src/pages/inicio.tsx`, `src/pages/registrar-confirmar.tsx`. Registre em `src/router.tsx`. Peças usadas por uma única tela ficam no próprio arquivo da tela; se forem reaproveitadas, vão para `src/components/`.
 - **Primitivos** em `src/components/ui/` (tarefa A2): Button, Input, Chip, Card, ProgressBar, Badge, Money e Waveform. Para ver todos no navegador, rode `pnpm dev` e abra `/view-component` (rota só de desenvolvimento, em `src/pages/view-component.tsx`). Ao criar ou mudar um primitivo, atualize essa página.
 - **Layouts** em `src/components/layout/`:

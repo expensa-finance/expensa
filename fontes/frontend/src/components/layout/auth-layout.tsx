@@ -1,5 +1,5 @@
 import { Outlet } from "react-router";
-import { Money } from "../ui/Money";
+import { Money } from "../ui/money";
 import { formatarDuracao } from "../../utils/formatters";
 import { Logo } from "./logo";
 

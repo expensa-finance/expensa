@@ -1,5 +1,5 @@
 import { RouterProvider } from "react-router";
-import { AppProviders } from "./providers/AppProviders";
+import { AppProviders } from "./providers/app-providers";
 import { router } from "./router";
 
 function App() {
