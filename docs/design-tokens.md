@@ -1,0 +1,77 @@
+# Tokens de design do Expensa
+
+Extraídos de `expensa_project.pen` (página "Registro de despesas por voz"). Fonte de verdade do visual. Se o design mudar, reextrair do `.pen`.
+
+## Cores (variáveis do arquivo)
+
+| Variável | Valor | Uso |
+|---|---|---|
+| `paper` | `#F2F2F0` | fundo das telas claras |
+| `card` | `#FFFFFF` | cartões |
+| `tint` | `#F0F1ED` | fundos suaves (ícones, linhas de resumo) |
+| `line` | `#E3E4E0` | bordas e divisores |
+| `ink` | `#101311` | fundo de botão escuro, cartões escuros |
+| `inkSoft` | `#1E2422` | variação do `ink` |
+| `text-primary` | `#101311` | texto principal |
+| `text-secondary` | `#636A66` | texto secundário |
+| `text-tertiary` | `#A8AEAA` | texto de apoio, placeholders |
+| `accent` | `#17624B` | verde de ação (botões, item ativo, barras) |
+| `accent-soft` | `#DCEDE4` | fundo do item ativo, chips suaves |
+| `dark` | `#0C1411` | fundo das telas de login e cartões escuros |
+| `dark-soft` | `#1B2622` | campos e cartões sobre o fundo escuro |
+| `on-dark-soft` | `#93A09A` | texto secundário sobre o escuro |
+| `mint` | `#6FD9AE` | destaques e waveform sobre o escuro |
+
+## Cores usadas direto nos nós, sem variável
+
+Sugestão: criar variáveis para as que se repetem muito.
+
+| Valor | Usos | Sugestão de nome |
+|---|---|---|
+| `#4FAE8B` | 63 | `mint-mid` (waveform, barras) |
+| `#EDEEE9` | 10 | `tint-strong` |
+| `#7E8B85` | 34 | `on-dark-muted` |
+| `#D6DEDA`, `#E7EFEB` | 45 | `on-dark`, `on-dark-strong` (texto claro sobre escuro) |
+| `#FFFFFF0F`, `#FFFFFF14`, `#FFFFFF1A` | bordas e fundos translúcidos sobre o escuro | `white-6`, `white-8`, `white-10` |
+| `#4285F4` | ícone do Google | só se o login com Google entrar |
+
+## Tipografia
+
+| Família | Pesos | Uso |
+|---|---|---|
+| **Space Grotesk** | 500, 600 | títulos e saudações (tamanhos de 20 a 62, `letterSpacing` negativo, de -0.4 a -2.2) |
+| **Inter** | 400, 500, 600, 700 | corpo, rótulos, botões |
+| **IBM Plex Mono** | 400, 500 | valores em R$, tempos, rótulos de dados |
+
+Tamanhos mais comuns do corpo: 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 15 px. Rótulos em caixa-alta usam peso 600, 10–11 px e `letterSpacing` de 1 a 1.8.
+
+## Raios
+
+`cornerRadius` mais frequentes: **10** (23x), **14** (20x), **12** (36x), **11** (12x), **18/20** (10x cada), **22** (16x) e **9999** (pílulas, 343x). Cartões grandes ficam entre 22 e 28; campos e botões, entre 10 e 14.
+
+## Bordas e efeitos
+
+- Borda padrão: `1px` na cor `line`. Sobre o escuro: `#FFFFFF1A` ou `#FFFFFF14`.
+- Desfoque de fundo (`background_blur`, raio 24): barra inferior e cartões translúcidos.
+- Sombra com brilho menta: `y 8–10`, `blur 32–34`, cor `#6FD9AE40` / `#6FD9AE59` (botão de gravar).
+
+## Como virar código
+
+Mapear para o `@theme` do Tailwind 4 em `fontes/frontend/src/index.css` (tarefa A1), por exemplo:
+
+```css
+@theme {
+  --color-paper: #F2F2F0;
+  --color-card: #FFFFFF;
+  --color-ink: #101311;
+  --color-accent: #17624B;
+  --color-accent-soft: #DCEDE4;
+  --color-dark: #0C1411;
+  --color-mint: #6FD9AE;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+```
+
+(Os demais tokens da tabela entram do mesmo jeito.)

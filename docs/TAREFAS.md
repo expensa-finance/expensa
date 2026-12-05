@@ -1,0 +1,62 @@
+# Expensa: tarefas do frontend
+
+Acompanhamento do desenvolvimento da interface a partir do Figma
+([Expensa – Interfaces](https://www.figma.com/design/kRLGJIgqPoAXfBTc25fPVZ/Expensa-%E2%80%93-Interfaces)).
+O código fica em `fontes/frontend`.
+
+## Como usar
+
+- **Status:** `A fazer` · `Em andamento` · `Em revisão` · `Feito` · `Bloqueado`.
+- Quem pega uma tarefa escreve o próprio nome em **Responsável** e muda o status para `Em andamento`, **no primeiro commit da branch** `feat/<id>-<slug>` (exemplo: `feat/a3-telas-de-auth`).
+- Ao abrir o PR, status `Em revisão` e número do PR. Ao fazer o merge, status `Feito`, e **Feito por / data** com o nome e a data (`AAAA-MM-DD`).
+- Quem terminar antes pode pegar tarefas da outra coluna, desde que a linha esteja `A fazer` e as dependências `Feito`.
+- Conflito neste arquivo: mantenha as duas linhas alteradas.
+- Responsáveis iniciais estão como `Pessoa A` e `Pessoa B`. Troque pelos nomes reais.
+
+## Fase 0: pendências antes de codar
+
+| ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
+|---|---|---|---|---|---|---|
+| 0.1 | Extrair tokens do design (cores, fontes, raios, sombras). Feito a partir do `expensa_project.pen`; ver [design-tokens.md](design-tokens.md). | Claude | Feito | | Claude, 2026-12-05 | |
+| 0.2 | Ver os frames "Despesa Salva" (mobile) e "App Web · Criar Conta". Vistos pelo `expensa_project.pen`. | Claude | Feito | | Claude, 2026-12-05 | |
+| 0.3 | Exportar logo (Marca Expensa) em SVG para `src/assets`: `expensa-icone.svg` (96x96) e `expensa-logo.svg` (ícone + palavra, 122x30) | Claude | Feito | | Claude, 2026-12-05 | |
+
+## Fase 1: fundação
+
+| ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
+|---|---|---|---|---|---|---|
+| A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Pessoa A | A fazer | | | 0.1, 0.3 |
+| A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Pessoa A | A fazer | | | A1 |
+| B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Pessoa B | A fazer | | | A1 |
+| B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Pessoa B | A fazer | | | |
+
+## Fase 2: entrada e voz
+
+| ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
+|---|---|---|---|---|---|---|
+| A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Pessoa A | A fazer | | | A2, B1, B2 |
+| A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Pessoa A | A fazer | | | A2, B1, B2 |
+| B3 | Início (mobile) / Visão geral (web) | Pessoa B | A fazer | | | A2, B1, B2 |
+| B4 | Despesas: lista mobile, tabela web, filtros, busca | Pessoa B | A fazer | | | A2, B1, B2 |
+
+## Fase 3: análises
+
+| ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
+|---|---|---|---|---|---|---|
+| A5 | Orçamento: meta global e limites por categoria | Pessoa A | A fazer | | | A2, B1, B2 |
+| B5 | Relatórios: gastos por dia, por categoria, insight | Pessoa B | A fazer | | | A2, B1, B2 |
+
+## Fase 4: acabamento
+
+| ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
+|---|---|---|---|---|---|---|
+| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Pessoa A | A fazer | | | Fase 3 |
+| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Pessoa B | A fazer | | | Fase 3 |
+
+## Decisões e pendências
+
+- **Login com Google:** fora por ora. O backend planejado só tem e-mail e senha com sessão por cookie.
+- **Landing page ("Site Expensa"):** fora da fase 1. Confirmar se entra depois.
+- **Chat x voz:** o `ARCHITECTURE.md` fala em chat; o Figma mostra o fluxo de voz, rascunho e confirmação. Vale o Figma.
+- **API:** mockada em `src/services/` até o backend ter os endpoints (`/api/mensagens`, `/api/rascunhos/{id}/confirmar`, `/api/me`).
+- **Figma:** o plano Starter tem limite de chamadas do MCP. Se esgotar, exportar os frames em PNG para `docs/design/`.
