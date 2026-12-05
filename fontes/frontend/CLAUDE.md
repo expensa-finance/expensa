@@ -23,22 +23,25 @@ Partes marcadas como **(a criar)** descrevem o padrão a seguir em algo que aind
 | Dados | axios + TanStack Query 5 | `src/utils/api.ts`, `src/utils/queryClient.ts` |
 | Validação | Zod 4 | `src/schemas/` |
 | Toasts | Sonner (`<Toaster>` já montado) | `src/providers/AppProviders.tsx` |
+| Mocks da API | MSW 3, só em `pnpm dev` (desliga com `VITE_API_MOCK=false`) | `src/mocks/` (contrato no README da pasta) |
 | Lint | ESLint 10 + typescript-eslint + react-hooks + react-refresh | `eslint.config.js` |
 | Ambiente | Node >= 26.14 (`.nvmrc`), pnpm 12.26 | `package.json` |
 | PWA | `vite-plugin-pwa` **(a criar, A6)** | ver seção 9 |
 
 Comandos: `pnpm dev`, `pnpm build` (roda `tsc -b` com TypeScript 7 e depois `vite build`), `pnpm lint`.
 
-Não há Storybook, CSS Modules, styled-components nem biblioteca de UI (shadcn, MUI etc.). Não adicione nenhum deles sem combinar com o time. Bibliotecas já previstas no TAREFAS.md (MSW na B2, Vitest na B6) entram pelas tarefas delas.
+Não há Storybook, CSS Modules, styled-components nem biblioteca de UI (shadcn, MUI etc.). Não adicione nenhum deles sem combinar com o time. Bibliotecas já previstas no TAREFAS.md (Vitest na B6) entram pelas tarefas delas.
+
+Variáveis de ambiente: veja `.env.exemple` (tipos em `src/env.d.ts`). Com os mocks desligados, o proxy do Vite manda `/api` para `BACKEND_PROXY_TARGET`. Deixe `VITE_BACKEND_BASE_URL` vazio: a API precisa estar na mesma origem do app para o cookie `XSRF-TOKEN` ser lido.
 
 ## 2. Estrutura de pastas
 
 ```
 fontes/frontend/
 ├─ index.html            # <html lang="pt-BR">; título, description, theme-color, viewport-fit=cover e favicon.svg
-├─ public/               # arquivos com URL fixa: favicon.svg (manifest e ícones do PWA entram na A6)
+├─ public/               # arquivos com URL fixa: favicon.svg, mockServiceWorker.js (gerado pelo MSW; manifest e ícones do PWA entram na A6)
 └─ src/
-   ├─ main.tsx           # monta <App/> e importa index.css
+   ├─ main.tsx           # liga o MSW em dev, monta <App/> e importa index.css
    ├─ App.tsx            # AppProviders + RouterProvider
    ├─ router.tsx         # createBrowserRouter([]), ainda sem rotas (tarefa B1)
    ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
@@ -46,9 +49,10 @@ fontes/frontend/
    ├─ pages/             # uma pasta por tela (vazio)
    ├─ components/        # componentes reutilizáveis (vazio)
    ├─ services/          # hooks useXxxQuery / useXxxMutation (vazio)
-   ├─ schemas/           # schemas Zod + tipos via z.infer (vazio)
+   ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, mensagem, comum
+   ├─ mocks/             # MSW: handlers.ts (rotas), dados.ts (exemplos do design), browser.ts
    ├─ assets/            # expensa-icone.svg, expensa-logo.svg
-   └─ utils/             # api.ts (axios), queryClient.ts
+   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL e datas), queryClient.ts
 ```
 
 Onde cada coisa vai:
@@ -62,15 +66,19 @@ Onde cada coisa vai:
 // src/services/useDespesasQuery.ts
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../utils/api";
-import { despesaListSchema } from "../schemas/despesa";
+import { transacaoListSchema } from "../schemas/transacao";
 
 export function useDespesasQuery() {
   return useQuery({
     queryKey: ["despesas"],
-    queryFn: async () => despesaListSchema.parse((await api.get("/transacoes")).data),
+    queryFn: async () => transacaoListSchema.parse((await api.get("/transacoes")).data),
   });
 }
 ```
+
+- **Erros da API:** mostre com `mensagemDeErro(error)` (texto em pt-BR, usa o `detail` do backend) e preencha os erros dos campos de formulário com `errosDeCampo(error)`. Os dois ficam em `src/utils/api.ts`.
+- **Sessão expirada:** quando a API responde 401 (fora de `/auth/*`), o `api.ts` chama quem se registrou com `aoExpirarSessao(fn)`. O guard de rotas (B1) é quem se registra.
+- **Rota nova na API:** adicione o handler em `src/mocks/handlers.ts` e a linha no contrato do `src/mocks/README.md`, no mesmo PR do hook.
 
 ## 3. Tokens no código
 
@@ -152,7 +160,7 @@ import { Mic } from "lucide-react";
 2. Pegue o `nodeId` do frame no Figma (no link, `node-id=1-343` vira `1:343`) e use `get_design_context` / `get_screenshot` do Figma MCP. O plano Starter limita as chamadas: prefira uma chamada por frame e, se o limite acabar, use os PNGs de `docs/design/` (ver Decisões no TAREFAS.md).
 3. O código que o MCP retorna é só **referência**: ele vem com hex e px absolutos. Converta para os tokens (seção 3), para as classes padrão do Tailwind e para os componentes de `src/components/`.
 4. Reutilize componentes antes de criar novos. Se um padrão se repete em duas ou mais telas (campo, linha de despesa, card de métrica, pill de categoria), extraia para `src/components/`.
-5. Valores em dinheiro com `font-mono` e o componente `Money`. Formatação com `Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })` e datas com `Intl.DateTimeFormat("pt-BR")`, pelos formatadores da tarefa B2.
+5. Valores em dinheiro com `font-mono` e o componente `Money`. Formate sempre pelos helpers de `src/utils/formatters.ts`, nunca com `Intl` ou `toFixed` direto na tela: `formatarMoeda` ("R$ 1.842,60"), `formatarDataExtenso` ("Quinta, 13 de março"), `formatarDataHoraRelativa` ("Hoje, 08:12", "11 mar, 17:15"), `formatarDiaRelativo`, `formatarMesAno`, `formatarDuracao` ("0:07") e `chaveMes`/`chaveDia` para filtros e agrupamento. Para converter datas que vêm da API, use `parseData`, nunca `new Date("2025-03-13")`, que no Brasil volta um dia.
 6. Textos da interface em português do Brasil, iguais aos do design.
 7. Dados de exemplo do design não vão fixos nas telas. Use os hooks de `src/services/`, servidos pelos mocks do MSW (tarefa B2) até a API existir.
 8. Antes de abrir o PR, compare com o `get_screenshot` do frame e rode `pnpm lint` e `pnpm build`.
