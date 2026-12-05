@@ -11,7 +11,7 @@ O código fica em `fontes/frontend`.
 - Ao abrir o PR, status `Em revisão` e número do PR. Ao fazer o merge, status `Feito`, e **Feito por / data** com o nome e a data (`AAAA-MM-DD`).
 - Quem terminar antes pode pegar tarefas da outra coluna, desde que a linha esteja `A fazer` e as dependências `Feito`.
 - Conflito neste arquivo: mantenha as duas linhas alteradas.
-- Responsáveis iniciais estão como `Pessoa A` e `Pessoa B`. Troque pelos nomes reais.
+- Responsáveis: `Arthur` (coluna A) e `Luca` (coluna B).
 
 ## Fase 0: pendências antes de codar
 
@@ -25,33 +25,33 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Pessoa A | A fazer | | | 0.1, 0.3 |
-| A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Pessoa A | A fazer | | | A1 |
-| B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Pessoa B | A fazer | | | A1 |
-| B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Pessoa B | A fazer | | | |
+| A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Arthur | Em revisão | [#12](https://github.com/expensa-finance/expensa/pull/12) | | 0.1, 0.3 |
+| A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | A fazer | | | A1 |
+| B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Luca | A fazer | | | A1 |
+| B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Luca | A fazer | | | |
 
 ## Fase 2: entrada e voz
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Pessoa A | A fazer | | | A2, B1, B2 |
-| A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Pessoa A | A fazer | | | A2, B1, B2 |
-| B3 | Início (mobile) / Visão geral (web) | Pessoa B | A fazer | | | A2, B1, B2 |
-| B4 | Despesas: lista mobile, tabela web, filtros, busca | Pessoa B | A fazer | | | A2, B1, B2 |
+| A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | A fazer | | | A2, B1, B2 |
+| A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | A fazer | | | A2, B1, B2 |
+| B3 | Início (mobile) / Visão geral (web) | Luca | A fazer | | | A2, B1, B2 |
+| B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | A fazer | | | A2, B1, B2 |
 
 ## Fase 3: análises
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A5 | Orçamento: meta global e limites por categoria | Pessoa A | A fazer | | | A2, B1, B2 |
-| B5 | Relatórios: gastos por dia, por categoria, insight | Pessoa B | A fazer | | | A2, B1, B2 |
+| A5 | Orçamento: meta global e limites por categoria | Arthur | A fazer | | | A2, B1, B2 |
+| B5 | Relatórios: gastos por dia, por categoria, insight | Luca | A fazer | | | A2, B1, B2 |
 
 ## Fase 4: acabamento
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Pessoa A | A fazer | | | Fase 3 |
-| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Pessoa B | A fazer | | | Fase 3 |
+| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Arthur | A fazer | | | Fase 3 |
+| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Luca | A fazer | | | Fase 3 |
 
 ## Decisões e pendências
 
