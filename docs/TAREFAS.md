@@ -25,7 +25,7 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Pessoa A | A fazer | | | 0.1, 0.3 |
+| A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Pessoa A | Em revisão | | | 0.1, 0.3 |
 | A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Pessoa A | A fazer | | | A1 |
 | B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Pessoa B | A fazer | | | A1 |
 | B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Pessoa B | A fazer | | | |

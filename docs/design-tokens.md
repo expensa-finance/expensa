@@ -57,21 +57,20 @@ Tamanhos mais comuns do corpo: 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 15 px
 
 ## Como virar código
 
-Mapear para o `@theme` do Tailwind 4 em `fontes/frontend/src/index.css` (tarefa A1), por exemplo:
+Implementado em `fontes/frontend/src/index.css` (`@theme` do Tailwind 4, tarefa A1). Fontes self-hosted via `@fontsource`.
 
-```css
-@theme {
-  --color-paper: #F2F2F0;
-  --color-card: #FFFFFF;
-  --color-ink: #101311;
-  --color-accent: #17624B;
-  --color-accent-soft: #DCEDE4;
-  --color-dark: #0C1411;
-  --color-mint: #6FD9AE;
-  --font-display: "Space Grotesk", sans-serif;
-  --font-sans: "Inter", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
-}
-```
+| Design | Token Tailwind | Exemplo de classe |
+|---|---|---|
+| `paper`, `card`, `tint`, `line` | `--color-paper`, `-card`, `-tint`, `-line` | `bg-paper`, `border-line` |
+| `text-primary` / `text-secondary` / `text-tertiary` | `--color-fg` / `-fg-muted` / `-fg-subtle` | `text-fg`, `text-fg-muted` |
+| `ink`, `inkSoft` | `--color-ink`, `-ink-soft` | `bg-ink` |
+| `accent`, `accent-soft` | `--color-accent`, `-accent-soft` | `bg-accent` |
+| `dark`, `dark-soft` | `--color-dark`, `-dark-soft` | `bg-dark` |
+| `on-dark-soft` + extras | `--color-on-dark`, `-on-dark-strong`, `-on-dark-soft`, `-on-dark-muted` | `text-on-dark-soft` |
+| `mint` + `#4FAE8B` | `--color-mint`, `-mint-mid` | `text-mint` |
+| `#EDEEE9` | `--color-tint-strong` | `bg-tint-strong` |
+| Space Grotesk / Inter / IBM Plex Mono | `--font-display` / `-sans` / `-mono` | `font-display`, `font-mono` |
+| Raios 10 / 14 / 22 / 28 | `--radius-field` / `-control` / `-card` / `-panel` | `rounded-card` |
+| Sombras com brilho menta | `--shadow-mint-glow`, `-mint-glow-strong` | `shadow-mint-glow` |
 
-(Os demais tokens da tabela entram do mesmo jeito.)
+Pílulas usam `rounded-full`. Translúcidos sobre o escuro usam a opacidade do Tailwind (`border-white/10`, `bg-white/6`).

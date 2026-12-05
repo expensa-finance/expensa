@@ -1,1 +1,66 @@
 @import "tailwindcss";
+
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/*
+ * Tokens de design do Expensa. Fonte: expensa_project.pen (ver docs/design-tokens.md).
+ * Nomes de texto: fg = text-primary, fg-muted = text-secondary, fg-subtle = text-tertiary.
+ */
+@theme {
+  --color-paper: #f2f2f0;
+  --color-card: #ffffff;
+  --color-tint: #f0f1ed;
+  --color-tint-strong: #edeee9;
+  --color-line: #e3e4e0;
+
+  --color-ink: #101311;
+  --color-ink-soft: #1e2422;
+  --color-fg: #101311;
+  --color-fg-muted: #636a66;
+  --color-fg-subtle: #a8aeaa;
+
+  --color-accent: #17624b;
+  --color-accent-soft: #dcede4;
+
+  --color-dark: #0c1411;
+  --color-dark-soft: #1b2622;
+  --color-on-dark: #d6deda;
+  --color-on-dark-strong: #e7efeb;
+  --color-on-dark-soft: #93a09a;
+  --color-on-dark-muted: #7e8b85;
+
+  --color-mint: #6fd9ae;
+  --color-mint-mid: #4fae8b;
+
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-field: 10px;
+  --radius-control: 14px;
+  --radius-card: 22px;
+  --radius-panel: 28px;
+
+  --shadow-mint-glow: 0 8px 32px #6fd9ae40;
+  --shadow-mint-glow-strong: 0 10px 34px #6fd9ae59;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
