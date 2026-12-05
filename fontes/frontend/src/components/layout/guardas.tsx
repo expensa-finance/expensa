@@ -5,9 +5,9 @@ import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../ui/Button";
 import { aoExpirarSessao, mensagemDeErro } from "../../utils/api";
-import { sessaoQueryKey, useSessaoQuery } from "../../services/useSessao";
-import { Logo } from "./Logo";
-import { TelaCarregando } from "./TelaCarregando";
+import { sessaoQueryKey, useSessaoQuery } from "../../services/use-sessao";
+import { Logo } from "./logo";
+import { TelaCarregando } from "./tela-carregando";
 
 /** Estado guardado na navegação para voltar à tela pedida depois do login. */
 export type EstadoDeRedirecionamento = { de?: string } | null;

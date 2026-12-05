@@ -46,9 +46,9 @@ fontes/frontend/
    ├─ router.tsx         # mapa das rotas, guards e layouts (seção 8)
    ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
    ├─ providers/         # AppProviders (QueryClient, Toaster, Devtools em dev)
-   ├─ pages/             # uma pasta por tela; EmConstrucao marca as rotas sem tela, PaginaDeErro é o 404
-   ├─ components/        # ui/ (primitivos da A2) e layout/ (AppShell, AuthLayout, Guardas, Logo)
-   ├─ services/          # hooks useXxxQuery / useXxxMutation; useSessao.ts (quem está logado)
+   ├─ pages/             # um arquivo por tela, sem subpastas; em-construcao.tsx marca as rotas sem tela, pagina-de-erro.tsx é o 404
+   ├─ components/        # ui/ (primitivos da A2) e layout/ (app-shell, auth-layout, guardas, logo)
+   ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado)
    ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, mensagem, comum
    ├─ mocks/             # MSW: handlers.ts (rotas), dados.ts (exemplos do design), browser.ts
    ├─ assets/            # expensa-icone.svg, expensa-logo.svg
@@ -57,7 +57,8 @@ fontes/frontend/
 
 Onde cada coisa vai:
 
-- **Telas** em `src/pages/<Tela>/<Tela>.tsx` (ex.: `src/pages/Inicio/Inicio.tsx`), registradas em `src/router.tsx`. Peças usadas por uma única tela ficam na pasta dela.
+- **Nomes de arquivo e pasta em kebab-case**, sempre: `app-shell.tsx`, `use-sessao.ts`, `pagina-de-erro.tsx`. O componente ou hook exportado continua em PascalCase/camelCase (`AppShell`, `useSessao`). Os primitivos de `components/ui/` e alguns arquivos mais antigos (`AppProviders.tsx`, `queryClient.ts`) ainda estão no padrão anterior.
+- **Telas** direto em `src/pages/`, um arquivo por tela e sem subpastas: `src/pages/inicio.tsx`, `src/pages/registrar-confirmar.tsx`. Registre em `src/router.tsx`. Peças usadas por uma única tela ficam no próprio arquivo da tela; se forem reaproveitadas, vão para `src/components/`.
 - **Primitivos** em `src/components/ui/` (tarefa A2): Button, Input, Chip, Card, ProgressBar, Badge, Money e Waveform. Para ver todos no navegador, rode `pnpm dev` e abra `/view-component` (rota só de desenvolvimento, em `src/pages/view-component.tsx`). Ao criar ou mudar um primitivo, atualize essa página.
 - **Layouts** em `src/components/layout/`:
   - `AppShell`: telas de `/app`. Sidebar na web (`lg:`) e barra inferior flutuante no celular, que já reserva o espaço de baixo do `<main>`. Cada tela faz o próprio cabeçalho e usa `pt-safe` no topo. Para esconder a barra no celular (tela cheia), ponha `handle: { semBarraInferior: true }` na rota, como no fluxo `/app/registrar`.
@@ -81,7 +82,7 @@ export function useDespesasQuery() {
 ```
 
 - **Erros da API:** mostre com `mensagemDeErro(error)` (texto em pt-BR, usa o `detail` do backend) e preencha os erros dos campos de formulário com `errosDeCampo(error)`. Os dois ficam em `src/utils/api.ts`.
-- **Sessão:** `useSessaoQuery()` (em `src/services/useSessao.ts`) diz quem está logado (`null` se ninguém). Dentro de `/app`, use `useUsuario()`, que nunca é `null`. Depois do login ou do cadastro, grave o usuário com `queryClient.setQueryData(sessaoQueryKey, usuario)`: o `RotaVisitante` redireciona sozinho. No logout, grave `null`.
+- **Sessão:** `useSessaoQuery()` (em `src/services/use-sessao.ts`) diz quem está logado (`null` se ninguém). Dentro de `/app`, use `useUsuario()`, que nunca é `null`. Depois do login ou do cadastro, grave o usuário com `queryClient.setQueryData(sessaoQueryKey, usuario)`: o `RotaVisitante` redireciona sozinho. No logout, grave `null`.
 - **Sessão expirada:** quando a API responde 401 (fora de `/auth/*`), o `api.ts` chama quem se registrou com `aoExpirarSessao(fn)`. O `RotaProtegida` se registra: limpa o cache, mostra um toast e volta para `/entrar`.
 - **Rota nova na API:** adicione o handler em `src/mocks/handlers.ts` e a linha no contrato do `src/mocks/README.md`, no mesmo PR do hook.
 
@@ -153,7 +154,7 @@ import { Mic } from "lucide-react";
 
 ## 6. Assets
 
-- **Logo:** use o componente `Logo` (`src/components/layout/Logo.tsx`), com `tone="light" | "dark"`, `size="md" | "lg"` e `somenteMarca`. Ele desenha a marca com os tokens porque o design tem uma versão para fundo escuro, que os SVGs não têm. Os SVGs de `src/assets/` (`expensa-logo.svg`, 122×30, e `expensa-icone.svg`, 96×96) ficam para o favicon e os ícones do PWA. Não reexporte o logo do Figma.
+- **Logo:** use o componente `Logo` (`src/components/layout/logo.tsx`), com `tone="light" | "dark"`, `size="md" | "lg"` e `somenteMarca`. Ele desenha a marca com os tokens porque o design tem uma versão para fundo escuro, que os SVGs não têm. Os SVGs de `src/assets/` (`expensa-logo.svg`, 122×30, e `expensa-icone.svg`, 96×96) ficam para o favicon e os ícones do PWA. Não reexporte o logo do Figma.
 - `src/assets/`: imagens e SVGs importados pelo código (`import logo from "../assets/expensa-logo.svg"`). O Vite gera hash no nome e otimiza no build.
 - `public/`: só o que precisa de URL fixa (favicon, ícones do PWA). O favicon é `public/favicon.svg`, cópia de `src/assets/expensa-icone.svg`. Os ícones do PWA vêm na A6 (seção 9).
 - Não há CDN nem pipeline de otimização além do Vite. Em produção, o Nginx serve o build estático (ver ARCHITECTURE.md).
@@ -188,7 +189,7 @@ Escopo e responsáveis seguem o TAREFAS.md. Login com Google e a landing page es
 | Site Expensa | `/` (landing) | web | fora da fase 1 |
 | Marca Expensa | — | — | componente `Logo` e `src/assets/` |
 
-`/` redireciona para `/app` (a landing está fora da fase 1). Rotas desconhecidas mostram a `PaginaDeErro`, que também é o `errorElement` da raiz.
+`/` redireciona para `/app` (a landing está fora da fase 1). Rotas desconhecidas mostram a `PaginaDeErro` (`src/pages/pagina-de-erro.tsx`), que também é o `errorElement` da raiz.
 
 ## 9. PWA
 

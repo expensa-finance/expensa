@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet, useMatches } from "react-router";
 import { ChartPie, House, Mic, Receipt, Wallet, type LucideIcon } from "lucide-react";
-import { useUsuario } from "../../services/useSessao";
-import { Logo } from "./Logo";
+import { useUsuario } from "../../services/use-sessao";
+import { Logo } from "./logo";
 
 type ItemNavegacao = {
   para: string;

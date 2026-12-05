@@ -1,9 +1,9 @@
 import { Navigate, createBrowserRouter, type RouteObject } from "react-router";
-import { AppShell, type HandleDaRota } from "./components/layout/AppShell";
-import { AuthLayout } from "./components/layout/AuthLayout";
-import { RotaProtegida, RotaVisitante } from "./components/layout/Guardas";
-import { EmConstrucao } from "./pages/EmConstrucao/EmConstrucao";
-import { PaginaDeErro } from "./pages/PaginaDeErro/PaginaDeErro";
+import { AppShell, type HandleDaRota } from "./components/layout/app-shell";
+import { AuthLayout } from "./components/layout/auth-layout";
+import { RotaProtegida, RotaVisitante } from "./components/layout/guardas";
+import { EmConstrucao } from "./pages/em-construcao";
+import { PaginaDeErro } from "./pages/pagina-de-erro";
 
 // Fluxo de gravação no celular: tela cheia, sem a barra inferior.
 const telaCheia: HandleDaRota = { semBarraInferior: true };

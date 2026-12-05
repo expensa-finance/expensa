@@ -1,4 +1,4 @@
-import { Logo } from "./Logo";
+import { Logo } from "./logo";
 
 /** Tela cheia enquanto a sessão é verificada. */
 export function TelaCarregando() {

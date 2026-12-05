@@ -1,5 +1,5 @@
 import { Link, isRouteErrorResponse, useRouteError } from "react-router";
-import { Logo } from "../../components/layout/Logo";
+import { Logo } from "../components/layout/logo";
 
 /**
  * Rota inexistente (`*`) e erro inesperado ao renderizar uma tela

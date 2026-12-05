@@ -1,7 +1,7 @@
 import { Outlet } from "react-router";
 import { Money } from "../ui/Money";
 import { formatarDuracao } from "../../utils/formatters";
-import { Logo } from "./Logo";
+import { Logo } from "./logo";
 
 // Brilho menta radial do design (#6FD9AE a 14% no centro, some na borda).
 const brilho = "pointer-events-none absolute -z-10 rounded-full bg-radial from-mint/14 to-mint/0 to-70%";
