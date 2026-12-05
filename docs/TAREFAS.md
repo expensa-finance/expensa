@@ -25,10 +25,10 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Arthur | Em revisão | [#12](https://github.com/expensa-finance/expensa/pull/12) | | 0.1, 0.3 |
-| A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | A fazer | | | A1 |
+| A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Arthur | Feito | [#12](https://github.com/expensa-finance/expensa/pull/12) | Arthur, 2026-12-05 | 0.1, 0.3 |
+| A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | Em revisão | [#15](https://github.com/expensa-finance/expensa/pull/15) | | A1 |
 | B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Luca | A fazer | | | A1 |
-| B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Luca | Em andamento | | | |
+| B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Luca | Feito | [#14](https://github.com/expensa-finance/expensa/pull/14) | Luca, 2026-12-05 | |
 
 ## Fase 2: entrada e voz
 
@@ -64,3 +64,5 @@ O código fica em `fontes/frontend`.
   - erros no formato ProblemDetail do Spring (`detail`), com os erros de validação em `erros: { campo: mensagem }`;
   - CSRF para SPA: o Spring precisa gravar o cookie `XSRF-TOKEN` já na primeira resposta (por exemplo, em `GET /api/me`) e aceitar o valor cru no header `X-XSRF-TOKEN`, como faz o `csrf.spa()` do Spring Security.
 - **Figma:** o plano Starter tem limite de chamadas do MCP. Se esgotar, exportar os frames em PNG para `docs/design/`.
+- **Estado de erro (pendente, A2):** o design não tem cor nem estilo de erro. O `Input` mostra a mensagem abaixo do campo com `role="alert"` e `aria-invalid`, mas só com tokens existentes (borda `text-secondary`), sem cor de erro. Decidir com o design uma cor (por exemplo `--color-danger`) para campo, mensagem e toasts, e então atualizar `design-tokens.md`, `index.css` e `Input.tsx`. A A3 (Entrar e Criar Conta) é a primeira a precisar.
+- **Estado de foco (pendente, A2):** o design também não define foco. Valores provisórios: campos com `focus-within:border-mint` (escuro) ou `border-accent` (claro); botões e chips com `outline-2 outline-offset-2 outline-mint-mid`. Confirmar com o design e checar o contraste em fundo claro e escuro.

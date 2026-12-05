@@ -40,12 +40,24 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius-field: 10px;
+  --radius-box: 12px;
   --radius-control: 14px;
+  --radius-cta: 18px;
   --radius-card: 22px;
   --radius-panel: 28px;
 
   --shadow-mint-glow: 0 8px 32px #6fd9ae40;
   --shadow-mint-glow-strong: 0 10px 34px #6fd9ae59;
+
+  --animate-wave: wave 1.2s ease-in-out infinite;
+  @keyframes wave {
+    0%, 100% {
+      transform: scaleY(0.35);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
 }
 
 @utility pt-safe {
