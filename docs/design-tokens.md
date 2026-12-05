@@ -70,7 +70,7 @@ Implementado em `fontes/frontend/src/index.css` (`@theme` do Tailwind 4, tarefa 
 | `mint` + `#4FAE8B` | `--color-mint`, `-mint-mid` | `text-mint` |
 | `#EDEEE9` | `--color-tint-strong` | `bg-tint-strong` |
 | Space Grotesk / Inter / IBM Plex Mono | `--font-display` / `-sans` / `-mono` | `font-display`, `font-mono` |
-| Raios 10 / 14 / 22 / 28 | `--radius-field` / `-control` / `-card` / `-panel` | `rounded-card` |
+| Raios 10 / 12 / 14 / 18 / 22 / 28 | `--radius-field` / `-box` / `-control` / `-cta` / `-card` / `-panel` | `rounded-card` |
 | Sombras com brilho menta | `--shadow-mint-glow`, `-mint-glow-strong` | `shadow-mint-glow` |
 
 Regra: nome do token = nome da variável do design em kebab-case. Áreas seguras do celular: `pt-safe` e `pb-safe` (utilitários em `index.css`). Pílulas usam `rounded-full`. Translúcidos sobre o escuro usam a opacidade do Tailwind (`border-white/10`, `bg-white/6`).

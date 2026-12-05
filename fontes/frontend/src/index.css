@@ -40,7 +40,9 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius-field: 10px;
+  --radius-box: 12px;
   --radius-control: 14px;
+  --radius-cta: 18px;
   --radius-card: 22px;
   --radius-panel: 28px;
 
