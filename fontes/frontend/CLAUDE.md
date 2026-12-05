@@ -25,6 +25,7 @@ Partes marcadas como **(a criar)** descrevem o padrão a seguir em algo que aind
 | Toasts | Sonner (`<Toaster>` já montado) | `src/providers/AppProviders.tsx` |
 | Lint | ESLint 10 + typescript-eslint + react-hooks + react-refresh | `eslint.config.js` |
 | Ambiente | Node >= 26.14 (`.nvmrc`), pnpm 12.26 | `package.json` |
+| PWA | `vite-plugin-pwa` **(a criar, A6)** | ver seção 9 |
 
 Comandos: `pnpm dev`, `pnpm build` (roda `tsc -b` com TypeScript 7 e depois `vite build`), `pnpm lint`.
 
@@ -118,6 +119,7 @@ O design tem duas famílias de tela: **mobile** (390 px) e **web** (1440 px, com
 
 - Base (sem prefixo): layout mobile do design.
 - `lg:` (>= 1024 px): layout web (sidebar fixa à esquerda, conteúdo em grid). O `AppShell` troca a barra inferior pela sidebar nesse breakpoint.
+- Áreas seguras do celular e altura da tela (`pb-safe`, `min-h-dvh`) seguem a seção 9.
 - Containers sem largura fixa em px: use `w-full`, `max-w-*`, `flex` e `grid`.
 
 ## 5. Ícones (a criar)
@@ -140,7 +142,7 @@ import { Mic } from "lucide-react";
 
 - **Logo:** já exportado em `src/assets/expensa-logo.svg` (ícone + palavra, 122×30) e `src/assets/expensa-icone.svg` (só o ícone, 96×96). Importe esses arquivos ou crie um componente `Logo` que os usa. Não reexporte o logo do Figma.
 - `src/assets/`: imagens e SVGs importados pelo código (`import logo from "../assets/expensa-logo.svg"`). O Vite gera hash no nome e otimiza no build.
-- `public/`: só o que precisa de URL fixa. O favicon atual (`tre-ce.ico`) veio de outro projeto. Troque pelo `expensa-icone.svg` junto com os ícones do PWA (tarefa A6).
+- `public/`: só o que precisa de URL fixa (favicon, ícones do PWA). O favicon atual (`tre-ce.ico`) veio de outro projeto. Troque pelo `expensa-icone.svg` na A1; os ícones do PWA vêm na A6 (seção 9).
 - Não há CDN nem pipeline de otimização além do Vite. Em produção, o Nginx serve o build estático (ver ARCHITECTURE.md).
 - O design não tem fotos. Se aparecerem, use WebP/AVIF em `src/assets/`.
 
@@ -172,3 +174,48 @@ Escopo e responsáveis seguem o TAREFAS.md. Login com Google e a landing page es
 | Relatórios | `/app/relatorios` | mobile | B5 |
 | Site Expensa | `/` (landing) | web | fora da fase 1 |
 | Marca Expensa | — | — | já em `src/assets/` |
+
+## 9. PWA
+
+O Expensa é um PWA (ARCHITECTURE.md): no celular, ele deve poder ser instalado e abrir em tela cheia, como um app. O manifest, o service worker e o offline ficam para a tarefa **A6**. Mas o layout precisa nascer pronto para o modo instalado, senão a A6 vira retrabalho. Por isso as regras abaixo dizem em qual tarefa cada item entra.
+
+### Desde já (A1 e B1)
+
+- **`index.html` (A1):** preencher `<title>Expensa</title>` e uma `<meta name="description">`, adicionar `<meta name="theme-color">` com a cor `paper` e trocar o viewport por:
+
+  ```html
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  ```
+
+  O `viewport-fit=cover` permite que o app ocupe a área do notch e da barra de gestos, desde que o layout respeite as áreas seguras (próximo item). Não bloqueie o zoom (`maximum-scale`, `user-scalable=no`), porque isso prejudica a acessibilidade.
+- **Favicon (A1):** trocar o `tre-ce.ico` por um `favicon.svg` copiado de `src/assets/expensa-icone.svg` para `public/`.
+- **Áreas seguras (A1 + B1):** crie utilitários em `src/index.css` e use-os em tudo que encosta na borda da tela: a barra inferior do mobile, o topo das telas e as telas escuras de tela cheia (Ouvindo, Entrar).
+
+  ```css
+  @utility pt-safe { padding-top: env(safe-area-inset-top); }
+  @utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  ```
+
+  ```tsx
+  <nav className="fixed inset-x-0 bottom-0 pb-safe lg:hidden">…</nav>
+  ```
+
+- **Altura da tela (B1):** use `min-h-dvh`/`h-dvh` em vez de `h-screen`/`100vh`. No celular, o `100vh` não desconta a barra do navegador e corta o rodapé.
+- **Toque:** área de toque de pelo menos 44×44 px em botões e itens de navegação, mesmo quando o ícone é menor.
+
+### Na gravação de voz (A4)
+
+- O `MediaRecorder` e o `getUserMedia` só funcionam em contexto seguro: HTTPS ou `localhost`. Para testar no celular durante o desenvolvimento, use um túnel HTTPS, não o IP da rede local.
+- O Safari do iPhone não grava `audio/webm`. Escolha o formato com `MediaRecorder.isTypeSupported` (`audio/webm;codecs=opus` com fallback para `audio/mp4`) e envie o `mimeType` junto ao áudio para a API.
+- Peça a permissão do microfone só quando a pessoa tocar em "Falar uma despesa", nunca ao abrir o app. Trate a recusa com uma mensagem e o caminho para tentar de novo.
+
+### Instalação e offline (A6)
+
+- Use o `vite-plugin-pwa` (gera o manifest e o service worker com Workbox). Não escreva o service worker à mão.
+- **Manifest:** `name` e `short_name` "Expensa", `lang: "pt-BR"`, `start_url: "/app"`, `display: "standalone"`, `background_color` e `theme_color` com o valor do token `paper`. O manifest não lê variáveis CSS, então os valores são copiados do design-tokens.md. Se o token mudar, atualize os dois.
+- **Ícones** gerados a partir de `expensa-icone.svg` (por exemplo com `@vite-pwa/assets-generator`): 192×192 e 512×512 em PNG, uma versão `maskable` de 512×512 com o desenho dentro da zona segura central (80%) e o `apple-touch-icon` de 180×180 em `public/`.
+- **Cache:** o service worker guarda só o app (HTML, JS, CSS, fontes e ícones). **Nunca guarde em cache as respostas de `/api/*`**: elas são autenticadas por cookie, mudam a cada lançamento e não podem vazar entre contas no mesmo aparelho. Na configuração do Workbox, coloque `/api/` no `navigateFallbackDenylist` e não crie `runtimeCaching` para a API.
+- **Offline básico:** sem rede, o app abre (o shell vem do cache) e mostra um estado "sem conexão" nas telas que dependem da API. O TanStack Query já pausa as requisições offline (`networkMode: "online"`, o padrão). Não há fila para registrar despesas offline na fase 1, porque o registro depende da IA no servidor. Desabilite o botão de gravar e explique o motivo.
+- **Atualização:** quando sair uma versão nova, avise com um toast do Sonner ("Nova versão disponível" + botão "Atualizar") em vez de recarregar a página sozinho no meio de uma gravação.
+- **Nginx:** `index.html`, `sw.js` e `manifest.webmanifest` sem cache (`Cache-Control: no-cache`). Os arquivos com hash em `/assets/` podem ter cache longo. As rotas do React precisam de fallback para `index.html`.
+- **Como verificar:** no Chrome, DevTools → Application (Manifest, Service workers, e Offline em Network). Teste também a instalação de verdade no Android (Chrome) e no iPhone (Safari → Compartilhar → Adicionar à Tela de Início).
