@@ -54,7 +54,7 @@ type Linha = [
 
 const NUBANK = "Nubank 4421";
 
-// 23 lançamentos, como no design ("23 lançamentos em março · 14 por voz · 9 manuais").
+// 23 lançamentos recentes, como no design ("23 lançamentos em março · 14 por voz · 9 manuais").
 const linhas: Linha[] = [
   ["Padaria Santa Efigênia", 1, 24.9, "CREDITO", NUBANK, 6, 0, "8:12"],
   ["Uber", 3, 18.75, "DEBITO", "Nubank", 5, 0, "7:40"],
@@ -81,21 +81,38 @@ const linhas: Linha[] = [
   ["Restaurante Coco Bambu", 1, 138.9, "CREDITO", NUBANK, 8, 17, "13:00"],
 ];
 
+/**
+ * Histórico: os mesmos lançamentos repetidos a cada 18 dias, com valores um
+ * pouco diferentes, para os meses anteriores terem dados (comparação "vs. mês
+ * anterior" do Início e filtro de mês das Despesas).
+ */
+const REPETICOES_HISTORICO = 3;
+const INTERVALO_HISTORICO_DIAS = 18;
+
 export function criarTransacoesMock(): Transacao[] {
-  return linhas.map(([descricao, categoriaId, valor, forma, conta, voz, dias, horario], i) => {
-    const [h, m] = horario.split(":").map(Number);
-    const origem: Origem = voz === null ? "MANUAL" : "AUDIO";
-    return {
-      id: i + 1,
-      tipo: "DESPESA",
-      valor,
-      descricao,
-      categoria: categoriaPorId(categoriaId)!,
-      formaPagamento: forma,
-      conta,
-      dataHora: dataHoraRelativa(dias, h, m),
-      origem,
-      duracaoAudioSegundos: voz,
-    };
-  });
+  const resultado: Transacao[] = [];
+  for (let rodada = 0; rodada <= REPETICOES_HISTORICO; rodada++) {
+    linhas.forEach(([descricao, categoriaId, valor, forma, conta, voz, dias, horario], i) => {
+      const [h, m] = horario.split(":").map(Number);
+      const origem: Origem = voz === null ? "MANUAL" : "AUDIO";
+      // Variação de -10% a +10%, fixa para cada linha e rodada.
+      const fator = rodada === 0 ? 1 : 1 + (((i * 7 + rodada * 3) % 9) - 4) / 40;
+      resultado.push({
+        id: resultado.length + 1,
+        tipo: "DESPESA",
+        valor: Math.round(valor * fator * 100) / 100,
+        descricao,
+        categoria: categoriaPorId(categoriaId)!,
+        formaPagamento: forma,
+        conta,
+        dataHora: dataHoraRelativa(dias + rodada * INTERVALO_HISTORICO_DIAS, h, m),
+        origem,
+        duracaoAudioSegundos: voz,
+      });
+    });
+  }
+  return resultado;
 }
+
+/** Limite mensal do design ("limite R$ 3.000"), igual para todos os meses. */
+export const LIMITE_MENSAL_MOCK = 3000;

@@ -27,16 +27,16 @@ O código fica em `fontes/frontend`.
 |---|---|---|---|---|---|---|
 | A1 | Tokens no `@theme` do Tailwind (`index.css`), fontes, logo | Arthur | Feito | [#12](https://github.com/expensa-finance/expensa/pull/12) | Arthur, 2026-12-05 | 0.1, 0.3 |
 | A2 | Componentes `components/ui`: Button, Input, Chip, Card, ProgressBar, Badge, Money, Waveform | Arthur | Feito | [#15](https://github.com/expensa-finance/expensa/pull/15) | Arthur, 2026-12-05 | A1 |
-| B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Luca | Em revisão | [#20](https://github.com/expensa-finance/expensa/pull/20) | | A1 |
+| B1 | `AppShell` (sidebar na web, barra inferior no mobile), `AuthLayout`, rotas e guard em `router.tsx` | Luca | Feito | [#20](https://github.com/expensa-finance/expensa/pull/20) | Luca, 2026-12-05 | A1 |
 | B2 | `utils/api.ts` com cookie de sessão e CSRF, formatadores BRL e datas pt-BR, mocks (MSW) e schemas Zod base | Luca | Feito | [#14](https://github.com/expensa-finance/expensa/pull/14) | Luca, 2026-12-05 | |
 
 ## Fase 2: entrada e voz
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | Em revisão | [#30](https://github.com/expensa-finance/expensa/pull/30) | | A2, B1, B2 |
+| A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | Feito | [#30](https://github.com/expensa-finance/expensa/pull/30) | Arthur, 2026-12-05 | A2, B1, B2 |
 | A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | A fazer | | | A2, B1, B2 |
-| B3 | Início (mobile) / Visão geral (web) | Luca | A fazer | | | A2, B1, B2 |
+| B3 | Início (mobile) / Visão geral (web) | Luca | Em andamento | | | A2, B1, B2 |
 | B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | A fazer | | | A2, B1, B2 |
 
 ## Fase 3: análises
@@ -67,3 +67,11 @@ O código fica em `fontes/frontend`.
 - **Estado de erro (provisório, A3):** o design não tem cor de erro. Foram criados `--color-danger` (`#B3261E`, fundo claro) e `--color-danger-on-dark` (`#FF9A8F`, fundo escuro), usados pelo `Input` (borda e mensagem, com `role="alert"` e `aria-invalid`) e pelos formulários de auth. Confirmar os valores com o design e checar o contraste; também falta definir toasts de erro.
 - **Telas de auth (A3):** usam o `AuthLayout` e os guards da B1; depois do login ou cadastro, o `RotaVisitante` redireciona para `/app` ou para a tela pedida. Textos, rótulos, botão de voltar (Criar conta, celular) e proporção da web conferidos com os frames do Figma. Ficam de fora, por escopo da fase 1, "Continuar com Google" e "Esqueci a senha".
 - **Estado de foco (pendente, A2):** o design também não define foco. Valores provisórios: campos com `focus-within:border-mint` (escuro) ou `border-accent` (claro); botões e chips com `outline-2 outline-offset-2 outline-mint-mid`. Confirmar com o design e checar o contraste em fundo claro e escuro.
+- **Início / Visão geral (B3):**
+  - O limite do mês ("limite R$ 3.000") vem de uma rota nova, `GET /api/orcamento?mes=AAAA-MM` → `{ mes, limite }`, com `limite` nulo quando não houver (aí a tela mostra "Definir limite", que leva para `/app/orcamento`). A A5 acrescenta os limites por categoria nessa mesma resposta. Validar com o backend.
+  - "12% vs. fev" compara com o mês anterior **até o mesmo dia** quando o mês é o atual, para não comparar meio mês com um mês inteiro. Sem gastos no período anterior, a pílula some.
+  - "Tempo poupado" é uma estimativa: para cada despesa por voz, 30 s (tempo estimado para digitar à mão) menos a duração do áudio (`SEGUNDOS_POR_LANCAMENTO_MANUAL` em `utils/resumo-despesas.ts`). Confirmar a regra com o produto.
+  - O painel de voz da Visão geral aparece em repouso, com um exemplo de frase e o botão "Falar despesa": a gravação ao vivo é da A4, em `/app/registrar`.
+  - Os ícones seguem a categoria (`utils/categoria-icones.ts`). Onde o design usa ícone por estabelecimento (padaria com `coffee`, posto com `fuel`), vale o da categoria, porque a API não informa o tipo de estabelecimento.
+  - O sino de notificações do cabeçalho (celular) ficou de fora: não há notificações na fase 1.
+  - O mês escolhido fica na URL (`?mes=AAAA-MM`) e vai junto para Despesas; a busca da Visão geral leva para Despesas com `?busca=`.

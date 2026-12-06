@@ -4,6 +4,7 @@ import { AuthLayout } from "./components/layout/auth-layout";
 import { RotaProtegida, RotaVisitante } from "./components/layout/guardas";
 import { CriarConta } from "./pages/criar-conta";
 import { Entrar } from "./pages/entrar";
+import { Inicio } from "./pages/inicio";
 import { EmConstrucao } from "./pages/em-construcao";
 import { PaginaDeErro } from "./pages/pagina-de-erro";
 
@@ -38,7 +39,7 @@ const rotas: RouteObject[] = [
         path: "app",
         element: <AppShell />,
         children: [
-          { index: true, element: <EmConstrucao titulo="Início" tarefa="B3" /> },
+          { index: true, element: <Inicio /> },
           {
             path: "registrar",
             handle: telaCheia,
