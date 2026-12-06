@@ -18,9 +18,10 @@ import {
   type Transacao,
 } from "../schemas/transacao";
 import { useCategoriasQuery } from "../services/use-categorias-query";
-import { useMediaQuery } from "../services/use-media-query";
+import { useEhWeb } from "../services/use-eh-web";
 import { useMesSelecionado } from "../services/use-mes-selecionado";
 import { useTransacoesQuery } from "../services/use-transacoes-query";
+import { foco } from "../utils/estilos";
 import { baixarArquivo, gerarCsvDespesas } from "../utils/exportar-csv";
 import {
   formatarDataHoraRelativa,
@@ -42,8 +43,6 @@ import {
   somenteDespesas,
   variacaoMensal,
 } from "../utils/resumo-despesas";
-
-const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-mid";
 
 const formasDePagamento = formaPagamentoSchema.options;
 
@@ -590,6 +589,6 @@ function TabelaDeDespesas({ dados }: { dados: Dados }) {
 /** Despesas: lista agrupada por dia no celular e tabela na web (a partir de `lg`). */
 export function Despesas() {
   const dados = useDadosDeDespesas();
-  const ehWeb = useMediaQuery("(min-width: 1024px)");
+  const ehWeb = useEhWeb();
   return ehWeb ? <DespesasWeb dados={dados} /> : <DespesasCelular dados={dados} />;
 }

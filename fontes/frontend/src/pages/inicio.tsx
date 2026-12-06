@@ -14,11 +14,12 @@ import { LinhaDespesa } from "../components/despesas/linha-despesa";
 import { PilulaVariacao } from "../components/despesas/pilula-variacao";
 import { SeletorDeMes } from "../components/despesas/seletor-de-mes";
 import { formaPagamentoRotulo, type Transacao } from "../schemas/transacao";
-import { useMediaQuery } from "../services/use-media-query";
+import { useEhWeb } from "../services/use-eh-web";
 import { useMesSelecionado } from "../services/use-mes-selecionado";
 import { useOrcamentoQuery } from "../services/use-orcamento-query";
 import { useUsuario } from "../services/use-sessao";
 import { useTransacoesQuery } from "../services/use-transacoes-query";
+import { foco } from "../utils/estilos";
 import {
   formatarDataExtenso,
   formatarDataHoraRelativa,
@@ -43,8 +44,6 @@ const ULTIMAS_NA_WEB = 6;
 /** Categorias no rodapé do gráfico e nos filtros da lista da web. */
 const CATEGORIAS_NO_GRAFICO = 4;
 const CATEGORIAS_NOS_FILTROS = 3;
-
-const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-mid";
 
 // ------------------------------------------------------------------ dados
 
@@ -542,6 +541,6 @@ function ListaDasUltimas({
 /** Início (celular) e Visão geral (web, a partir de `lg`). */
 export function Inicio() {
   const dados = useDadosDoInicio();
-  const ehWeb = useMediaQuery("(min-width: 1024px)");
+  const ehWeb = useEhWeb();
   return ehWeb ? <InicioWeb dados={dados} /> : <InicioCelular dados={dados} />;
 }

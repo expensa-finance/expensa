@@ -1,4 +1,5 @@
 import { ChevronLeft } from "lucide-react";
+import { foco } from "../../utils/estilos";
 import { Link, Outlet, useMatches } from "react-router";
 import { Money } from "../ui/money";
 import { formatarDuracao } from "../../utils/formatters";
@@ -85,7 +86,7 @@ export function AuthLayout() {
             <Link
               to={voltarPara.voltarPara}
               aria-label="Voltar"
-              className="flex size-11 items-center justify-center rounded-full bg-dark-soft text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-mid lg:hidden"
+              className={`flex size-11 items-center justify-center rounded-full bg-dark-soft text-paper ${foco} lg:hidden`}
             >
               <ChevronLeft className="size-5" aria-hidden />
             </Link>

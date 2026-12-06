@@ -6,12 +6,12 @@ import { Input } from "../ui/input";
 import { loginSchema } from "../../schemas/auth";
 import { useLogin } from "../../services/use-autenticacao";
 import { errosDeCampo, mensagemDeErro } from "../../utils/api";
-import { useMediaQuery } from "../../services/use-media-query";
+import { useEhWeb } from "../../services/use-eh-web";
 import { errosDoZod } from "./erros";
 
 export function FormEntrar() {
   const login = useLogin();
-  const web = useMediaQuery("(min-width: 1024px)");
+  const web = useEhWeb();
   const [erros, setErros] = useState<Record<string, string>>({});
   const [erroGeral, setErroGeral] = useState<string>();
 
