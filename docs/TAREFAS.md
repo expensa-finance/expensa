@@ -37,7 +37,7 @@ O código fica em `fontes/frontend`.
 | A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | Feito | [#30](https://github.com/expensa-finance/expensa/pull/30) | Arthur, 2026-12-05 | A2, B1, B2 |
 | A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | A fazer | | | A2, B1, B2 |
 | B3 | Início (mobile) / Visão geral (web) | Luca | Em andamento | | | A2, B1, B2 |
-| B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | A fazer | | | A2, B1, B2 |
+| B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | Em andamento | | | A2, B1, B2 |
 
 ## Fase 3: análises
 
@@ -75,3 +75,10 @@ O código fica em `fontes/frontend`.
   - Os ícones seguem a categoria (`utils/categoria-icones.ts`). Onde o design usa ícone por estabelecimento (padaria com `coffee`, posto com `fuel`), vale o da categoria, porque a API não informa o tipo de estabelecimento.
   - O sino de notificações do cabeçalho (celular) ficou de fora: não há notificações na fase 1.
   - O mês escolhido fica na URL (`?mes=AAAA-MM`) e vai junto para Despesas; a busca da Visão geral leva para Despesas com `?busca=`.
+- **Despesas (B4):**
+  - A tela busca o mês inteiro (`GET /api/transacoes?mes=`) e aplica categoria, forma de pagamento e busca no navegador: responde na hora e os contadores dos chips ("Alimentação (9)") saem da mesma lista. Se os meses ficarem grandes, os filtros podem ir para a API (`categoriaId` e `busca` já estão no contrato).
+  - Os filtros ficam na URL (`?categoria=1&pagamento=PIX&busca=uber`), junto com o `?mes=`.
+  - A busca acha pelo estabelecimento (sem diferenciar acento) ou pelo valor ("214,36", "214.36", "R$ 150").
+  - "Exportar CSV" baixa o que está na tabela (com os filtros), no formato do Excel em português: separador `;`, vírgula decimal e BOM. Textos que começam com `=`, `+`, `-` ou `@` ganham um `'` na frente, para não virarem fórmula.
+  - No celular, o botão de filtros (ao lado do mês) abre os chips de forma de pagamento, e a lupa abre o campo de busca; fechar a busca limpa o texto.
+  - Os indicadores (total, lançamentos, ticket médio, maior gasto) são do mês inteiro, sem os filtros; o rodapé do celular troca "Total do mês" por "Total filtrado" quando há filtro.
