@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import { Download, Mic, Search, SlidersHorizontal, X } from "lucide-react";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -19,10 +19,8 @@ import {
   type FormaPagamento,
   type Transacao,
 } from "../schemas/transacao";
-import { useCategoriasQuery } from "../services/use-categorias-query";
 import { useEhWeb } from "../services/use-eh-web";
-import { useMesSelecionado } from "../services/use-mes-selecionado";
-import { useTransacoesQuery } from "../services/use-transacoes-query";
+import { useDadosDeDespesas, type DadosDeDespesas } from "../services/use-dados-despesas";
 import { foco } from "../utils/estilos";
 import { baixarArquivo, gerarCsvDespesas } from "../utils/exportar-csv";
 import {
@@ -32,110 +30,15 @@ import {
   formatarMesAno,
   formatarMoeda,
   formatarNomeDoMes,
-  somarMeses,
 } from "../utils/formatters";
 import {
   agruparPorDia,
   descreverOrigem,
   descreverVariacao,
-  filtrarTransacoes,
-  gastosPorCategoria,
-  resumirMes,
   somarValores,
-  somenteDespesas,
-  variacaoMensal,
 } from "../utils/resumo-despesas";
 
 const formasDePagamento = formaPagamentoSchema.options;
-
-// ------------------------------------------------------------------ dados
-
-/**
- * Filtros guardados na URL (`?categoria=1&pagamento=PIX&busca=uber`), para
- * sobreviverem ao recarregar e para a busca da Visão geral cair aqui já filtrada.
- */
-function useFiltros() {
-  const [params, setParams] = useSearchParams();
-  const categoria = Number(params.get("categoria"));
-  const pagamento = formaPagamentoSchema.safeParse(params.get("pagamento"));
-
-  function definir(chave: "categoria" | "pagamento" | "busca", valor: string | null) {
-    setParams(
-      (anteriores) => {
-        const proximos = new URLSearchParams(anteriores);
-        if (valor) proximos.set(chave, valor);
-        else proximos.delete(chave);
-        return proximos;
-      },
-      { replace: true },
-    );
-  }
-
-  return {
-    categoriaId: Number.isInteger(categoria) && categoria > 0 ? categoria : undefined,
-    formaPagamento: pagamento.success ? pagamento.data : undefined,
-    busca: params.get("busca") ?? "",
-    definirCategoria: (id: number | undefined) => definir("categoria", id ? String(id) : null),
-    definirPagamento: (forma: FormaPagamento | undefined) => definir("pagamento", forma ?? null),
-    definirBusca: (texto: string) => definir("busca", texto || null),
-    limpar: () => {
-      setParams(
-        (anteriores) => {
-          const proximos = new URLSearchParams(anteriores);
-          ["categoria", "pagamento", "busca"].forEach((chave) => proximos.delete(chave));
-          return proximos;
-        },
-        { replace: true },
-      );
-    },
-  };
-}
-
-/**
- * Busca o mês inteiro e filtra aqui: a lista de um mês é pequena, o filtro
- * responde na hora e os contadores dos chips ("Alimentação (9)") saem da
- * mesma lista. Se um dia os meses ficarem grandes, os filtros podem ir para
- * a API (`categoriaId` e `busca` já existem no contrato).
- */
-function useDadosDeDespesas() {
-  const { mes, definirMes } = useMesSelecionado();
-  const filtros = useFiltros();
-  const mesAnterior = somarMeses(mes, -1);
-  const doMes = useTransacoesQuery({ mes });
-  const doMesAnterior = useTransacoesQuery({ mes: mesAnterior });
-  const categoriasQuery = useCategoriasQuery();
-
-  const despesas = somenteDespesas(doMes.data ?? []);
-  const filtradas = filtrarTransacoes(despesas, filtros);
-
-  // Chips: as categorias do mês, das com mais lançamentos para as com menos.
-  const categorias = gastosPorCategoria(despesas)
-    .sort((a, b) => b.quantidade - a.quantidade)
-    .map(({ categoria, quantidade }) => ({ ...categoria, quantidade }));
-  // A categoria escolhida continua visível mesmo sem lançamentos no mês (ex.: depois de trocar o mês).
-  const escolhida = categoriasQuery.data?.find((c) => c.id === filtros.categoriaId);
-  if (escolhida && !categorias.some((c) => c.id === escolhida.id)) {
-    categorias.push({ id: escolhida.id, nome: escolhida.nome, quantidade: 0 });
-  }
-
-  return {
-    mes,
-    definirMes,
-    mesAnterior,
-    filtros,
-    temFiltro: filtros.categoriaId !== undefined || filtros.formaPagamento !== undefined || filtros.busca.trim() !== "",
-    despesas,
-    filtradas,
-    categorias,
-    resumo: resumirMes(despesas, mes),
-    variacao: doMesAnterior.data ? variacaoMensal(despesas, doMesAnterior.data, mes) : null,
-    carregando: doMes.isPending,
-    erro: doMes.error,
-    tentarDeNovo: () => void doMes.refetch(),
-  };
-}
-
-type Dados = ReturnType<typeof useDadosDeDespesas>;
 
 function contarLancamentos(quantidade: number): string {
   return `${quantidade} ${quantidade === 1 ? "lançamento" : "lançamentos"}`;
@@ -156,7 +59,7 @@ function exportarCsv(transacoes: Transacao[], mes: string) {
 
 // ---------------------------------------------------------------- comuns
 
-function ChipsDeCategoria({ dados, comContagem, className = "" }: { dados: Dados; comContagem: boolean; className?: string }) {
+function ChipsDeCategoria({ dados, comContagem, className = "" }: { dados: DadosDeDespesas; comContagem: boolean; className?: string }) {
   const { categorias, filtros, resumo } = dados;
   const rotulo = (nome: string, quantidade: number) => (comContagem ? `${nome} (${quantidade})` : nome);
   return (
@@ -174,7 +77,7 @@ function ChipsDeCategoria({ dados, comContagem, className = "" }: { dados: Dados
 }
 
 /** Nada para mostrar: mês sem despesas ou filtros que não acham nada. */
-function SemResultados({ dados }: { dados: Dados }) {
+function SemResultados({ dados }: { dados: DadosDeDespesas }) {
   const { temFiltro, filtros, mes } = dados;
   if (temFiltro) {
     return (
@@ -202,7 +105,7 @@ function SemResultados({ dados }: { dados: Dados }) {
 
 // -------------------------------------------------------------- celular
 
-function DespesasCelular({ dados }: { dados: Dados }) {
+function DespesasCelular({ dados }: { dados: DadosDeDespesas }) {
   const { mes, definirMes, filtros, temFiltro, despesas, filtradas, resumo, carregando, erro, tentarDeNovo } = dados;
   const [buscaAberta, setBuscaAberta] = useState(filtros.busca !== "");
   const [pagamentoAberto, setPagamentoAberto] = useState(filtros.formaPagamento !== undefined);
@@ -331,7 +234,7 @@ function DespesasCelular({ dados }: { dados: Dados }) {
 
 // ------------------------------------------------------------------- web
 
-function DespesasWeb({ dados }: { dados: Dados }) {
+function DespesasWeb({ dados }: { dados: DadosDeDespesas }) {
   const { mes, definirMes, filtros, filtradas, resumo, carregando, erro, tentarDeNovo } = dados;
 
   return (
@@ -393,7 +296,7 @@ function DespesasWeb({ dados }: { dados: Dados }) {
   );
 }
 
-function Indicadores({ dados }: { dados: Dados }) {
+function Indicadores({ dados }: { dados: DadosDeDespesas }) {
   const { resumo, variacao, mesAnterior, carregando } = dados;
   const maior = resumo.maior;
   const cartoes = [
@@ -502,7 +405,7 @@ const colunas = [
 // Espaço entre colunas e margem nas pontas, como no design (gap 16, padding 24).
 const celula = "px-2 first:pl-6 last:pr-6";
 
-function TabelaDeDespesas({ dados }: { dados: Dados }) {
+function TabelaDeDespesas({ dados }: { dados: DadosDeDespesas }) {
   const { filtradas, carregando } = dados;
 
   return (

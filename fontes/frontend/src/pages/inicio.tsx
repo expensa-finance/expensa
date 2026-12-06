@@ -16,11 +16,9 @@ import { LinhaDespesa } from "../components/despesas/linha-despesa";
 import { PilulaVariacao } from "../components/despesas/pilula-variacao";
 import { SeletorDeMes } from "../components/despesas/seletor-de-mes";
 import { formaPagamentoRotulo, type Transacao } from "../schemas/transacao";
+import { useDadosDoInicio, type DadosDoInicio } from "../services/use-dados-inicio";
 import { useEhWeb } from "../services/use-eh-web";
-import { useMesSelecionado } from "../services/use-mes-selecionado";
-import { useOrcamentoQuery } from "../services/use-orcamento-query";
 import { useUsuario } from "../services/use-sessao";
-import { useTransacoesQuery } from "../services/use-transacoes-query";
 import { foco } from "../utils/estilos";
 import {
   formatarDataExtenso,
@@ -29,16 +27,8 @@ import {
   formatarMesAno,
   formatarMoeda,
   formatarNomeDoMes,
-  somarMeses,
 } from "../utils/formatters";
-import {
-  gastosPorCategoria,
-  gastosPorDiaDaSemana,
-  resumirMes,
-  somenteDespesas,
-  variacaoMensal,
-  type ResumoDoMes,
-} from "../utils/resumo-despesas";
+import { gastosPorCategoria, gastosPorDiaDaSemana, type ResumoDoMes } from "../utils/resumo-despesas";
 
 /** Quantas despesas aparecem em "Últimas despesas". */
 const ULTIMAS_NO_CELULAR = 4;
@@ -46,35 +36,6 @@ const ULTIMAS_NA_WEB = 6;
 /** Categorias no rodapé do gráfico e nos filtros da lista da web. */
 const CATEGORIAS_NO_GRAFICO = 4;
 const CATEGORIAS_NOS_FILTROS = 3;
-
-// ------------------------------------------------------------------ dados
-
-/** Tudo o que a tela precisa, buscado uma vez e repassado às duas versões (celular e web). */
-function useDadosDoInicio() {
-  const { mes, definirMes, ehMesAtual } = useMesSelecionado();
-  const mesAnterior = somarMeses(mes, -1);
-  const doMes = useTransacoesQuery({ mes });
-  const doMesAnterior = useTransacoesQuery({ mes: mesAnterior });
-  const orcamento = useOrcamentoQuery(mes);
-
-  const despesas = somenteDespesas(doMes.data ?? []);
-  return {
-    mes,
-    definirMes,
-    ehMesAtual,
-    mesAnterior,
-    despesas,
-    resumo: resumirMes(despesas, mes),
-    // Sem o mês anterior (carregando ou com erro), a pílula some em vez de travar a tela.
-    variacao: doMesAnterior.data ? variacaoMensal(despesas, doMesAnterior.data, mes) : null,
-    limite: orcamento.data?.limite ?? null,
-    carregando: doMes.isPending,
-    erro: doMes.error,
-    tentarDeNovo: () => void doMes.refetch(),
-  };
-}
-
-type Dados = ReturnType<typeof useDadosDoInicio>;
 
 function saudacao(agora = new Date()): string {
   const hora = agora.getHours();
@@ -144,7 +105,7 @@ function BarraDoLimite({ resumo, limite, tom }: { resumo: ResumoDoMes; limite: n
 
 // -------------------------------------------------------------- celular
 
-function InicioCelular({ dados }: { dados: Dados }) {
+function InicioCelular({ dados }: { dados: DadosDoInicio }) {
   const usuario = useUsuario();
   const { mes, mesAnterior, despesas, resumo, variacao, limite, carregando, erro, tentarDeNovo } = dados;
 
@@ -227,7 +188,7 @@ function InicioCelular({ dados }: { dados: Dados }) {
 
 // ------------------------------------------------------------------- web
 
-function InicioWeb({ dados }: { dados: Dados }) {
+function InicioWeb({ dados }: { dados: DadosDoInicio }) {
   const { mes, definirMes, ehMesAtual, resumo, carregando, erro, tentarDeNovo } = dados;
   const contagem = carregando ? "" : ` · ${resumo.quantidade} ${resumo.quantidade === 1 ? "lançamento" : "lançamentos"}`;
 
@@ -296,7 +257,7 @@ function BuscaDeDespesas({ mes, ehMesAtual }: { mes: string; ehMesAtual: boolean
   );
 }
 
-function CartaoDoGasto({ dados }: { dados: Dados }) {
+function CartaoDoGasto({ dados }: { dados: DadosDoInicio }) {
   const { mes, mesAnterior, resumo, variacao, limite, carregando } = dados;
   const estatisticas = [
     { rotulo: "Média diária", valor: formatarMoeda(resumo.mediaDiaria) },
@@ -372,7 +333,7 @@ function PainelDeVoz() {
   );
 }
 
-function CartaoDosGraficos({ dados }: { dados: Dados }) {
+function CartaoDosGraficos({ dados }: { dados: DadosDoInicio }) {
   const { despesas, resumo, carregando } = dados;
   const porDia = gastosPorDiaDaSemana(despesas);
   const maiorDia = Math.max(...porDia.map((d) => d.total));
@@ -444,7 +405,7 @@ function CartaoDosGraficos({ dados }: { dados: Dados }) {
   );
 }
 
-function CartaoDasUltimas({ dados }: { dados: Dados }) {
+function CartaoDasUltimas({ dados }: { dados: DadosDoInicio }) {
   const { mes, ehMesAtual, despesas, carregando } = dados;
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
   // Filtros: as categorias com mais lançamentos no mês.
