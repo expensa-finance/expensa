@@ -3,6 +3,7 @@ import { AppShell, type HandleDaRota } from "./components/layout/app-shell";
 import { AuthLayout } from "./components/layout/auth-layout";
 import { RotaProtegida, RotaVisitante } from "./components/layout/guardas";
 import { CriarConta } from "./pages/criar-conta";
+import { Despesas } from "./pages/despesas";
 import { Entrar } from "./pages/entrar";
 import { Inicio } from "./pages/inicio";
 import { EmConstrucao } from "./pages/em-construcao";
@@ -49,7 +50,7 @@ const rotas: RouteObject[] = [
               { path: "sucesso", element: <EmConstrucao titulo="Despesa salva" tarefa="A4" /> },
             ],
           },
-          { path: "despesas", element: <EmConstrucao titulo="Despesas" tarefa="B4" /> },
+          { path: "despesas", element: <Despesas /> },
           { path: "relatorios", element: <EmConstrucao titulo="Relatórios" tarefa="B5" /> },
           { path: "orcamento", element: <EmConstrucao titulo="Orçamento" tarefa="A5" /> },
         ],

@@ -1,5 +1,14 @@
-import type { FormaPagamento, Transacao } from "../schemas/transacao";
-import { chaveDia, chaveMes, diasNoMes, formatarDecimal, parseData } from "./formatters";
+import type { FormaPagamento, Origem, Transacao } from "../schemas/transacao";
+import {
+  chaveDia,
+  chaveMes,
+  diasNoMes,
+  formatarDecimal,
+  formatarDuracao,
+  formatarNomeDoMes,
+  formatarPercentual,
+  parseData,
+} from "./formatters";
 
 /**
  * Contas feitas sobre a lista de lançamentos de um mês, usadas no Início (B3)
@@ -80,6 +89,29 @@ export function variacaoMensal(
   const totalAnterior = somarValores(anteriores);
   if (totalAnterior === 0) return null;
   return (somarValores(somenteDespesas(doMes)) - totalAnterior) / totalAnterior;
+}
+
+/** "12% menor que fevereiro" (KPI de Despesas). */
+export function descreverVariacao(variacao: number, mesAnterior: string): string {
+  const sentido = variacao < 0 ? "menor" : "maior";
+  return `${formatarPercentual(Math.abs(variacao))} ${sentido} que ${formatarNomeDoMes(mesAnterior)}`;
+}
+
+const rotuloOrigem: Record<Origem, string> = {
+  AUDIO: "Voz",
+  TEXTO: "Texto",
+  FOTO: "Foto",
+  PDF: "PDF",
+  MANUAL: "Manual",
+};
+
+/** Coluna "Origem" da tabela: "Voz · 0:06", "Manual", "Foto"... */
+export function descreverOrigem(transacao: Transacao): string {
+  const rotulo = rotuloOrigem[transacao.origem];
+  if (transacao.origem === "AUDIO" && transacao.duracaoAudioSegundos !== null) {
+    return `${rotulo} · ${formatarDuracao(transacao.duracaoAudioSegundos)}`;
+  }
+  return rotulo;
 }
 
 const DIAS_DA_SEMANA = [
