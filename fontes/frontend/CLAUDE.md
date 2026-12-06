@@ -47,12 +47,12 @@ fontes/frontend/
    ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
    ├─ providers/         # app-providers.tsx (QueryClient, Toaster, Devtools em dev)
    ├─ pages/             # um arquivo por tela, sem subpastas; em-construcao.tsx marca as rotas sem tela, pagina-de-erro.tsx é o 404
-   ├─ components/        # ui/ (primitivos da A2), layout/ (app-shell, auth-layout, guardas, logo), auth/, feedback/ (esqueleto, erro-ao-carregar, lista-carregando), despesas/ (as peças da tela Despesas, mais linha-despesa, icone-categoria, seletor-de-mes e pilula-variacao) e inicio/ (as peças da tela Início)
-   ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado), use-transacoes-query.ts, use-categorias-query.ts, use-orcamento-query.ts, use-mes-selecionado.ts (?mes= da URL), use-dados-inicio.ts, use-dados-despesas.ts e use-filtros-despesas.ts (dados e filtros de cada tela), use-media-query.ts e use-eh-web.ts (breakpoint `lg`)
+   ├─ components/        # ui/ (primitivos da A2), layout/ (app-shell, auth-layout, guardas, logo), auth/, feedback/ (esqueleto, erro-ao-carregar, lista-carregando), despesas/ (as peças da tela Despesas, mais linha-despesa, icone-categoria, seletor-de-mes e pilula-variacao), inicio/ (as peças da tela Início) e registrar/ (gravador, formulário de revisão e painel de revisão da A4)
+   ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado), use-transacoes-query.ts, use-categorias-query.ts, use-orcamento-query.ts, use-mes-selecionado.ts (?mes= da URL), use-dados-inicio.ts, use-dados-despesas.ts e use-filtros-despesas.ts (dados e filtros de cada tela), use-media-query.ts e use-eh-web.ts (breakpoint `lg`), use-gravador.ts (MediaRecorder), use-registro-por-voz.ts (grava, envia e espera a IA), use-revisao-do-rascunho.ts (formulário de confirmar), use-mensagem-query.ts, use-enviar-mensagem-mutation.ts, use-rascunho-mutations.ts, use-transacao-query.ts, use-reproduzir-audio.ts e use-online.ts
    ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, orcamento, mensagem, comum
    ├─ mocks/             # MSW: handlers.ts (rotas), dados.ts (exemplos do design), browser.ts
    ├─ assets/            # expensa-icone.svg, expensa-logo.svg
-   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL, datas e meses), resumo-despesas.ts (totais, variação, agrupamentos e busca), exportar-csv.ts, categoria-icones.ts, estilos.ts (`foco`, anel de foco do teclado), query-client.ts
+   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL, datas e meses), resumo-despesas.ts (totais, variação, agrupamentos e busca), exportar-csv.ts, categoria-icones.ts, estilos.ts (`foco`, anel de foco do teclado), entrada-de-formulario.ts (ler valor digitado, data-hora de `datetime-local` e ids da URL), query-client.ts
 ```
 
 Onde cada coisa vai:

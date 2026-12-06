@@ -4,6 +4,7 @@ import { useEnviarMensagemMutation } from "./use-enviar-mensagem-mutation";
 import { useGravador, type ErroGravador, type Gravacao } from "./use-gravador";
 import { useMensagemQuery } from "./use-mensagem-query";
 import { useOnline } from "./use-online";
+import { useDescartarRascunhoMutation } from "./use-rascunho-mutations";
 
 /** Quanto esperar a IA antes de desistir e oferecer gravar de novo. */
 const TEMPO_LIMITE_MS = 60_000;
@@ -45,6 +46,7 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
   const gravador = useGravador({ barras });
   const { mutate: enviarAudio, reset: reiniciarEnvio, isPending, isError, error: erroDoEnvio } = useEnviarMensagemMutation();
   const online = useOnline();
+  const { mutate: apagarRascunho } = useDescartarRascunhoMutation();
 
   const [mensagemId, setMensagemId] = useState<number>();
   const [expirou, setExpirou] = useState(false);
@@ -110,14 +112,23 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
     fase = "enviando";
   }
 
-  /** Volta ao começo: solta o microfone, esquece o áudio e a mensagem. */
-  const descartar = useCallback(() => {
+  /** Volta ao começo sem mexer no servidor: solta o microfone, esquece o áudio e a mensagem. */
+  const reiniciar = useCallback(() => {
     cancelar();
     reiniciarEnvio();
     setMensagemId(undefined);
     setExpirou(false);
     enviada.current = null;
   }, [cancelar, reiniciarEnvio]);
+
+  /** Se já há um rascunho esperando revisão, apaga no servidor (a pessoa desistiu) e volta ao começo. */
+  const rascunhoPendente = status === "RASCUNHO" ? mensagem.data?.rascunho?.id : undefined;
+  const descartar = useCallback(() => {
+    if (rascunhoPendente !== undefined && mensagemId !== undefined) {
+      apagarRascunho({ rascunhoId: rascunhoPendente, mensagemId });
+    }
+    reiniciar();
+  }, [rascunhoPendente, mensagemId, apagarRascunho, reiniciar]);
 
   const gravar = useCallback(() => {
     if (!online) return;
@@ -132,9 +143,9 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
     } else if (erro?.acao === "gravar") {
       gravar();
     } else {
-      descartar();
+      reiniciar();
     }
-  }, [erro, enviar, gravar, descartar, reiniciarEnvio]);
+  }, [erro, enviar, gravar, reiniciar, reiniciarEnvio]);
 
   return {
     fase,
@@ -150,6 +161,7 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
     gravacao,
     gravar,
     finalizar: parar,
+    reiniciar,
     descartar,
     tentarDeNovo,
   };

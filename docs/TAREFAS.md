@@ -89,3 +89,13 @@ O código fica em `fontes/frontend`.
   - **Safari no iPhone e HTTPS:** o microfone só funciona em HTTPS ou `localhost`. O IP da rede local (`http://192.168.x.x:5173`) **não** serve: o navegador esconde o microfone. Para testar no iPhone, use um túnel HTTPS (por exemplo `cloudflared tunnel --url http://localhost:5173` ou `ngrok http 5173`). O Safari não grava `audio/webm`; o app usa `audio/mp4` nesse caso.
   - **Formatos de áudio no backend:** a API precisa aceitar `audio/webm` (Chrome, Firefox, Edge, Android) **e** `audio/mp4` (Safari/iPhone), além de `audio/ogg`. Detectar pelo conteúdo (magic bytes), não pelo `Content-Type` enviado. Se o backend só aceitar webm, o registro por voz **quebra no iPhone**.
   - **Duração:** o app para a gravação em 60 s (`DURACAO_MAXIMA_SEGUNDOS`). O `.webm` do Chrome sai sem duração nos metadados, então o cliente manda `duracaoSegundos` (informativa); o servidor deve medir ou limitar por conta própria.
+  - **Telas (passo 2 e 3):** celular em `/app/registrar` (gravar), `/confirmar?mensagem=<id>` e `/sucesso?transacao=<id>`; na web, `/confirmar` e `/sucesso` só redirecionam para `/app/registrar`, onde o cartão "Revisar lançamento" aparece ao lado do gravador.
+  - **Desvios do design:**
+    - O Figma mostra transcrição ao vivo e chips Valor/Local/Pagamento marcados durante a gravação. A transcrição só existe depois do envio (a IA roda no servidor), então a tela mostra a frase de exemplo e a legenda "Ouvindo…"; a transcrição real aparece quando o rascunho chega.
+    - O brilho do fundo da tela "Ouvindo" é verde-limão no design e não tem token; foi usado o menta com baixa opacidade.
+    - "Despesa salva" no Figma diz "Salva em Alimentação" ao lado do selo "Mercado"; a tela usa a categoria da despesa salva.
+    - "Pagamento" e "Data" são campos nativos (`select` e `datetime-local`) em vez de linhas que abrem outra tela; a conta (ex.: "Nubank 4421") vem da IA e não é editável.
+  - **Ouvir novamente (web):** toca o áudio recém-gravado, que fica só na memória da página. Depois de recarregar, o botão fica desabilitado.
+  - **Descartar:** "Descartar" (web) e "Descartar gravação" (celular) apagam o rascunho no servidor. Voltar sem descartar deixa o rascunho lá (ver README dos mocks).
+  - **Teste sem microfone:** o Chrome tem os flags `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` (microfone de teste, sem pedir permissão). Ainda não foram testados neste projeto; se não funcionarem, use o microfone do computador em `localhost`.
+
