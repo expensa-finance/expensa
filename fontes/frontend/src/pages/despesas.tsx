@@ -7,7 +7,9 @@ import { Card } from "../components/ui/card";
 import { Chip } from "../components/ui/chip";
 import { Input } from "../components/ui/input";
 import { Money } from "../components/ui/money";
-import { ErroAoCarregar, Esqueleto } from "../components/despesas/estados";
+import { ErroAoCarregar } from "../components/feedback/erro-ao-carregar";
+import { Esqueleto } from "../components/feedback/esqueleto";
+import { ListaCarregando } from "../components/feedback/lista-carregando";
 import { IconeCategoria } from "../components/despesas/icone-categoria";
 import { LinhaDespesa } from "../components/despesas/linha-despesa";
 import { SeletorDeMes } from "../components/despesas/seletor-de-mes";
@@ -198,17 +200,6 @@ function SemResultados({ dados }: { dados: Dados }) {
   );
 }
 
-function CarregandoLista() {
-  return (
-    <div className="flex flex-col gap-3" aria-busy>
-      {Array.from({ length: 5 }, (_, i) => (
-        <Esqueleto key={i} className="h-12" />
-      ))}
-      <span className="sr-only">Carregando despesas…</span>
-    </div>
-  );
-}
-
 // -------------------------------------------------------------- celular
 
 function DespesasCelular({ dados }: { dados: Dados }) {
@@ -306,9 +297,9 @@ function DespesasCelular({ dados }: { dados: Dados }) {
         )}
 
         {erro ? (
-          <ErroAoCarregar erro={erro} aoTentarDeNovo={tentarDeNovo} />
+          <ErroAoCarregar titulo="Não foi possível carregar as despesas" erro={erro} aoTentarDeNovo={tentarDeNovo} />
         ) : carregando ? (
-          <CarregandoLista />
+          <ListaCarregando rotulo="Carregando despesas…" />
         ) : filtradas.length === 0 ? (
           <SemResultados dados={dados} />
         ) : (
@@ -383,7 +374,7 @@ function DespesasWeb({ dados }: { dados: Dados }) {
       </header>
 
       {erro ? (
-        <ErroAoCarregar erro={erro} aoTentarDeNovo={tentarDeNovo} />
+        <ErroAoCarregar titulo="Não foi possível carregar as despesas" erro={erro} aoTentarDeNovo={tentarDeNovo} />
       ) : (
         <>
           <Indicadores dados={dados} />
@@ -539,7 +530,7 @@ function TabelaDeDespesas({ dados }: { dados: Dados }) {
           {carregando ? (
             <tr>
               <td colSpan={colunas.length} className="p-6">
-                <CarregandoLista />
+                <ListaCarregando rotulo="Carregando despesas…" />
               </td>
             </tr>
           ) : filtradas.length === 0 ? (

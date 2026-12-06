@@ -8,7 +8,9 @@ import { Money } from "../components/ui/money";
 import { ProgressBar } from "../components/ui/progress-bar";
 import { Waveform } from "../components/ui/waveform";
 import { Logo } from "../components/layout/logo";
-import { ErroAoCarregar, Esqueleto } from "../components/despesas/estados";
+import { ErroAoCarregar } from "../components/feedback/erro-ao-carregar";
+import { Esqueleto } from "../components/feedback/esqueleto";
+import { ListaCarregando } from "../components/feedback/lista-carregando";
 import { GlifoCategoria } from "../components/despesas/icone-categoria";
 import { LinhaDespesa } from "../components/despesas/linha-despesa";
 import { PilulaVariacao } from "../components/despesas/pilula-variacao";
@@ -168,7 +170,7 @@ function InicioCelular({ dados }: { dados: Dados }) {
 
       <div className="flex flex-col gap-[26px] px-5 pt-[26px] pb-4">
         {erro ? (
-          <ErroAoCarregar erro={erro} aoTentarDeNovo={tentarDeNovo} />
+          <ErroAoCarregar titulo="Não foi possível carregar as despesas" erro={erro} aoTentarDeNovo={tentarDeNovo} />
         ) : (
           <>
             <section aria-labelledby="gasto-do-mes" className="flex flex-col gap-3.5">
@@ -246,7 +248,7 @@ function InicioWeb({ dados }: { dados: Dados }) {
       </header>
 
       {erro ? (
-        <ErroAoCarregar erro={erro} aoTentarDeNovo={tentarDeNovo} />
+        <ErroAoCarregar titulo="Não foi possível carregar as despesas" erro={erro} aoTentarDeNovo={tentarDeNovo} />
       ) : (
         <>
           <div className="grid gap-5 xl:grid-cols-[420fr_680fr]">
@@ -517,12 +519,7 @@ function ListaDasUltimas({
 }) {
   if (carregando) {
     return (
-      <div className="flex flex-col gap-3 py-3" aria-busy>
-        {Array.from({ length: 3 }, (_, i) => (
-          <Esqueleto key={i} className="h-10" />
-        ))}
-        <span className="sr-only">Carregando despesas…</span>
-      </div>
+      <ListaCarregando rotulo="Carregando despesas…" linhas={3} alturaDaLinha="h-10" className="py-3" />
     );
   }
   if (despesas.length === 0) {
