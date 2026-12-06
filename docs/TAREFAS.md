@@ -35,7 +35,7 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | Feito | [#30](https://github.com/expensa-finance/expensa/pull/30) | Arthur, 2026-12-05 | A2, B1, B2 |
-| A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | A fazer | | | A2, B1, B2 |
+| A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | Feito | [#37](https://github.com/expensa-finance/expensa/pull/37) | Arthur, 2026-12-06 | A2, B1, B2 |
 | B3 | Início (mobile) / Visão geral (web) | Luca | Feito | [#33](https://github.com/expensa-finance/expensa/pull/33) | Luca, 2026-12-06 | A2, B1, B2 |
 | B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | Feito | [#34](https://github.com/expensa-finance/expensa/pull/34) | Luca, 2026-12-06 | A2, B1, B2 |
 
