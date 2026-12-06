@@ -37,7 +37,7 @@ O código fica em `fontes/frontend`.
 | A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | Feito | [#30](https://github.com/expensa-finance/expensa/pull/30) | Arthur, 2026-12-05 | A2, B1, B2 |
 | A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | A fazer | | | A2, B1, B2 |
 | B3 | Início (mobile) / Visão geral (web) | Luca | Em andamento | | | A2, B1, B2 |
-| B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | A fazer | | | A2, B1, B2 |
+| B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | Em andamento | | | A2, B1, B2 |
 
 ## Fase 3: análises
 
