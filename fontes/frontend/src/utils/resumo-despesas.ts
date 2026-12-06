@@ -1,4 +1,4 @@
-import type { FormaPagamento, Origem, Transacao } from "../schemas/transacao";
+import { formaPagamentoRotulo, type FormaPagamento, type Origem, type Transacao } from "../schemas/transacao";
 import {
   chaveDia,
   chaveMes,
@@ -203,4 +203,14 @@ export function filtrarTransacoes(transacoes: Transacao[], filtro: FiltroLocal):
       (filtro.formaPagamento === undefined || t.formaPagamento === filtro.formaPagamento) &&
       (!filtro.busca || casaComBusca(t, filtro.busca)),
   );
+}
+
+/** "1 lançamento", "9 lançamentos". */
+export function contarLancamentos(quantidade: number): string {
+  return `${quantidade} ${quantidade === 1 ? "lançamento" : "lançamentos"}`;
+}
+
+/** "Crédito", "Pix"... ou `null` quando a despesa não tem forma de pagamento. */
+export function rotuloPagamento(transacao: Transacao): string | null {
+  return transacao.formaPagamento ? formaPagamentoRotulo[transacao.formaPagamento] : null;
 }
