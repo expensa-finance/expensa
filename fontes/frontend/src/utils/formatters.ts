@@ -16,15 +16,22 @@ const moedaSemCentavos = new Intl.NumberFormat(LOCALE, {
   maximumFractionDigits: 0,
 });
 const percentual = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 0 });
+const decimal = new Intl.NumberFormat(LOCALE, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  useGrouping: false,
+});
 const diaMesAno = new Intl.DateTimeFormat(LOCALE, { day: "2-digit", month: "2-digit", year: "numeric" });
 const diaSemana = new Intl.DateTimeFormat(LOCALE, { weekday: "long" });
 const diaMesExtenso = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long" });
 const diaMesAnoExtenso = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric" });
 const mesAno = new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" });
 const mesCurto = new Intl.DateTimeFormat(LOCALE, { month: "short" });
+const mesLongo = new Intl.DateTimeFormat(LOCALE, { month: "long" });
 const hora = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" });
 
 const DATA_SEM_HORA = /^(\d{4})-(\d{2})-(\d{2})$/;
+const CHAVE_MES = /^(\d{4})-(\d{2})$/;
 
 function maiuscula(texto: string): string {
   return texto.charAt(0).toLocaleUpperCase(LOCALE) + texto.slice(1);
@@ -38,6 +45,11 @@ function maiuscula(texto: string): string {
  */
 export function formatarMoeda(valor: number, { centavos = true } = {}): string {
   return (centavos ? moeda : moedaSemCentavos).format(valor);
+}
+
+/** Valor sem "R$" e sem separador de milhar: `1842.6` → "1842,60" (CSV e busca por valor). */
+export function formatarDecimal(valor: number): string {
+  return decimal.format(valor);
 }
 
 /** Fração para porcentagem: `0.12` → "12%". */
@@ -93,9 +105,19 @@ export function formatarDataExtenso(valor: string | Date, { comAno = false } = {
   return `${nomeDoDia(data)}, ${(comAno ? diaMesAnoExtenso : diaMesExtenso).format(data)}`;
 }
 
-/** "Março de 2025" (títulos de período). */
-export function formatarMesAno(valor: string | Date): string {
-  return maiuscula(mesAno.format(parseData(valor)));
+/**
+ * "Março de 2025" (títulos de período). Aceita também a chave `2025-03`.
+ * Com `{ compacto: true }`: "Março 2025" (seletor de mês da web).
+ */
+export function formatarMesAno(valor: string | Date, { compacto = false } = {}): string {
+  const texto = maiuscula(mesAno.format(dataDoMes(valor)));
+  return compacto ? texto.replace(" de ", " ") : texto;
+}
+
+/** Nome do mês em minúsculas: "fevereiro". Com `{ curto: true }`: "fev". */
+export function formatarNomeDoMes(valor: string | Date, { curto = false } = {}): string {
+  const data = dataDoMes(valor);
+  return curto ? mesCurto.format(data).replace(".", "") : mesLongo.format(data);
 }
 
 /** "11 mar", "09 mar": sem o ponto e o "de" que o `Intl` coloca. */
@@ -129,6 +151,32 @@ export function formatarDataHoraRelativa(valor: string | Date, hoje = new Date()
 export function chaveMes(valor: string | Date): string {
   const data = parseData(valor);
   return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}`;
+}
+
+/** Primeiro dia (meia-noite local) do mês de uma chave `2025-03` ou de uma data. */
+export function dataDoMes(valor: string | Date): Date {
+  const chave = typeof valor === "string" ? CHAVE_MES.exec(valor) : null;
+  if (chave) return new Date(Number(chave[1]), Number(chave[2]) - 1, 1);
+  const data = parseData(valor);
+  return new Date(data.getFullYear(), data.getMonth(), 1);
+}
+
+/** `true` para uma chave de mês válida (`2025-03`), como a que vem da URL. */
+export function ehChaveMes(valor: string | null | undefined): valor is string {
+  const chave = valor ? CHAVE_MES.exec(valor) : null;
+  return chave !== null && Number(chave[2]) >= 1 && Number(chave[2]) <= 12;
+}
+
+/** Soma meses a uma chave: `somarMeses("2025-01", -1)` → `"2024-12"`. */
+export function somarMeses(chave: string, meses: number): string {
+  const data = dataDoMes(chave);
+  return chaveMes(new Date(data.getFullYear(), data.getMonth() + meses, 1));
+}
+
+/** Quantidade de dias do mês: `diasNoMes("2025-02")` → 28. */
+export function diasNoMes(chave: string): number {
+  const data = dataDoMes(chave);
+  return new Date(data.getFullYear(), data.getMonth() + 1, 0).getDate();
 }
 
 /** Chave do dia (no fuso local) para agrupar lançamentos: `2025-03-13`. */

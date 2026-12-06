@@ -47,12 +47,12 @@ fontes/frontend/
    ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
    ├─ providers/         # app-providers.tsx (QueryClient, Toaster, Devtools em dev)
    ├─ pages/             # um arquivo por tela, sem subpastas; em-construcao.tsx marca as rotas sem tela, pagina-de-erro.tsx é o 404
-   ├─ components/        # ui/ (primitivos da A2) e layout/ (app-shell, auth-layout, guardas, logo)
-   ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado), use-media-query.ts
-   ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, mensagem, comum
+   ├─ components/        # ui/ (primitivos da A2), layout/ (app-shell, auth-layout, guardas, logo), auth/ e despesas/ (linha-despesa, icone-categoria, seletor-de-mes, pilula-variacao, estados)
+   ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado), use-transacoes-query.ts, use-categorias-query.ts, use-orcamento-query.ts, use-mes-selecionado.ts (?mes= da URL), use-media-query.ts
+   ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, orcamento, mensagem, comum
    ├─ mocks/             # MSW: handlers.ts (rotas), dados.ts (exemplos do design), browser.ts
    ├─ assets/            # expensa-icone.svg, expensa-logo.svg
-   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL e datas), query-client.ts
+   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL, datas e meses), resumo-despesas.ts (totais, variação, agrupamentos e busca), categoria-icones.ts, query-client.ts
 ```
 
 Onde cada coisa vai:

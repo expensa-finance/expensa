@@ -5,7 +5,7 @@ Em desenvolvimento (`pnpm dev`), o [MSW](https://mswjs.io) intercepta as chamada
 - **Desligar:** `VITE_API_MOCK=false` no `.env.local`. Aí o proxy do Vite manda `/api` para `BACKEND_PROXY_TARGET` (padrão `http://localhost:8080`).
 - **Login:** qualquer e-mail com a senha `expensa123`. O app começa logado; depois de "sair", a sessão fica desligada (chave `expensa-mock:sessao` no localStorage).
 - **CSRF:** o mock grava o cookie `XSRF-TOKEN` e responde 403 se uma mutação chegar sem o header `X-XSRF-TOKEN`, como o Spring faz.
-- **Dados:** ficam em memória e voltam ao estado inicial quando a página recarrega.
+- **Dados:** ficam em memória e voltam ao estado inicial quando a página recarrega. São os 23 lançamentos do design, com datas relativas a hoje, mais três repetições a cada 18 dias para os meses anteriores terem histórico.
 - **Arquivo `public/mockServiceWorker.js`:** gerado pelo MSW. Não edite. Se atualizar o pacote `msw`, rode `pnpm exec msw init public`.
 
 ## Contrato simulado
@@ -21,6 +21,7 @@ Em desenvolvimento (`pnpm dev`), o [MSW](https://mswjs.io) intercepta as chamada
 | `GET /api/categorias` | — | 200 `Categoria[]` |
 | `GET /api/transacoes?mes=AAAA-MM&categoriaId=&busca=` | — | 200 `Transacao[]`, da mais recente para a mais antiga |
 | `GET /api/transacoes/{id}` | — | 200 `Transacao` · 404 |
+| `GET /api/orcamento?mes=AAAA-MM` | — | 200 `Orcamento` (`{ mes, limite }`, `limite` nulo se não definido) · 400 mês inválido |
 | `POST /api/mensagens` | `multipart/form-data` com o áudio, ou `{ texto }` | 202 `Mensagem` em `PROCESSANDO` |
 | `GET /api/mensagens/{id}` | — | 200 `Mensagem` (`RASCUNHO` com o rascunho depois de ~2,5 s) |
 | `POST /api/rascunhos/{id}/confirmar` | `ConfirmarRascunhoInput` | 201 `Transacao` |

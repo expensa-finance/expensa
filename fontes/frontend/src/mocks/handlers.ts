@@ -3,11 +3,12 @@ import { cadastroSchema, loginSchema } from "../schemas/auth";
 import { confirmarRascunhoSchema, type Mensagem, type Rascunho } from "../schemas/mensagem";
 import type { Transacao } from "../schemas/transacao";
 import { api } from "../utils/api";
-import { chaveMes } from "../utils/formatters";
+import { chaveMes, ehChaveMes } from "../utils/formatters";
 import {
   categoriaPorId,
   categoriasMock,
   criarTransacoesMock,
+  LIMITE_MENSAL_MOCK,
   SENHA_MOCK,
   usuarioMock,
 } from "./dados";
@@ -140,6 +141,16 @@ export const handlers = [
   http.get(url("/categorias"), async ({ request, cookies }) => {
     await delay();
     return bloqueio(request, cookies) ?? HttpResponse.json(categoriasMock);
+  }),
+
+  // Orçamento: ?mes=AAAA-MM (só a meta global por enquanto; a A5 acrescenta as categorias)
+  http.get(url("/orcamento"), async ({ request, cookies }) => {
+    await delay();
+    const bloqueado = bloqueio(request, cookies);
+    if (bloqueado) return bloqueado;
+    const mes = new URL(request.url).searchParams.get("mes");
+    if (!ehChaveMes(mes)) return problema(400, "Informe o mês no formato AAAA-MM.", { mes: "Mês inválido." });
+    return HttpResponse.json({ mes, limite: LIMITE_MENSAL_MOCK });
   }),
 
   // Transações: ?mes=AAAA-MM&categoriaId=1&busca=texto
