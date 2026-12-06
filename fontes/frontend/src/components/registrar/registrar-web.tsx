@@ -59,7 +59,7 @@ export function RegistrarWeb({ registro }: { registro: RegistroPorVoz }) {
         {anuncioDaFase[fase]}
       </p>
 
-      <div className="grid flex-1 grid-cols-[minmax(0,1fr)_440px] gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="grid flex-1 grid-cols-[minmax(0,1fr)_440px] gap-6">
         <section
           aria-label="Gravador"
           className="flex min-h-[560px] flex-col justify-between overflow-hidden rounded-3xl bg-dark p-8 text-paper"

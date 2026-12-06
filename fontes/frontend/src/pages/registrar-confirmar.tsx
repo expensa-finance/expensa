@@ -1,7 +1,8 @@
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { ChevronLeft, Mic } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../components/ui/button";
+import { Aviso } from "../components/feedback/aviso";
 import { ErroAoCarregar } from "../components/feedback/erro-ao-carregar";
 import { Esqueleto } from "../components/feedback/esqueleto";
 import { FormularioDeRevisao } from "../components/registrar/formulario-de-revisao";
@@ -10,20 +11,6 @@ import { useMensagemQuery } from "../services/use-mensagem-query";
 import { useDescartarRascunhoMutation } from "../services/use-rascunho-mutations";
 import { mensagemDeErro, statusDoErro } from "../utils/api";
 import { lerIdDaUrl } from "../utils/entrada-de-formulario";
-
-function Aviso({ titulo, texto, acao, aoClicar }: { titulo: string; texto: string; acao: string; aoClicar: () => void }) {
-  return (
-    <div role="alert" className="flex flex-col items-start gap-3 rounded-card bg-tint p-5">
-      <div className="flex flex-col gap-1">
-        <p className="font-display text-[15px] font-semibold">{titulo}</p>
-        <p className="text-[13px] text-text-secondary">{texto}</p>
-      </div>
-      <Button variant="secondary" size="sm" icon={Mic} onClick={aoClicar}>
-        {acao}
-      </Button>
-    </div>
-  );
-}
 
 /**
  * Confirmar despesa (celular). O rascunho vem de `?mensagem=<id>`: o id não é

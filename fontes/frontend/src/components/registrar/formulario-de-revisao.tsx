@@ -106,9 +106,9 @@ export function FormularioDeRevisao({ rascunho, variante, aoSalvar, aoDescartar,
           <div role="group" aria-labelledby="categoria-da-despesa" className="flex flex-wrap gap-2">
             {categorias.isPending && Array.from({ length: 5 }, (_, i) => <Esqueleto key={i} className="h-[33px] w-20 rounded-full" />)}
             {categorias.isError && (
-              <button type="button" onClick={() => void categorias.refetch()} className={`text-[12.5px] text-text-secondary underline ${foco}`}>
+              <Button variant="soft" size="sm" onClick={() => void categorias.refetch()}>
                 Não foi possível carregar as categorias. Tentar de novo
-              </button>
+              </Button>
             )}
             {categorias.data?.map((categoria) => (
               <Chip

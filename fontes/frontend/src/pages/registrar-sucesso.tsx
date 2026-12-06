@@ -4,6 +4,7 @@ import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Card } from "../components/ui/card";
 import { Money } from "../components/ui/money";
+import { Aviso } from "../components/feedback/aviso";
 import { ErroAoCarregar } from "../components/feedback/erro-ao-carregar";
 import { Esqueleto } from "../components/feedback/esqueleto";
 import { formaPagamentoRotulo, type Transacao } from "../schemas/transacao";
@@ -61,7 +62,7 @@ export function RegistrarSucesso() {
     <div className="flex min-h-dvh flex-col bg-paper pt-safe">
       <main className="flex flex-1 flex-col items-center justify-center gap-[26px] px-6">
         {id === undefined ? (
-          <ErroAoCarregar titulo="Link inválido" erro={null} aoTentarDeNovo={() => navigate("/app/despesas")} />
+          <Aviso titulo="Link inválido" texto="Não encontramos essa despesa." acao="Ver despesas" aoClicar={() => navigate("/app/despesas")} />
         ) : transacao.isPending ? (
           <div className="flex w-full max-w-[342px] flex-col items-center gap-4" aria-busy>
             <Esqueleto className="size-[76px] rounded-full" />
