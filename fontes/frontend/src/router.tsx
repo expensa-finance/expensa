@@ -8,6 +8,7 @@ import { Entrar } from "./pages/entrar";
 import { Inicio } from "./pages/inicio";
 import { EmConstrucao } from "./pages/em-construcao";
 import { PaginaDeErro } from "./pages/pagina-de-erro";
+import { Registrar } from "./pages/registrar";
 
 // Fluxo de gravação no celular: tela cheia, sem a barra inferior.
 const telaCheia: HandleDaRota = { semBarraInferior: true };
@@ -45,7 +46,7 @@ const rotas: RouteObject[] = [
             path: "registrar",
             handle: telaCheia,
             children: [
-              { index: true, element: <EmConstrucao titulo="Registrar por voz" tarefa="A4" /> },
+              { index: true, element: <Registrar /> },
               { path: "confirmar", element: <EmConstrucao titulo="Confirmar despesa" tarefa="A4" /> },
               { path: "sucesso", element: <EmConstrucao titulo="Despesa salva" tarefa="A4" /> },
             ],

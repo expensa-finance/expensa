@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { mensagemDeErro } from "../utils/api";
+import { useEnviarMensagemMutation } from "./use-enviar-mensagem-mutation";
+import { useGravador, type ErroGravador, type Gravacao } from "./use-gravador";
+import { useMensagemQuery } from "./use-mensagem-query";
+import { useOnline } from "./use-online";
+
+/** Quanto esperar a IA antes de desistir e oferecer gravar de novo. */
+const TEMPO_LIMITE_MS = 60_000;
+
+export type FaseRegistro =
+  | "repouso"
+  | "pedindo-permissao"
+  | "gravando"
+  /** Gravação terminou; o áudio está subindo. */
+  | "enviando"
+  /** A API recebeu o áudio e a IA está trabalhando (`PROCESSANDO`). */
+  | "processando"
+  | "erro"
+  /** A IA terminou: há um rascunho para revisar. */
+  | "rascunho";
+
+export type ErroRegistro = {
+  /** Texto em pt-BR para mostrar à pessoa. */
+  mensagem: string;
+  /** O que "tentar de novo" faz: pedir o microfone, reenviar o mesmo áudio ou começar outra gravação. */
+  acao: "gravar" | "enviar" | "regravar";
+};
+
+const textoDoErroDoMicrofone: Record<ErroGravador, string> = {
+  "permissao-negada":
+    "O acesso ao microfone está bloqueado. Libere o microfone nas configurações do navegador e tente de novo.",
+  "sem-microfone": "Não encontramos um microfone neste aparelho.",
+  "sem-suporte": "Este navegador não consegue gravar áudio. Tente o Chrome ou o Safari atualizado.",
+  "contexto-inseguro": "A gravação só funciona em conexão segura (HTTPS). Abra o app pelo endereço seguro.",
+  falha: "Não foi possível gravar. Tente novamente.",
+};
+
+/**
+ * Junta o gravador, o envio e a consulta da mensagem num fluxo só:
+ * grava → envia (sozinho, quando a gravação termina) → espera a IA → rascunho.
+ * As duas telas (celular e web) desenham a partir de `fase`.
+ */
+export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
+  const gravador = useGravador({ barras });
+  const { mutate: enviarAudio, reset: reiniciarEnvio, isPending, isError, error: erroDoEnvio } = useEnviarMensagemMutation();
+  const online = useOnline();
+
+  const [mensagemId, setMensagemId] = useState<number>();
+  const [expirou, setExpirou] = useState(false);
+  const mensagem = useMensagemQuery(mensagemId);
+  /** O áudio que já foi mandado (ou está indo): impede enviar duas vezes, porque cada envio custa IA. */
+  const enviada = useRef<Gravacao | null>(null);
+
+  const { cancelar, iniciar, parar, gravacao } = gravador;
+
+  const enviar = useCallback(
+    (audio: Gravacao) => {
+      enviada.current = audio;
+      setExpirou(false);
+      enviarAudio(audio, { onSuccess: (nova) => setMensagemId(nova.id) });
+    },
+    [enviarAudio],
+  );
+
+  // A gravação terminou (toque em parar ou limite de 60 s): envia na hora.
+  useEffect(() => {
+    if (gravacao && enviada.current !== gravacao) enviar(gravacao);
+  }, [gravacao, enviar]);
+
+  const status = mensagem.data?.status;
+  const aguardandoIA = mensagemId !== undefined && status === "PROCESSANDO";
+  useEffect(() => {
+    if (!aguardandoIA) return;
+    const limite = setTimeout(() => setExpirou(true), TEMPO_LIMITE_MS);
+    return () => clearTimeout(limite);
+  }, [aguardandoIA, mensagemId]);
+
+  let fase: FaseRegistro = "repouso";
+  let erro: ErroRegistro | null = null;
+
+  if (gravador.estado === "erro") {
+    fase = "erro";
+    erro = { mensagem: textoDoErroDoMicrofone[gravador.erro ?? "falha"], acao: "gravar" };
+  } else if (isPending) {
+    fase = "enviando";
+  } else if (isError) {
+    fase = "erro";
+    erro = { mensagem: mensagemDeErro(erroDoEnvio), acao: "enviar" };
+  } else if (mensagemId !== undefined) {
+    if (expirou) {
+      fase = "erro";
+      erro = { mensagem: "A análise está demorando mais que o normal. Grave de novo.", acao: "regravar" };
+    } else if (status === "RASCUNHO") {
+      fase = "rascunho";
+    } else if (status === "ERRO") {
+      fase = "erro";
+      erro = { mensagem: mensagem.data?.erro ?? "Não entendemos a despesa. Grave de novo.", acao: "regravar" };
+    } else if (mensagem.isError && !mensagem.data) {
+      fase = "erro";
+      erro = { mensagem: mensagemDeErro(mensagem.error), acao: "regravar" };
+    } else if (status === "PROCESSANDO" || status === undefined) {
+      fase = "processando";
+    }
+  } else if (gravador.estado === "gravando") {
+    fase = "gravando";
+  } else if (gravador.estado === "pedindo-permissao") {
+    fase = "pedindo-permissao";
+  } else if (gravacao) {
+    fase = "enviando";
+  }
+
+  /** Volta ao começo: solta o microfone, esquece o áudio e a mensagem. */
+  const descartar = useCallback(() => {
+    cancelar();
+    reiniciarEnvio();
+    setMensagemId(undefined);
+    setExpirou(false);
+    enviada.current = null;
+  }, [cancelar, reiniciarEnvio]);
+
+  const gravar = useCallback(() => {
+    if (!online) return;
+    descartar();
+    void iniciar();
+  }, [online, descartar, iniciar]);
+
+  const tentarDeNovo = useCallback(() => {
+    if (erro?.acao === "enviar" && enviada.current) {
+      reiniciarEnvio();
+      enviar(enviada.current);
+    } else if (erro?.acao === "gravar") {
+      gravar();
+    } else {
+      descartar();
+    }
+  }, [erro, enviar, gravar, descartar, reiniciarEnvio]);
+
+  return {
+    fase,
+    erro,
+    online,
+    /** Nível de cada barra do waveform (só enquanto grava). */
+    niveis: fase === "gravando" ? gravador.niveis : undefined,
+    segundos: gravador.segundos,
+    microfone: gravador.microfone,
+    /** Último estado da mensagem na API; traz o rascunho quando `fase === "rascunho"`. */
+    mensagem: mensagemId !== undefined ? mensagem.data : undefined,
+    /** O áudio gravado, para "Ouvir novamente". Fica na memória; nada é guardado no aparelho. */
+    gravacao,
+    gravar,
+    finalizar: parar,
+    descartar,
+    tentarDeNovo,
+  };
+}
+
+export type RegistroPorVoz = ReturnType<typeof useRegistroPorVoz>;

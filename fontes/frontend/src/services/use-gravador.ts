@@ -64,6 +64,8 @@ export function useGravador({ barras = 44 }: { barras?: number } = {}) {
   const [niveis, setNiveis] = useState<number[] | undefined>(undefined);
   const [segundos, setSegundos] = useState(0);
   const [gravacao, setGravacao] = useState<Gravacao | null>(null);
+  /** Nome do microfone em uso ("Microfone MacBook"). Só existe depois da permissão. */
+  const [microfone, setMicrofone] = useState<string | null>(null);
 
   const sessao = useRef<Sessao | null>(null);
   /** Muda a cada `iniciar`/`cancelar`; uma permissão que chega atrasada confere se ainda vale. */
@@ -91,6 +93,7 @@ export function useGravador({ barras = 44 }: { barras?: number } = {}) {
     setNiveis(undefined);
     setSegundos(0);
     setGravacao(null);
+    setMicrofone(null);
   }, [liberar]);
 
   const parar = useCallback(() => {
@@ -159,6 +162,7 @@ export function useGravador({ barras = 44 }: { barras?: number } = {}) {
     const partes: Blob[] = [];
     const nova: Sessao = { stream, recorder, contexto, quadro: 0, inicio: performance.now(), cancelada: false };
     sessao.current = nova;
+    setMicrofone(stream.getAudioTracks()[0]?.label || null);
 
     recorder.ondataavailable = (evento) => {
       if (evento.data.size > 0) partes.push(evento.data);
@@ -230,5 +234,5 @@ export function useGravador({ barras = 44 }: { barras?: number } = {}) {
     [liberar],
   );
 
-  return { estado, erro, niveis, segundos, gravacao, iniciar, parar, cancelar };
+  return { estado, erro, niveis, segundos, gravacao, microfone, iniciar, parar, cancelar };
 }
