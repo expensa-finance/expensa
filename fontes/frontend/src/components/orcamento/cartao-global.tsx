@@ -18,11 +18,16 @@ function detalheDoDisponivel(diasRestantes: number | null, mes: string): string 
   return diasRestantes === 1 ? "para o próximo dia" : `para os próximos ${diasRestantes} dias`;
 }
 
-function detalheDaPrevisao(folga: number | null): string {
-  if (folga === null) return "no ritmo atual";
-  return folga >= 0
-    ? `economia estimada ${formatarMoeda(folga, { centavos: false })}`
-    : `${formatarMoeda(-folga)} acima do limite`;
+/** "economia estimada R$ 140" ou "R$ 1.364,40 acima do limite de R$ 3.000,00". */
+function detalheDaPrevisao(folga: number | null, limite: number | null) {
+  if (folga === null || limite === null) return "no ritmo atual";
+  if (folga >= 0) return `economia estimada ${formatarMoeda(folga, { centavos: false })}`;
+  return (
+    <>
+      <span className="font-medium text-danger-on-dark">{formatarMoeda(-folga)}</span> acima do limite de{" "}
+      <span className="font-medium text-mint">{formatarMoeda(limite)}</span>
+    </>
+  );
 }
 
 type Props = {
@@ -44,7 +49,7 @@ export function CartaoGlobal({ mes, resumo, limite }: Props) {
       variant="dark"
       padding="none"
       aria-label="Meta global"
-      className="flex flex-col gap-6 px-5 py-6 xl:flex-row xl:items-center xl:gap-8 xl:px-7 xl:py-[26px]"
+      className="flex flex-col gap-6 px-5 py-6 min-[1400px]:flex-row min-[1400px]:items-center min-[1400px]:gap-8 min-[1400px]:px-7 min-[1400px]:py-[26px]"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-3.5">
         <div className="flex flex-wrap items-center gap-3">
@@ -77,7 +82,7 @@ export function CartaoGlobal({ mes, resumo, limite }: Props) {
       </div>
 
       {temIndicadores && (
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-white/8 pt-5 sm:flex sm:gap-7 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-7">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-white/8 pt-5 sm:flex sm:gap-7 min-[1400px]:border-t-0 min-[1400px]:border-l min-[1400px]:pt-0 min-[1400px]:pl-7">
           {uso &&
             (uso.restante >= 0 ? (
               <IndicadorDoOrcamento
@@ -99,7 +104,7 @@ export function CartaoGlobal({ mes, resumo, limite }: Props) {
             <IndicadorDoOrcamento
               rotulo="Previsão de fechamento"
               valor={formatarMoeda(previsao)}
-              detalhe={detalheDaPrevisao(folgaPrevista)}
+              detalhe={detalheDaPrevisao(folgaPrevista, limite)}
             />
           )}
         </dl>

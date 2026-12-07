@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
+
 type Props = {
   rotulo: string;
   /** Valor já formatado, ou "—" quando não se aplica. */
   valor: string;
-  detalhe: string;
+  detalhe: ReactNode;
 };
 
 /** Uma das colunas da direita do cartão global ("Disponível", "Previsão de fechamento"). */
