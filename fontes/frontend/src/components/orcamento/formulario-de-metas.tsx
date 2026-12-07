@@ -30,6 +30,11 @@ export function FormularioDeMetas({ metas, categorias, aoFechar }: Props) {
     if (!dialogo.current?.open) dialogo.current?.showModal();
   }, []);
 
+  // Leva até o primeiro campo com erro, que pode estar fora da rolagem no celular.
+  useEffect(() => {
+    dialogo.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
+  }, [form.recusas]);
+
   return (
     <dialog
       ref={dialogo}
@@ -55,7 +60,7 @@ export function FormularioDeMetas({ metas, categorias, aoFechar }: Props) {
           <p className="text-[12.5px] text-text-secondary">{formatarMesAno(metas.mes)} · campo vazio fica sem limite</p>
         </header>
 
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pb-2">
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-1 pb-2">
           {form.copiarDoMesAnterior && (
             <Button variant="secondary" size="sm" icon={Copy} onClick={form.copiarDoMesAnterior}>
               Copiar de {formatarNomeDoMes(somarMeses(metas.mes, -1))}

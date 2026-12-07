@@ -185,7 +185,7 @@ Escopo e responsáveis seguem o TAREFAS.md. Login com Google e a landing page es
 | Despesa Salva | `/app/registrar/sucesso` | mobile | A4 |
 | Home / App Web Expensa (Visão geral) | `/app` | mobile / web | B3 |
 | Despesas / App Web · Despesas | `/app/despesas` | mobile / web | B4 |
-| App Web · Orçamento | `/app/orcamento` | web | A5 |
+| App Web · Orçamento | `/app/orcamento` | web (no celular, empilhado; acesso pelo limite do Início) | A5 |
 | Relatórios | `/app/relatorios` | mobile | B5 |
 | Site Expensa | `/` (landing) | web | fora da fase 1 |
 | Marca Expensa | — | — | componente `Logo` e `src/assets/` |

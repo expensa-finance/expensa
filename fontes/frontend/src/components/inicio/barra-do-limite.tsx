@@ -27,6 +27,8 @@ export function BarraDoLimite({ resumo, limite, tom }: { resumo: ResumoDoMes; li
   }
 
   const restante = limite - resumo.total;
+  // Sem centavos como no design ("R$ 3.000"), a não ser que a meta tenha centavos.
+  const limiteFormatado = formatarMoeda(limite, { centavos: !Number.isInteger(limite) });
   return (
     <>
       <ProgressBar
@@ -46,10 +48,10 @@ export function BarraDoLimite({ resumo, limite, tom }: { resumo: ResumoDoMes; li
         {/* O `after` amplia a área de toque para 44px sem mudar o desenho. */}
         <Link
           to={orcamento}
-          aria-label={`Limite ${formatarMoeda(limite, { centavos: false })}: ver orçamento`}
+          aria-label={`Limite ${limiteFormatado}: ver orçamento`}
           className={`relative inline-flex shrink-0 items-center gap-0.5 font-mono text-[11px] underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-[''] hover:underline lg:text-[11.5px] ${escuro ? "text-on-dark-muted" : "text-text-tertiary"} ${foco}`}
         >
-          limite {formatarMoeda(limite, { centavos: false })}
+          limite {limiteFormatado}
           <ChevronRight className="size-3" aria-hidden />
         </Link>
       </div>

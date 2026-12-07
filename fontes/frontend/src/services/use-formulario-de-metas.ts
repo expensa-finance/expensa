@@ -15,6 +15,7 @@ import { useSalvarOrcamentoMutation } from "./use-salvar-orcamento-mutation";
 export function useFormularioDeMetas(metas: Orcamento, categoriaIds: number[], aoSalvar: () => void) {
   const [campos, setCampos] = useState<CamposDasMetas>(() => camposDasMetas(metas));
   const [erros, setErros] = useState<CamposDasMetas>({});
+  const [recusas, setRecusas] = useState(0);
   const salvar = useSalvarOrcamentoMutation(metas.mes);
   const anterior = useOrcamentoQuery(somarMeses(metas.mes, -1)).data;
   const online = useOnline();
@@ -25,6 +26,8 @@ export function useFormularioDeMetas(metas: Orcamento, categoriaIds: number[], a
   return {
     campos,
     erros,
+    /** Quantas tentativas de salvar foram recusadas; a tela usa para levar o foco ao erro. */
+    recusas,
     /** Falha ao gravar que não pertence a um campo específico. */
     falha: salvar.error && Object.keys(erros).length === 0 ? mensagemDeErro(salvar.error) : null,
     online,
@@ -45,8 +48,12 @@ export function useFormularioDeMetas(metas: Orcamento, categoriaIds: number[], a
     enviar() {
       if (salvar.isPending || !online) return;
       const leitura = lerMetas(campos, categoriaIds);
+      const recusar = (novos: CamposDasMetas) => {
+        setErros(novos);
+        setRecusas((n) => n + 1);
+      };
       if (!leitura.ok) {
-        setErros(leitura.erros);
+        recusar(leitura.erros);
         return;
       }
       setErros({});
@@ -55,7 +62,7 @@ export function useFormularioDeMetas(metas: Orcamento, categoriaIds: number[], a
           toast.success("Metas salvas");
           aoSalvar();
         },
-        onError: (erro) => setErros(errosNosCampos(errosDeCampo(erro), leitura.metas)),
+        onError: (erro) => recusar(errosNosCampos(errosDeCampo(erro), leitura.metas)),
       });
     },
   };
