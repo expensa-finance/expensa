@@ -43,7 +43,7 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A5 | Orçamento: meta global e limites por categoria | Arthur | A fazer | | | A2, B1, B2 |
+| A5 | Orçamento: meta global e limites por categoria | Arthur | Em andamento | | | A2, A4, B1, B2 |
 | B5 | Relatórios: gastos por dia, por categoria, insight | Luca | A fazer | | | A2, B1, B2 |
 
 ## Fase 4: acabamento
@@ -98,4 +98,29 @@ O código fica em `fontes/frontend`.
   - **Ouvir novamente (web):** toca o áudio recém-gravado, que fica só na memória da página. Depois de recarregar, o botão fica desabilitado.
   - **Descartar:** "Descartar" (web) e "Descartar gravação" (celular) apagam o rascunho no servidor. Voltar sem descartar deixa o rascunho lá (ver README dos mocks).
   - **Teste sem microfone:** o Chrome tem os flags `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` (microfone de teste, sem pedir permissão). Ainda não foram testados neste projeto; se não funcionarem, use o microfone do computador em `localhost`.
-
+- **Orçamento (A5), plano:**
+  - **Base:** a branch `feat/a5-orcamento` parte da `feat/a4-registrar-por-voz`, porque usa `lerValor` (`utils/entrada-de-formulario.ts`) e `components/feedback/aviso.tsx`, que ainda não estão na `main`. Se o PR #37 mudar, atualizar esta branch; abrir o PR da A5 depois do merge dele.
+  - **Passos:**
+    1. Contrato: `schemas/orcamento.ts`, mock com estado em `mocks/handlers.ts` e `mocks/dados.ts`, linhas no README dos mocks.
+    2. Contas em `utils/resumo-orcamento.ts` (funções puras).
+    3. Hooks `services/use-dados-orcamento.ts` e `services/use-salvar-orcamento-mutation.ts` (ao salvar, invalida `["orcamento"]`).
+    4. Tela: `pages/orcamento.tsx`, peças em `components/orcamento/` (cartão global, cartão de categoria, formulário de metas) e rota em `router.tsx`. Reusar `SeletorDeMes`, `Card`, `ProgressBar`, `Money`, `Input` e `components/feedback/`.
+    5. Atualizar o `CLAUDE.md` do frontend (e `view-component.tsx`, se a `ProgressBar` ganhar o tom de erro), rodar `pnpm lint` e `pnpm build`, comparar com o frame "App Web · Orçamento" (node `1:2011`) e testar em 390 px.
+  - **Contrato (validar com o backend):**
+    - `GET /api/orcamento?mes=AAAA-MM` → `{ mes, limite, categorias: [{ categoriaId, limite }] }`. O campo `limite` continua igual, porque o Início já usa.
+    - `PUT /api/orcamento?mes=AAAA-MM` com `{ limite, categorias }` substitui as metas do mês e devolve o mesmo formato; `limite: null` remove a meta global, e categoria fora da lista fica sem limite.
+    - Cada mês tem as próprias metas: sem metas salvas, `limite` é nulo e `categorias` vem vazia, sem herdar do mês anterior. Confirmar com o produto se a herança deve entrar depois.
+    - O `ARCHITECTURE.md` ainda não tem tabela de orçamento. No backend, `usuario_id` vem da sessão, a categoria precisa ser padrão ou do próprio usuário, e os valores são validados de novo (positivos, `numeric(12,2)`).
+  - **Contas:**
+    - Gasto: despesas do mês (`GET /api/transacoes?mes=`), no total e por categoria.
+    - Disponível = limite − gasto. Limite diário sugerido = disponível ÷ dias que faltam, sem contar hoje.
+    - Média atual = `mediaDiaria` de `resumirMes`. Previsão de fechamento = média × dias do mês.
+    - Último dia do mês ou limite estourado: sem limite diário sugerido. Mês passado: sem limite diário nem previsão.
+    - Sem meta global: o cartão mostra o gasto e o botão para definir a meta.
+  - **Alertas:** a partir de 80% (percentual arredondado, como o Mercado do design) a pílula do percentual e a barra ficam no tom escuro, com o cartão ainda branco; acima de 100% usam `--color-danger`. A pílula da meta global segue a mesma regra: "Dentro da meta", "Perto do limite" (80% ou mais) e "Acima da meta" (mais de 100%, com `--color-danger-on-dark`). É só visual, sem notificação. O design não tem o estado estourado: confirmar.
+  - **Categorias:** um cartão para cada categoria da API, mesmo sem gasto ou sem limite. A soma dos limites por categoria não precisa bater com a meta global.
+  - **Desvios do design:**
+    - Só existe o frame web. No celular, os mesmos componentes empilham em uma coluna (o "Definir limite" do Início leva para esta tela).
+    - "Ajustar metas" não tem tela desenhada: será um `<dialog>` nativo com um campo para a meta global e um por categoria.
+    - O design diz "Lazer e Outros"; a tela usa o nome que vem da API ("Outros").
+    - Alguns números do frame não fecham entre si (a soma das categorias é R$ 1.891,80 contra R$ 1.842,60 no total; média diária, previsão e largura da barra global também). Valem as contas acima.
