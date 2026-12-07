@@ -1,18 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { comecarDeslogado } from "./sessao";
 
 // Os mesmos valores de `src/mocks/dados.ts`.
 const EMAIL = "marina@exemplo.com";
 const SENHA = "expensa123";
 
-// O mock começa logado. Marca "deslogado" só na primeira carga, para não
-// desfazer o login quando a página recarrega.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    if (localStorage.getItem("expensa-mock:sessao") === null) {
-      localStorage.setItem("expensa-mock:sessao", "0");
-    }
-  });
-});
+test.beforeEach(({ page }) => comecarDeslogado(page));
 
 async function entrar(page: Page, senha: string) {
   await page.getByLabel("E-mail").fill(EMAIL);

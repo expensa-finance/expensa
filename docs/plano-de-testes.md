@@ -34,7 +34,7 @@ Emulação não substitui um aparelho real, principalmente no iPhone.
 - Localize elementos pelo que a pessoa vê: papel, rótulo e texto. Evite classes CSS.
 - Não use espera fixa (`waitForTimeout`). Use `expect(...)`, que espera sozinho.
 - Cada teste começa limpo. Os dados do mock ficam na página: **recarregar (`page.goto`) apaga o que o teste criou**. Depois de gravar algo, navegue clicando.
-- O mock começa logado. Para testar deslogado, veja o `beforeEach` de `entrar.spec.ts`.
+- O mock começa logado. Para testar deslogado, use `comecarDeslogado`, de `e2e/sessao.ts`.
 - O mês atual muda os dados de exemplo. Se um teste depender de valores ou datas, fixe o relógio com `page.clock`.
 - Quando web e celular tiverem passos diferentes, use `isMobile` no teste, ou separe em dois testes.
 
@@ -46,8 +46,8 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 |---|---|---|---|
 | 0 | | Instalação e configuração | Feita |
 | 1 | `entrar.spec.ts` | Rota protegida, campos vazios, senha errada, volta à tela pedida | Feita (web, android e iphone) |
-| 1 | `criar-conta.spec.ts` | Cadastro com sucesso, e-mail já cadastrado, senha curta | **Próxima** |
-| 2 | `navegacao.spec.ts` | Barra inferior no celular, menu lateral na web, página não encontrada | A fazer |
+| 1 | `criar-conta.spec.ts` | Cadastro com sucesso, campos vazios, senha curta, e-mail já cadastrado | Feita (web, android e iphone) |
+| 2 | `navegacao.spec.ts` | Barra inferior no celular, menu lateral na web, página não encontrada | **Próxima** |
 | 3 | `inicio.spec.ts` | Totais e últimos lançamentos aparecem | A fazer |
 | 3 | `despesas.spec.ts` | Lista no celular e tabela na web, busca, filtros, estado vazio | A fazer |
 | 4 | `registrar-por-voz.spec.ts` | Gravar, revisar, confirmar, descartar, microfone negado | A fazer |
@@ -60,6 +60,12 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 - **Voz (etapa 4):** o Chromium aceita microfone falso (`--use-fake-device-for-media-stream` e `--use-fake-ui-for-media-stream`, em `launchOptions.args`). Ainda não foi testado neste projeto. No WebKit pode não haver equivalente; nesse caso, pule esse arquivo no projeto `iphone`.
 - **Erros da API (etapa 6):** é preciso um jeito de o teste trocar a resposta do mock. O `src/mocks/browser.ts` já exporta `http` e `HttpResponse` para sobrescrever rotas pelo console; veja o README dos mocks.
 - **PWA (A6):** o service worker do app pode conflitar com o do MSW. Rode a suíte quando a A6 for feita.
+
+## Defeitos encontrados
+
+| Onde | Defeito | Teste |
+|---|---|---|
+| Entrar e Criar conta | No primeiro envio com erro, o foco fica no botão; só vai para o campo no segundo. Causa: `form-entrar.tsx` e `form-criar-conta.tsx` procuram `[aria-invalid=true]` antes de o React atualizar a tela. | `criar-conta.spec.ts`, marcado com `test.fail` |
 
 ## O que estes testes não cobrem
 
