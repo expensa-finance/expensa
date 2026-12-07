@@ -1,8 +1,12 @@
+import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { SeletorDeMes } from "../components/despesas/seletor-de-mes";
 import { ErroAoCarregar } from "../components/feedback/erro-ao-carregar";
 import { CartaoDeCategoria } from "../components/orcamento/cartao-de-categoria";
 import { CartaoGlobal } from "../components/orcamento/cartao-global";
+import { FormularioDeMetas } from "../components/orcamento/formulario-de-metas";
 import { OrcamentoCarregando } from "../components/orcamento/orcamento-carregando";
+import { Button } from "../components/ui/button";
 import { useDadosDoOrcamento } from "../services/use-dados-orcamento";
 import { useEhWeb } from "../services/use-eh-web";
 import { formatarMesAno } from "../utils/formatters";
@@ -20,6 +24,9 @@ function contarComLimite(quantidade: number): string {
 export function Orcamento() {
   const { mes, definirMes, dados, erro, tentarDeNovo } = useDadosDoOrcamento();
   const ehWeb = useEhWeb();
+  // Guarda o mês em ajuste: se o mês mudar (botão voltar), o diálogo não reaproveita os valores.
+  const [mesEmAjuste, setMesEmAjuste] = useState<string | null>(null);
+  const ajustar = () => setMesEmAjuste(mes);
 
   return (
     <div className="pt-safe">
@@ -31,7 +38,12 @@ export function Orcamento() {
               Metas mensais e ritmo de gastos em {formatarMesAno(mes).toLocaleLowerCase("pt-BR")}
             </p>
           </div>
-          <SeletorDeMes mes={mes} aoMudar={definirMes} variante={ehWeb ? "web" : "celular"} />
+          <div className="flex shrink-0 items-center gap-2.5">
+            <SeletorDeMes mes={mes} aoMudar={definirMes} variante={ehWeb ? "web" : "celular"} className="flex-1" />
+            <Button size="sm" icon={SlidersHorizontal} iconClassName="size-3.5" disabled={!dados} onClick={ajustar}>
+              Ajustar metas
+            </Button>
+          </div>
         </header>
 
         {erro ? (
@@ -40,7 +52,7 @@ export function Orcamento() {
           <OrcamentoCarregando />
         ) : (
           <>
-            <CartaoGlobal mes={mes} resumo={dados.resumo} limite={dados.metas.limite} />
+            <CartaoGlobal mes={mes} resumo={dados.resumo} limite={dados.metas.limite} aoDefinirMeta={ajustar} />
             <section aria-labelledby="titulo-limites" className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="titulo-limites" className="font-display text-[17px] font-semibold">
@@ -57,6 +69,13 @@ export function Orcamento() {
                 ))}
               </ul>
             </section>
+            {mesEmAjuste === mes && (
+              <FormularioDeMetas
+                metas={dados.metas}
+                categorias={dados.categorias.map((c) => c.categoria)}
+                aoFechar={() => setMesEmAjuste(null)}
+              />
+            )}
           </>
         )}
       </div>

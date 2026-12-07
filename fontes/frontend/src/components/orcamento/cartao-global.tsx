@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { Money } from "../ui/money";
 import { ProgressBar } from "../ui/progress-bar";
@@ -35,10 +36,12 @@ type Props = {
   resumo: ResumoDoOrcamento;
   /** Meta global do mês; `null` se não houver. */
   limite: number | null;
+  /** Abre o formulário de metas; usado quando o mês não tem meta global. */
+  aoDefinirMeta: () => void;
 };
 
 /** Gasto do mês contra a meta global, com o ritmo (limite diário e previsão) no mês atual. */
-export function CartaoGlobal({ mes, resumo, limite }: Props) {
+export function CartaoGlobal({ mes, resumo, limite, aoDefinirMeta }: Props) {
   const { gasto, uso, diasRestantes, limiteDiario, mediaDiaria, previsao, folgaPrevista } = resumo;
   const situacao = uso ? situacoes[uso.situacao] : null;
   const temIndicadores = uso !== null || previsao !== null;
@@ -78,6 +81,11 @@ export function CartaoGlobal({ mes, resumo, limite }: Props) {
             surface="dark"
             label={`${formatarMoeda(gasto)} gastos de ${formatarMoeda(limite)}`}
           />
+        )}
+        {limite === null && (
+          <Button variant="mint" size="sm" onClick={aoDefinirMeta} className="self-start">
+            Definir meta
+          </Button>
         )}
       </div>
 
