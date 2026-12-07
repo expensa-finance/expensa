@@ -43,7 +43,7 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A5 | Orçamento: meta global e limites por categoria | Arthur | Em andamento | | | A2, A4, B1, B2 |
+| A5 | Orçamento: meta global e limites por categoria | Arthur | Em revisão | [#39](https://github.com/expensa-finance/expensa/pull/39) | | A2, A4, B1, B2 |
 | B5 | Relatórios: gastos por dia, por categoria, insight | Luca | A fazer | | | A2, B1, B2 |
 
 ## Fase 4: acabamento
@@ -98,7 +98,7 @@ O código fica em `fontes/frontend`.
   - **Ouvir novamente (web):** toca o áudio recém-gravado, que fica só na memória da página. Depois de recarregar, o botão fica desabilitado.
   - **Descartar:** "Descartar" (web) e "Descartar gravação" (celular) apagam o rascunho no servidor. Voltar sem descartar deixa o rascunho lá (ver README dos mocks).
   - **Teste sem microfone:** o Chrome tem os flags `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` (microfone de teste, sem pedir permissão). Ainda não foram testados neste projeto; se não funcionarem, use o microfone do computador em `localhost`.
-- **Orçamento (A5), plano:**
+- **Orçamento (A5):**
   - **Base:** a branch `feat/a5-orcamento` parte da `main` já com a A4 (PR #37), de onde vêm `lerValor` (`utils/entrada-de-formulario.ts`) e `components/feedback/aviso.tsx`.
   - **Passos:**
     1. Contrato: `schemas/orcamento.ts`, mock com estado em `mocks/handlers.ts` e `mocks/dados.ts`, linhas no README dos mocks.
