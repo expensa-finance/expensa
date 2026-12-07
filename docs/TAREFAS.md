@@ -35,7 +35,7 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | Feito | [#30](https://github.com/expensa-finance/expensa/pull/30) | Arthur, 2026-12-05 | A2, B1, B2 |
-| A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | A fazer | | | A2, B1, B2 |
+| A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | Feito | [#37](https://github.com/expensa-finance/expensa/pull/37) | Arthur, 2026-12-06 | A2, B1, B2 |
 | B3 | Início (mobile) / Visão geral (web) | Luca | Feito | [#33](https://github.com/expensa-finance/expensa/pull/33) | Luca, 2026-12-06 | A2, B1, B2 |
 | B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | Feito | [#34](https://github.com/expensa-finance/expensa/pull/34) | Luca, 2026-12-06 | A2, B1, B2 |
 
@@ -82,3 +82,20 @@ O código fica em `fontes/frontend`.
   - "Exportar CSV" baixa o que está na tabela (com os filtros), no formato do Excel em português: separador `;`, vírgula decimal e BOM. Textos que começam com `=`, `+`, `-` ou `@` ganham um `'` na frente, para não virarem fórmula.
   - No celular, o botão de filtros (ao lado do mês) abre os chips de forma de pagamento, e a lupa abre o campo de busca; fechar a busca limpa o texto.
   - Os indicadores (total, lançamentos, ticket médio, maior gasto) são do mês inteiro, sem os filtros; o rodapé do celular troca "Total do mês" por "Total filtrado" quando há filtro.
+- **Registrar por voz (A4):**
+  - **Web x celular:** no celular são três telas (`/app/registrar`, `/confirmar`, `/sucesso`). Na web, gravar, revisar e confirmar acontecem no mesmo painel de `/app/registrar`, sem trocar de rota; ao confirmar, um toast avisa que a despesa foi salva.
+  - **Id na URL:** a tela de confirmar usa `?mensagem=<id>`, para o recarregar da página não perder o rascunho. O id não é segredo e não é falha por si só: a proteção é o **backend** responder só ao dono. `GET /api/mensagens/{id}` e `/api/rascunhos/{id}/*` devem filtrar por `usuario_id` da sessão e devolver **404** (não 403) para mensagem de outra pessoa, para não revelar que o id existe (IDOR). Na URL vai só o id, nunca valor, transcrição ou descrição.
+  - **Só mock por enquanto:** a A4 usa os handlers do MSW. A lista do que muda ao integrar com o backend está em [src/mocks/README.md](../fontes/frontend/src/mocks/README.md), na seção "Do mock para o backend".
+  - **Safari no iPhone e HTTPS:** o microfone só funciona em HTTPS ou `localhost`. O IP da rede local (`http://192.168.x.x:5173`) **não** serve: o navegador esconde o microfone. Para testar no iPhone, use um túnel HTTPS (por exemplo `cloudflared tunnel --url http://localhost:5173` ou `ngrok http 5173`). O Safari não grava `audio/webm`; o app usa `audio/mp4` nesse caso.
+  - **Formatos de áudio no backend:** a API precisa aceitar `audio/webm` (Chrome, Firefox, Edge, Android) **e** `audio/mp4` (Safari/iPhone), além de `audio/ogg`. Detectar pelo conteúdo (magic bytes), não pelo `Content-Type` enviado. Se o backend só aceitar webm, o registro por voz **quebra no iPhone**.
+  - **Duração:** o app para a gravação em 60 s (`DURACAO_MAXIMA_SEGUNDOS`). O `.webm` do Chrome sai sem duração nos metadados, então o cliente manda `duracaoSegundos` (informativa); o servidor deve medir ou limitar por conta própria.
+  - **Telas (passo 2 e 3):** celular em `/app/registrar` (gravar), `/confirmar?mensagem=<id>` e `/sucesso?transacao=<id>`; na web, `/confirmar` e `/sucesso` só redirecionam para `/app/registrar`, onde o cartão "Revisar lançamento" aparece ao lado do gravador.
+  - **Desvios do design:**
+    - O Figma mostra transcrição ao vivo e chips Valor/Local/Pagamento marcados durante a gravação. A transcrição só existe depois do envio (a IA roda no servidor), então a tela mostra a frase de exemplo e a legenda "Ouvindo…"; a transcrição real aparece quando o rascunho chega.
+    - O brilho do fundo da tela "Ouvindo" é verde-limão no design e não tem token; foi usado o menta com baixa opacidade.
+    - "Despesa salva" no Figma diz "Salva em Alimentação" ao lado do selo "Mercado"; a tela usa a categoria da despesa salva.
+    - "Pagamento" e "Data" são campos nativos (`select` e `datetime-local`) em vez de linhas que abrem outra tela; a conta (ex.: "Nubank 4421") vem da IA e não é editável.
+  - **Ouvir novamente (web):** toca o áudio recém-gravado, que fica só na memória da página. Depois de recarregar, o botão fica desabilitado.
+  - **Descartar:** "Descartar" (web) e "Descartar gravação" (celular) apagam o rascunho no servidor. Voltar sem descartar deixa o rascunho lá (ver README dos mocks).
+  - **Teste sem microfone:** o Chrome tem os flags `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` (microfone de teste, sem pedir permissão). Ainda não foram testados neste projeto; se não funcionarem, use o microfone do computador em `localhost`.
+
