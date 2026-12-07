@@ -25,7 +25,7 @@ function detalheDaPrevisao(folga: number | null, limite: number | null) {
   return (
     <>
       <span className="font-medium text-danger-on-dark">{formatarMoeda(-folga)}</span> acima do limite de{" "}
-      <span className="font-medium text-mint">{formatarMoeda(limite)}</span>
+      <span className="font-medium text-paper">{formatarMoeda(limite)}</span>
     </>
   );
 }

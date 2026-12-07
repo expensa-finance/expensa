@@ -1,5 +1,7 @@
 import { Link } from "react-router";
+import { ChevronRight } from "lucide-react";
 import { ProgressBar } from "../ui/progress-bar";
+import { useMesSelecionado } from "../../services/use-mes-selecionado";
 import { foco } from "../../utils/estilos";
 import { formatarMoeda } from "../../utils/formatters";
 import type { ResumoDoMes } from "../../utils/resumo-despesas";
@@ -7,12 +9,15 @@ import type { ResumoDoMes } from "../../utils/resumo-despesas";
 /** Barra do limite e o texto embaixo dela ("R$ 1.157,40 disponíveis · limite R$ 3.000"). */
 export function BarraDoLimite({ resumo, limite, tom }: { resumo: ResumoDoMes; limite: number | null; tom: "claro" | "escuro" }) {
   const escuro = tom === "escuro";
+  // O Orçamento abre no mesmo mês do Início. No celular, é por aqui que se chega nele.
+  const { mes, ehMesAtual } = useMesSelecionado();
+  const orcamento = { pathname: "/app/orcamento", search: ehMesAtual ? "" : `?mes=${mes}` };
   if (limite === null) {
     return (
       <p className={`text-xs ${escuro ? "text-on-dark-soft" : "text-text-secondary"}`}>
         Sem limite para este mês.{" "}
         <Link
-          to="/app/orcamento"
+          to={orcamento}
           className={`font-semibold underline-offset-4 hover:underline ${escuro ? "text-mint" : "text-accent"} ${foco}`}
         >
           Definir limite
@@ -38,9 +43,15 @@ export function BarraDoLimite({ resumo, limite, tom }: { resumo: ResumoDoMes; li
             ? `${formatarMoeda(restante)} disponíveis`
             : `${formatarMoeda(-restante)} acima do limite`}
         </span>
-        <span className={`font-mono text-[11px] lg:text-[11.5px] ${escuro ? "text-on-dark-muted" : "text-text-tertiary"}`}>
+        {/* O `after` amplia a área de toque para 44px sem mudar o desenho. */}
+        <Link
+          to={orcamento}
+          aria-label={`Limite ${formatarMoeda(limite, { centavos: false })}: ver orçamento`}
+          className={`relative inline-flex shrink-0 items-center gap-0.5 font-mono text-[11px] underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-[''] hover:underline lg:text-[11.5px] ${escuro ? "text-on-dark-muted" : "text-text-tertiary"} ${foco}`}
+        >
           limite {formatarMoeda(limite, { centavos: false })}
-        </span>
+          <ChevronRight className="size-3" aria-hidden />
+        </Link>
       </div>
     </>
   );
