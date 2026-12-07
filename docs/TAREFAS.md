@@ -35,7 +35,7 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A3 | Telas Entrar e Criar Conta (mobile e web), só e-mail e senha | Arthur | Feito | [#30](https://github.com/expensa-finance/expensa/pull/30) | Arthur, 2026-12-05 | A2, B1, B2 |
-| A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | Feito | [#37](https://github.com/expensa-finance/expensa/pull/37) | Arthur, 2026-12-06 | A2, B1, B2 |
+| A4 | Registrar por voz: gravador (`MediaRecorder`), waveform, rascunho, Confirmar despesa, Despesa salva | Arthur | Feito | [#37](https://github.com/expensa-finance/expensa/pull/37) | Arthur, 2026-12-07 | A2, B1, B2 |
 | B3 | Início (mobile) / Visão geral (web) | Luca | Feito | [#33](https://github.com/expensa-finance/expensa/pull/33) | Luca, 2026-12-06 | A2, B1, B2 |
 | B4 | Despesas: lista mobile, tabela web, filtros, busca | Luca | Feito | [#34](https://github.com/expensa-finance/expensa/pull/34) | Luca, 2026-12-06 | A2, B1, B2 |
 
@@ -99,7 +99,7 @@ O código fica em `fontes/frontend`.
   - **Descartar:** "Descartar" (web) e "Descartar gravação" (celular) apagam o rascunho no servidor. Voltar sem descartar deixa o rascunho lá (ver README dos mocks).
   - **Teste sem microfone:** o Chrome tem os flags `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` (microfone de teste, sem pedir permissão). Ainda não foram testados neste projeto; se não funcionarem, use o microfone do computador em `localhost`.
 - **Orçamento (A5), plano:**
-  - **Base:** a branch `feat/a5-orcamento` parte da `feat/a4-registrar-por-voz`, porque usa `lerValor` (`utils/entrada-de-formulario.ts`) e `components/feedback/aviso.tsx`, que ainda não estão na `main`. Se o PR #37 mudar, atualizar esta branch; abrir o PR da A5 depois do merge dele.
+  - **Base:** a branch `feat/a5-orcamento` parte da `main` já com a A4 (PR #37), de onde vêm `lerValor` (`utils/entrada-de-formulario.ts`) e `components/feedback/aviso.tsx`.
   - **Passos:**
     1. Contrato: `schemas/orcamento.ts`, mock com estado em `mocks/handlers.ts` e `mocks/dados.ts`, linhas no README dos mocks.
     2. Contas em `utils/resumo-orcamento.ts` (funções puras).
