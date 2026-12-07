@@ -17,12 +17,12 @@ import org.hibernate.annotations.Immutable;
 @Immutable
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Role {
+public class RoleEntity {
 
     @Id
     private Long id;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private NomeRole nome;
+    private NomeRoleEnum nome;
 }

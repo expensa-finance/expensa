@@ -1,6 +1,6 @@
 package com.expensa.backend.usuario;
 
-public enum Plano {
+public enum PlanoEnum {
     FREE,
     PRO
 }

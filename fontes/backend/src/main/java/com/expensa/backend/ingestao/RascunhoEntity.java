@@ -1,8 +1,8 @@
 package com.expensa.backend.ingestao;
 
-import com.expensa.backend.categoria.Categoria;
-import com.expensa.backend.mensagem.Mensagem;
-import com.expensa.backend.transacao.FormaPagamento;
+import com.expensa.backend.categoria.CategoriaEntity;
+import com.expensa.backend.mensagem.MensagemEntity;
+import com.expensa.backend.transacao.FormaPagamentoEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -25,14 +25,14 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * O que a IA extraiu de uma {@link Mensagem}, à espera da confirmação do usuário.
+ * O que a IA extraiu de uma {@link MensagemEntity}, à espera da confirmação do usuário.
  * A IA nunca grava em transacao: só cria rascunho. Campos que ela não leu ficam nulos.
  */
 @Entity
 @Table(name = "rascunho")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Rascunho {
+public class RascunhoEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,7 +43,7 @@ public class Rascunho {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "mensagem_id", nullable = false, updatable = false, unique = true)
-    private Mensagem mensagem;
+    private MensagemEntity mensagem;
 
     @Setter
     @Column(length = 2000)
@@ -59,12 +59,12 @@ public class Rascunho {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id")
-    private Categoria categoria;
+    private CategoriaEntity categoria;
 
     @Setter
     @Enumerated(EnumType.STRING)
     @Column(name = "forma_pagamento", length = 10)
-    private FormaPagamento formaPagamento;
+    private FormaPagamentoEnum formaPagamento;
 
     @Setter
     @Column(length = 60)
@@ -83,14 +83,14 @@ public class Rascunho {
     private Instant criadoEm;
 
     /** O dono do rascunho é sempre o dono da mensagem. */
-    public Rascunho(Mensagem mensagem, Instant dataHora) {
+    public RascunhoEntity(MensagemEntity mensagem, Instant dataHora) {
         this.mensagem = Objects.requireNonNull(mensagem);
         this.usuarioId = mensagem.getUsuarioId();
         this.dataHora = Objects.requireNonNull(dataHora);
     }
 
     /** Aceita nulo (a IA não soube) e recusa categoria de outro usuário. */
-    public void setCategoria(Categoria categoria) {
+    public void setCategoria(CategoriaEntity categoria) {
         if (categoria != null && !categoria.podeSerUsadaPor(usuarioId)) {
             throw new IllegalArgumentException("Categoria " + categoria.getId() + " não pertence ao usuário");
         }

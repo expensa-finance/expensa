@@ -18,14 +18,14 @@ import lombok.NoArgsConstructor;
 
 /**
  * O que o usuário mandou para registrar um gasto. Vira um job na fila; o worker chama a
- * IA e grava um {@code Rascunho}. As mudanças de status passam pelos métodos abaixo, que
+ * IA e grava um {@code RascunhoEntity}. As mudanças de status passam pelos métodos abaixo, que
  * mantêm as mesmas regras dos CHECKs da migration V3.
  */
 @Entity
 @Table(name = "mensagem")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Mensagem {
+public class MensagemEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,11 +36,11 @@ public class Mensagem {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false, length = 10)
-    private TipoMensagem tipo;
+    private TipoMensagemEnum tipo;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 12)
-    private StatusMensagem status;
+    private StatusMensagemEnum status;
 
     /** Só nas mensagens de texto. */
     @Column(updatable = false, length = 2000)
@@ -60,52 +60,52 @@ public class Mensagem {
     @Column(name = "atualizado_em", nullable = false)
     private Instant atualizadoEm;
 
-    private Mensagem(Long usuarioId, TipoMensagem tipo, String texto) {
+    private MensagemEntity(Long usuarioId, TipoMensagemEnum tipo, String texto) {
         this.usuarioId = Objects.requireNonNull(usuarioId);
         this.tipo = Objects.requireNonNull(tipo);
         this.texto = texto;
-        this.status = StatusMensagem.PROCESSANDO;
+        this.status = StatusMensagemEnum.PROCESSANDO;
     }
 
-    public static Mensagem deTexto(Long usuarioId, String texto) {
-        return new Mensagem(usuarioId, TipoMensagem.TEXTO, Objects.requireNonNull(texto));
+    public static MensagemEntity deTexto(Long usuarioId, String texto) {
+        return new MensagemEntity(usuarioId, TipoMensagemEnum.TEXTO, Objects.requireNonNull(texto));
     }
 
-    public static Mensagem deAudio(Long usuarioId, int duracaoSegundos) {
+    public static MensagemEntity deAudio(Long usuarioId, int duracaoSegundos) {
         if (duracaoSegundos < 0) {
             throw new IllegalArgumentException("Duração negativa");
         }
-        var mensagem = new Mensagem(usuarioId, TipoMensagem.AUDIO, null);
+        var mensagem = new MensagemEntity(usuarioId, TipoMensagemEnum.AUDIO, null);
         mensagem.duracaoAudioSegundos = duracaoSegundos;
         return mensagem;
     }
 
-    public static Mensagem deFoto(Long usuarioId) {
-        return new Mensagem(usuarioId, TipoMensagem.FOTO, null);
+    public static MensagemEntity deFoto(Long usuarioId) {
+        return new MensagemEntity(usuarioId, TipoMensagemEnum.FOTO, null);
     }
 
-    public static Mensagem dePdf(Long usuarioId) {
-        return new Mensagem(usuarioId, TipoMensagem.PDF, null);
+    public static MensagemEntity dePdf(Long usuarioId) {
+        return new MensagemEntity(usuarioId, TipoMensagemEnum.PDF, null);
     }
 
     public void marcarRascunho() {
-        exigirStatus(StatusMensagem.PROCESSANDO);
-        status = StatusMensagem.RASCUNHO;
+        exigirStatus(StatusMensagemEnum.PROCESSANDO);
+        status = StatusMensagemEnum.RASCUNHO;
     }
 
     /** @param motivo texto para o usuário, em pt-BR. Nunca o erro cru do provedor de IA. */
     public void marcarErro(String motivo) {
-        exigirStatus(StatusMensagem.PROCESSANDO);
-        status = StatusMensagem.ERRO;
+        exigirStatus(StatusMensagemEnum.PROCESSANDO);
+        status = StatusMensagemEnum.ERRO;
         erro = Objects.requireNonNull(motivo);
     }
 
     public void marcarConfirmada() {
-        exigirStatus(StatusMensagem.RASCUNHO);
-        status = StatusMensagem.CONFIRMADA;
+        exigirStatus(StatusMensagemEnum.RASCUNHO);
+        status = StatusMensagemEnum.CONFIRMADA;
     }
 
-    private void exigirStatus(StatusMensagem esperado) {
+    private void exigirStatus(StatusMensagemEnum esperado) {
         if (status != esperado) {
             throw new IllegalStateException("Mensagem " + id + " está em " + status + ", esperado " + esperado);
         }

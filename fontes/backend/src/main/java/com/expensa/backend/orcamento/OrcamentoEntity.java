@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "orcamento")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Orcamento {
+public class OrcamentoEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,7 +44,7 @@ public class Orcamento {
     @Column(name = "atualizado_em", nullable = false)
     private Instant atualizadoEm;
 
-    public Orcamento(Long usuarioId, YearMonth mes, BigDecimal limite) {
+    public OrcamentoEntity(Long usuarioId, YearMonth mes, BigDecimal limite) {
         this.usuarioId = Objects.requireNonNull(usuarioId);
         this.mes = Objects.requireNonNull(mes);
         setLimite(limite);

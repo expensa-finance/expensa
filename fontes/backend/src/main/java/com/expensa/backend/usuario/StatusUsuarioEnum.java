@@ -1,6 +1,6 @@
 package com.expensa.backend.usuario;
 
-public enum StatusUsuario {
+public enum StatusUsuarioEnum {
     ATIVO,
     SUSPENSO
 }

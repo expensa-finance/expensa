@@ -1,6 +1,6 @@
 package com.expensa.backend.transacao;
 
-public enum TipoTransacao {
+public enum TipoTransacaoEnum {
     DESPESA,
     RECEITA
 }

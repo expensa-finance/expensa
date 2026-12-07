@@ -1,6 +1,6 @@
 package com.expensa.backend.transacao;
 
-public enum FormaPagamento {
+public enum FormaPagamentoEnum {
     CREDITO,
     DEBITO,
     PIX,

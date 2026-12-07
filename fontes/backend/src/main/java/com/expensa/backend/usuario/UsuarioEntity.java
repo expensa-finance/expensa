@@ -25,7 +25,7 @@ import lombok.Setter;
 @Table(name = "usuario")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Usuario {
+public class UsuarioEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,7 +34,7 @@ public class Usuario {
     @Setter
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "role_id", nullable = false)
-    private Role role;
+    private RoleEntity role;
 
     @Setter
     @Column(nullable = false, length = 100)
@@ -51,12 +51,12 @@ public class Usuario {
     @Setter
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private Plano plano;
+    private PlanoEnum plano;
 
     @Setter
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private StatusUsuario status;
+    private StatusUsuarioEnum status;
 
     @Setter
     @Column(name = "tentativas_falhas", nullable = false)
@@ -70,13 +70,13 @@ public class Usuario {
     private Instant criadoEm;
 
     /** Conta nova: plano FREE e status ATIVO, como no cadastro (ARCHITECTURE.md, seção 5). */
-    public Usuario(Role role, String nome, String email, String senhaHash) {
+    public UsuarioEntity(RoleEntity role, String nome, String email, String senhaHash) {
         this.role = Objects.requireNonNull(role);
         this.nome = Objects.requireNonNull(nome);
         this.email = normalizarEmail(email);
         this.senhaHash = Objects.requireNonNull(senhaHash);
-        this.plano = Plano.FREE;
-        this.status = StatusUsuario.ATIVO;
+        this.plano = PlanoEnum.FREE;
+        this.status = StatusUsuarioEnum.ATIVO;
     }
 
     public void setEmail(String email) {

@@ -22,7 +22,7 @@ import lombok.Setter;
 @Table(name = "categoria")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Categoria {
+public class CategoriaEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,8 +39,8 @@ public class Categoria {
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
 
-    /** Categoria do usuário. As padrão só são criadas por migration. */
-    public Categoria(Long usuarioId, String nome) {
+    /** CategoriaEntity do usuário. As padrão só são criadas por migration. */
+    public CategoriaEntity(Long usuarioId, String nome) {
         this.usuarioId = Objects.requireNonNull(usuarioId);
         this.nome = Objects.requireNonNull(nome);
     }

@@ -1,6 +1,6 @@
 package com.expensa.backend.mensagem;
 
-public enum TipoMensagem {
+public enum TipoMensagemEnum {
     TEXTO,
     AUDIO,
     FOTO,

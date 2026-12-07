@@ -1,16 +1,16 @@
 package com.expensa.backend.transacao;
 
-import com.expensa.backend.mensagem.TipoMensagem;
+import com.expensa.backend.mensagem.TipoMensagemEnum;
 
 /** Como o lançamento entrou: digitado (MANUAL) ou a partir de uma mensagem. */
-public enum Origem {
+public enum OrigemEnum {
     MANUAL,
     TEXTO,
     AUDIO,
     FOTO,
     PDF;
 
-    public static Origem de(TipoMensagem tipo) {
+    public static OrigemEnum de(TipoMensagemEnum tipo) {
         return switch (tipo) {
             case TEXTO -> TEXTO;
             case AUDIO -> AUDIO;

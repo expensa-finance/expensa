@@ -1,7 +1,7 @@
 package com.expensa.backend.transacao;
 
-import com.expensa.backend.categoria.Categoria;
-import com.expensa.backend.mensagem.Mensagem;
+import com.expensa.backend.categoria.CategoriaEntity;
+import com.expensa.backend.mensagem.MensagemEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -29,7 +29,7 @@ import lombok.Setter;
 @Table(name = "transacao")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Transacao {
+public class TransacaoEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,17 +40,17 @@ public class Transacao {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "categoria_id", nullable = false)
-    private Categoria categoria;
+    private CategoriaEntity categoria;
 
     /** Nulo quando o lançamento foi digitado. A duração do áudio sai daqui. */
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mensagem_id", updatable = false, unique = true)
-    private Mensagem mensagem;
+    private MensagemEntity mensagem;
 
     @Setter
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
-    private TipoTransacao tipo;
+    private TipoTransacaoEnum tipo;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal valor;
@@ -62,7 +62,7 @@ public class Transacao {
     @Setter
     @Enumerated(EnumType.STRING)
     @Column(name = "forma_pagamento", length = 10)
-    private FormaPagamento formaPagamento;
+    private FormaPagamentoEnum formaPagamento;
 
     @Setter
     @Column(length = 60)
@@ -75,7 +75,7 @@ public class Transacao {
     /** Derivada da mensagem no construtor, para não divergir dela. */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false, length = 10)
-    private Origem origem;
+    private OrigemEnum origem;
 
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
@@ -87,11 +87,11 @@ public class Transacao {
      * @param mensagem a mensagem de origem, ou nulo para lançamento manual. Precisa ser
      *     do mesmo usuário (a FK composta da migration V4 também garante isso).
      */
-    public Transacao(
+    public TransacaoEntity(
             Long usuarioId,
-            Mensagem mensagem,
-            Categoria categoria,
-            TipoTransacao tipo,
+            MensagemEntity mensagem,
+            CategoriaEntity categoria,
+            TipoTransacaoEnum tipo,
             BigDecimal valor,
             String descricao,
             Instant dataHora) {
@@ -100,7 +100,7 @@ public class Transacao {
             throw new IllegalArgumentException("Mensagem " + mensagem.getId() + " não pertence ao usuário");
         }
         this.mensagem = mensagem;
-        this.origem = mensagem == null ? Origem.MANUAL : Origem.de(mensagem.getTipo());
+        this.origem = mensagem == null ? OrigemEnum.MANUAL : OrigemEnum.de(mensagem.getTipo());
         setCategoria(categoria);
         this.tipo = Objects.requireNonNull(tipo);
         setValor(valor);
@@ -109,7 +109,7 @@ public class Transacao {
     }
 
     /** Recusa categoria de outro usuário: o banco não consegue checar isso sozinho. */
-    public void setCategoria(Categoria categoria) {
+    public void setCategoria(CategoriaEntity categoria) {
         Objects.requireNonNull(categoria);
         if (!categoria.podeSerUsadaPor(usuarioId)) {
             throw new IllegalArgumentException("Categoria " + categoria.getId() + " não pertence ao usuário");
