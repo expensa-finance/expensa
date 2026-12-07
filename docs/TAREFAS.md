@@ -118,10 +118,11 @@ O código fica em `fontes/frontend`.
     - Média atual = `mediaDiaria` de `resumirMes`. Previsão de fechamento = média × dias do mês.
     - Último dia do mês ou limite estourado: sem limite diário sugerido. Mês passado: sem limite diário nem previsão.
     - Sem meta global: o cartão mostra o gasto e o botão para definir a meta.
-  - **Alertas:** a partir de 80% (percentual arredondado, como o Mercado do design) a pílula do percentual e a barra ficam no tom escuro, com o cartão ainda branco; acima de 100% usam `--color-danger`. A pílula da meta global segue a mesma regra: "Dentro da meta", "Perto do limite" (80% ou mais) e "Acima da meta" (mais de 100%, com `--color-danger-on-dark`). É só visual, sem notificação. O design não tem o estado estourado nem a previsão acima do limite (só "economia estimada"): proposta para a previsão, "R$ X acima do limite". Confirmar.
+  - **Alertas:** a partir de 80% (percentual arredondado, como o Mercado do design) a pílula do percentual e a barra ficam no tom escuro, com o cartão ainda branco; acima de 100% usam `--color-danger`. A pílula da meta global segue a mesma regra: "Dentro da meta", "Perto do limite" (80% ou mais) e "Acima da meta" (mais de 100%, com `--color-danger-on-dark`). É só visual, sem notificação. Previsão acima do limite mostra "R$ X acima do limite" (texto aprovado por Arthur; o design só tem "economia estimada"). O design também não tem o estado estourado: confirmar.
   - **Categorias:** um cartão para cada categoria da API, mesmo sem gasto ou sem limite. A soma dos limites por categoria não precisa bater com a meta global.
   - **Desvios do design:**
     - Só existe o frame web. No celular, os mesmos componentes empilham em uma coluna (o "Definir limite" do Início leva para esta tela).
     - "Ajustar metas" não tem tela desenhada: será um `<dialog>` nativo com um campo para a meta global e um por categoria.
-    - O design diz "Lazer e Outros"; a tela usa o nome que vem da API ("Outros").
+    - O design diz "Lazer e Outros"; a tela usa o nome que vem da API ("Outros") e o mesmo ícone das outras telas (`receipt`, não `sparkles`).
+    - Estados que o design não tem: limite atingido, meta estourada (o indicador "Disponível" vira "Excedente"), categoria sem limite e mês sem meta. Em mês passado, o limite diário e a previsão somem.
     - Alguns números do frame não fecham entre si (a soma das categorias é R$ 1.891,80 contra R$ 1.842,60 no total; média diária, previsão e largura da barra global também). Valem as contas acima.
