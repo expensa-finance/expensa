@@ -109,6 +109,7 @@ O código fica em `fontes/frontend`.
   - **Contrato (validar com o backend):**
     - `GET /api/orcamento?mes=AAAA-MM` → `{ mes, limite, categorias: [{ categoriaId, limite }] }`. O campo `limite` continua igual, porque o Início já usa.
     - `PUT /api/orcamento?mes=AAAA-MM` com `{ limite, categorias }` substitui as metas do mês e devolve o mesmo formato; `limite: null` remove a meta global, e categoria fora da lista fica sem limite.
+    - `categorias` vem sempre na resposta (lista vazia, nunca omitida): sem ela, a validação falha e o Início mostra "Sem limite".
     - Cada mês tem as próprias metas: sem metas salvas, `limite` é nulo e `categorias` vem vazia, sem herdar do mês anterior. Confirmar com o produto se a herança deve entrar depois.
     - O `ARCHITECTURE.md` ainda não tem tabela de orçamento. No backend, `usuario_id` vem da sessão, a categoria precisa ser padrão ou do próprio usuário, e os valores são validados de novo (positivos, `numeric(12,2)`).
   - **Contas:**
@@ -117,7 +118,7 @@ O código fica em `fontes/frontend`.
     - Média atual = `mediaDiaria` de `resumirMes`. Previsão de fechamento = média × dias do mês.
     - Último dia do mês ou limite estourado: sem limite diário sugerido. Mês passado: sem limite diário nem previsão.
     - Sem meta global: o cartão mostra o gasto e o botão para definir a meta.
-  - **Alertas:** a partir de 80% (percentual arredondado, como o Mercado do design) a pílula do percentual e a barra ficam no tom escuro, com o cartão ainda branco; acima de 100% usam `--color-danger`. A pílula da meta global segue a mesma regra: "Dentro da meta", "Perto do limite" (80% ou mais) e "Acima da meta" (mais de 100%, com `--color-danger-on-dark`). É só visual, sem notificação. O design não tem o estado estourado: confirmar.
+  - **Alertas:** a partir de 80% (percentual arredondado, como o Mercado do design) a pílula do percentual e a barra ficam no tom escuro, com o cartão ainda branco; acima de 100% usam `--color-danger`. A pílula da meta global segue a mesma regra: "Dentro da meta", "Perto do limite" (80% ou mais) e "Acima da meta" (mais de 100%, com `--color-danger-on-dark`). É só visual, sem notificação. O design não tem o estado estourado nem a previsão acima do limite (só "economia estimada"): proposta para a previsão, "R$ X acima do limite". Confirmar.
   - **Categorias:** um cartão para cada categoria da API, mesmo sem gasto ou sem limite. A soma dos limites por categoria não precisa bater com a meta global.
   - **Desvios do design:**
     - Só existe o frame web. No celular, os mesmos componentes empilham em uma coluna (o "Definir limite" do Início leva para esta tela).
