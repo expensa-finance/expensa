@@ -64,7 +64,7 @@ O código fica em `fontes/frontend`.
   - erros no formato ProblemDetail do Spring (`detail`), com os erros de validação em `erros: { campo: mensagem }`;
   - CSRF para SPA: o Spring precisa gravar o cookie `XSRF-TOKEN` já na primeira resposta (por exemplo, em `GET /api/me`) e aceitar o valor cru no header `X-XSRF-TOKEN`, como faz o `csrf.spa()` do Spring Security.
 - **Figma:** o plano Starter tem limite de chamadas do MCP. Se esgotar, exportar os frames em PNG para `docs/design/`.
-- **Estado de erro (provisório, A3):** o design não tem cor de erro. Foram criados `--color-danger` (`#B3261E`, fundo claro) e `--color-danger-on-dark` (`#FF9A8F`, fundo escuro), usados pelo `Input` (borda e mensagem, com `role="alert"` e `aria-invalid`) e pelos formulários de auth. Confirmar os valores com o design e checar o contraste; também falta definir toasts de erro.
+- **Estado de erro (provisório, A3; a A5 usa as mesmas cores no limite estourado: barra, pílula e texto):** o design não tem cor de erro. Foram criados `--color-danger` (`#B3261E`, fundo claro) e `--color-danger-on-dark` (`#FF9A8F`, fundo escuro), usados pelo `Input` (borda e mensagem, com `role="alert"` e `aria-invalid`) e pelos formulários de auth. Confirmar os valores com o design e checar o contraste; também falta definir toasts de erro.
 - **Telas de auth (A3):** usam o `AuthLayout` e os guards da B1; depois do login ou cadastro, o `RotaVisitante` redireciona para `/app` ou para a tela pedida. Textos, rótulos, botão de voltar (Criar conta, celular) e proporção da web conferidos com os frames do Figma. Ficam de fora, por escopo da fase 1, "Continuar com Google" e "Esqueci a senha".
 - **Estado de foco (pendente, A2):** o design também não define foco. Valores provisórios: campos com `focus-within:border-mint` (escuro) ou `border-accent` (claro); botões e chips com `outline-2 outline-offset-2 outline-mint-mid`. Confirmar com o design e checar o contraste em fundo claro e escuro.
 - **Início / Visão geral (B3):**
@@ -124,7 +124,7 @@ O código fica em `fontes/frontend`.
     - Só existe o frame web. No celular, os mesmos componentes empilham em uma coluna (o "Definir limite" do Início leva para esta tela).
     - "Ajustar metas" não tem tela desenhada: é um `<dialog>` nativo com um campo para a meta global e um por categoria. Campo vazio fica sem limite.
     - Em mês sem metas, o diálogo oferece "Copiar de <mês anterior>" (preenche os campos; ainda é preciso salvar). Meses passados podem ser editados. Decisões de Arthur.
-    - No Início, o limite aparece sem centavos ("R$ 2.501" para uma meta de R$ 2.500,50).
+    - No Início, o limite só mostra centavos quando a meta tem centavos.
     - O design diz "Lazer e Outros"; a tela usa o nome que vem da API ("Outros") e o mesmo ícone das outras telas (`receipt`, não `sparkles`).
     - Estados que o design não tem: limite atingido, meta estourada (o indicador "Disponível" vira "Excedente"), categoria sem limite e mês sem meta. Em mês passado, o limite diário e a previsão somem.
     - Alguns números do frame não fecham entre si (a soma das categorias é R$ 1.891,80 contra R$ 1.842,60 no total; média diária, previsão e largura da barra global também). Valem as contas acima.
