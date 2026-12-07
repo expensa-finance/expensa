@@ -52,7 +52,7 @@ fontes/frontend/
    ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, orcamento, mensagem, comum
    ├─ mocks/             # MSW: handlers.ts (rotas), dados.ts (exemplos do design), browser.ts
    ├─ assets/            # expensa-icone.svg, expensa-logo.svg
-   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL, datas e meses), resumo-despesas.ts (totais, variação, agrupamentos e busca), exportar-csv.ts, categoria-icones.ts, estilos.ts (`foco`, anel de foco do teclado), entrada-de-formulario.ts (ler valor digitado, data-hora de `datetime-local` e ids da URL), query-client.ts
+   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL, datas e meses), resumo-despesas.ts (totais, variação, agrupamentos e busca), resumo-orcamento.ts (uso dos limites, limite diário e previsão), exportar-csv.ts, categoria-icones.ts, estilos.ts (`foco`, anel de foco do teclado), entrada-de-formulario.ts (ler valor digitado, data-hora de `datetime-local` e ids da URL), query-client.ts
 ```
 
 Onde cada coisa vai:
