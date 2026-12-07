@@ -47,6 +47,8 @@ export type ResumoDoOrcamento = {
   mediaDiaria: number;
   /** Gasto no fim do mês se a média se mantiver; `null` fora do mês atual. */
   previsao: number | null;
+  /** Meta menos previsão: positivo é economia, negativo é estouro previsto. `null` sem meta ou sem previsão. */
+  folgaPrevista: number | null;
 };
 
 export function resumirOrcamento(
@@ -59,6 +61,7 @@ export function resumirOrcamento(
   const uso = limite === null ? null : usoDoLimite(total, limite);
   const ehMesAtual = mes === chaveMes(hoje);
   const diasRestantes = ehMesAtual ? diasNoMes(mes) - hoje.getDate() : null;
+  const previsao = ehMesAtual ? emCentavos(mediaDiaria * diasNoMes(mes)) / 100 : null;
 
   return {
     gasto: total,
@@ -68,7 +71,9 @@ export function resumirOrcamento(
     limiteDiario:
       uso && uso.restante > 0 && diasRestantes ? Math.floor(emCentavos(uso.restante) / diasRestantes) / 100 : null,
     mediaDiaria,
-    previsao: ehMesAtual ? emCentavos(mediaDiaria * diasNoMes(mes)) / 100 : null,
+    previsao,
+    folgaPrevista:
+      limite === null || previsao === null ? null : (emCentavos(limite) - emCentavos(previsao)) / 100,
   };
 }
 

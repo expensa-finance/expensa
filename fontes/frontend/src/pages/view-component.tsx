@@ -93,12 +93,14 @@ export function ViewComponent() {
           <ProgressBar label="Moradia" value={248} max={323} size="sm" />
           <ProgressBar label="Transporte" value={254} max={323} size="sm" tone="ink" />
           <ProgressBar label="Meta global" value={78} size="lg" />
+          <ProgressBar label="Limite estourado" value={100} size="sm" tone="danger" />
         </div>
       </Section>
       <Section title="ProgressBar (escuro)" dark>
         <div className="flex w-full max-w-md flex-col gap-4">
           <ProgressBar label="Meta global" value={78} size="lg" tone="mint" surface="dark" />
           <ProgressBar label="Meta do mês" value={228} max={372} size="md" tone="mint" surface="dark" />
+          <ProgressBar label="Meta estourada" value={100} size="lg" tone="dangerOnDark" surface="dark" />
         </div>
       </Section>
       <Section title="Waveform" dark>
