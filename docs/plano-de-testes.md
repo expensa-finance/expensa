@@ -33,6 +33,7 @@ Emulação não substitui um aparelho real, principalmente no iPhone.
 - Um arquivo por fluxo em `fontes/frontend/e2e/`, com nome em kebab-case e final `.spec.ts`.
 - Localize elementos pelo que a pessoa vê: papel, rótulo e texto. Evite classes CSS.
 - Não use espera fixa (`waitForTimeout`). Use `expect(...)`, que espera sozinho.
+- Antes de interagir, espere os dados carregarem. A linha "Carregando…" pode contar como resultado.
 - Cada teste começa limpo. Os dados do mock ficam na página: **recarregar (`page.goto`) apaga o que o teste criou**. Depois de gravar algo, navegue clicando.
 - O mock começa logado. Para testar deslogado, use `comecarDeslogado`, de `e2e/sessao.ts`.
 - O mês atual muda os dados de exemplo. Se um teste depender de valores ou datas, fixe o relógio com `page.clock`.
@@ -49,8 +50,8 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | 1 | `criar-conta.spec.ts` | Cadastro com sucesso, campos vazios, senha curta, e-mail já cadastrado | Feita (web, android e iphone) |
 | 2 | `navegacao.spec.ts` | Barra inferior no celular, menu lateral na web, tela cheia na gravação, página não encontrada | Feita (web, android e iphone) |
 | 3 | `inicio.spec.ts` | Total do mês e limite, últimas despesas, filtro por categoria, busca, atalhos, mês vazio | Feita (web, android e iphone) |
-| 3 | `despesas.spec.ts` | Lista no celular e tabela na web, busca, filtros, estado vazio | **Próxima** |
-| 4 | `registrar-por-voz.spec.ts` | Gravar, revisar, confirmar, descartar, microfone negado | A fazer |
+| 3 | `despesas.spec.ts` | Lista no celular e tabela na web, busca, filtros, troca de mês, CSV, estados vazios | Feita (web, android e iphone) |
+| 4 | `registrar-por-voz.spec.ts` | Gravar, revisar, confirmar, descartar, microfone negado | **Próxima** |
 | 5 | `orcamento.spec.ts` | Salvar meta e limites, copiar mês anterior, erros do formulário | Depois que a A5 entrar na `main` |
 | 6 | `erros-da-api.spec.ts` | Sessão expirada e falha do servidor | A fazer |
 | 7 | | Rodar no GitHub Actions a cada PR | A fazer |
