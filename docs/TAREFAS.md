@@ -111,7 +111,7 @@ O código fica em `fontes/frontend`.
     - `PUT /api/orcamento?mes=AAAA-MM` com `{ limite, categorias }` substitui as metas do mês e devolve o mesmo formato; `limite: null` remove a meta global, e categoria fora da lista fica sem limite.
     - `categorias` vem sempre na resposta (lista vazia, nunca omitida): sem ela, a validação falha e o Início mostra "Sem limite".
     - Cada mês tem as próprias metas: sem metas salvas, `limite` é nulo e `categorias` vem vazia, sem herdar do mês anterior. Confirmar com o produto se a herança deve entrar depois.
-    - O `ARCHITECTURE.md` ainda não tem tabela de orçamento. No backend, `usuario_id` vem da sessão, a categoria precisa ser padrão ou do próprio usuário, e os valores são validados de novo (positivos, `numeric(12,2)`).
+    - O PR #38 criou a tabela `orcamento` (V5), só com a meta global (`limite` obrigatório, um por usuário e mês); os limites por categoria ainda precisam de uma migration. Atenção: o front permite limite por categoria **sem** meta global, então os limites por categoria não podem depender de uma linha em `orcamento`. No backend, `usuario_id` vem da sessão, a categoria precisa ser padrão ou do próprio usuário, e os valores são validados de novo (positivos, `numeric(12,2)`).
   - **Contas:**
     - Gasto: despesas do mês (`GET /api/transacoes?mes=`), no total e por categoria.
     - Disponível = limite − gasto. Limite diário sugerido = disponível ÷ dias que faltam, sem contar hoje.
