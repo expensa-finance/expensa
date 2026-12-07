@@ -1,6 +1,8 @@
 import type { Categoria } from "../schemas/categoria";
+import type { Orcamento } from "../schemas/orcamento";
 import type { FormaPagamento, Origem, Transacao } from "../schemas/transacao";
 import type { Usuario } from "../schemas/usuario";
+import { chaveMes, somarMeses } from "../utils/formatters";
 
 /**
  * Dados de exemplo do design (frames Home, Despesas e App Web · Despesas).
@@ -114,5 +116,28 @@ export function criarTransacoesMock(): Transacao[] {
   return resultado;
 }
 
-/** Limite mensal do design ("limite R$ 3.000"), igual para todos os meses. */
-export const LIMITE_MENSAL_MOCK = 3000;
+/** Metas do design (frame "App Web · Orçamento"): global de R$ 3.000 e um limite por categoria. */
+const METAS_DO_DESIGN: Omit<Orcamento, "mes"> = {
+  limite: 3000,
+  categorias: [
+    { categoriaId: 1, limite: 900 },
+    { categoriaId: 2, limite: 600 },
+    { categoriaId: 3, limite: 550 },
+    { categoriaId: 4, limite: 600 },
+    { categoriaId: 5, limite: 200 },
+    { categoriaId: 6, limite: 150 },
+  ],
+};
+
+/** O mês atual e os dois anteriores começam com metas; os demais, sem, para ver o estado vazio. */
+const MESES_COM_METAS = 3;
+
+export function criarOrcamentosMock(): Map<string, Orcamento> {
+  const atual = chaveMes(new Date());
+  return new Map(
+    Array.from({ length: MESES_COM_METAS }, (_, i) => {
+      const mes = somarMeses(atual, -i);
+      return [mes, { mes, ...METAS_DO_DESIGN }];
+    }),
+  );
+}

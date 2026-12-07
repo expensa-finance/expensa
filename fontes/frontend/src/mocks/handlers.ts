@@ -1,14 +1,15 @@
 import { delay, http, HttpResponse } from "msw";
 import { cadastroSchema, loginSchema } from "../schemas/auth";
 import { confirmarRascunhoSchema, type Mensagem, type Rascunho } from "../schemas/mensagem";
+import { salvarOrcamentoSchema, type Orcamento } from "../schemas/orcamento";
 import type { Transacao } from "../schemas/transacao";
 import { api } from "../utils/api";
 import { chaveMes, ehChaveMes } from "../utils/formatters";
 import {
   categoriaPorId,
   categoriasMock,
+  criarOrcamentosMock,
   criarTransacoesMock,
-  LIMITE_MENSAL_MOCK,
   SENHA_MOCK,
   usuarioMock,
 } from "./dados";
@@ -33,6 +34,7 @@ const estaLogado = () => localStorage.getItem(CHAVE_SESSAO) !== "0";
 const definirSessao = (logado: boolean) => localStorage.setItem(CHAVE_SESSAO, logado ? "1" : "0");
 
 let transacoes: Transacao[] = criarTransacoesMock();
+const orcamentos = criarOrcamentosMock();
 const mensagens = new Map<number, { mensagem: Mensagem; criadaEm: number }>();
 let proximoId = 1000;
 
@@ -143,14 +145,32 @@ export const handlers = [
     return bloqueio(request, cookies) ?? HttpResponse.json(categoriasMock);
   }),
 
-  // Orçamento: ?mes=AAAA-MM (só a meta global por enquanto; a A5 acrescenta as categorias)
+  // Orçamento: ?mes=AAAA-MM. Cada mês tem as próprias metas, sem herdar do anterior.
   http.get(url("/orcamento"), async ({ request, cookies }) => {
     await delay();
     const bloqueado = bloqueio(request, cookies);
     if (bloqueado) return bloqueado;
     const mes = new URL(request.url).searchParams.get("mes");
     if (!ehChaveMes(mes)) return problema(400, "Informe o mês no formato AAAA-MM.", { mes: "Mês inválido." });
-    return HttpResponse.json({ mes, limite: LIMITE_MENSAL_MOCK });
+    return HttpResponse.json(orcamentos.get(mes) ?? { mes, limite: null, categorias: [] });
+  }),
+
+  http.put(url("/orcamento"), async ({ request, cookies }) => {
+    await delay();
+    const bloqueado = bloqueio(request, cookies);
+    if (bloqueado) return bloqueado;
+    const mes = new URL(request.url).searchParams.get("mes");
+    if (!ehChaveMes(mes)) return problema(400, "Informe o mês no formato AAAA-MM.", { mes: "Mês inválido." });
+
+    const corpo = salvarOrcamentoSchema.safeParse(await request.json());
+    if (!corpo.success) return problema(400, "Confira os dados informados.", errosPorCampo(corpo.error.issues));
+    if (corpo.data.categorias.some((c) => !categoriaPorId(c.categoriaId))) {
+      return problema(400, "Categoria inválida.", { categorias: "Categoria inválida." });
+    }
+
+    const orcamento: Orcamento = { mes, ...corpo.data };
+    orcamentos.set(mes, orcamento);
+    return HttpResponse.json(orcamento);
   }),
 
   // Transações: ?mes=AAAA-MM&categoriaId=1&busca=texto
