@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useMatches } from "react-router";
 import { ChartPie, House, Mic, Receipt, Wallet, type LucideIcon } from "lucide-react";
 import { useUsuario } from "../../services/use-sessao";
+import { foco } from "../../utils/estilos";
 import { Logo } from "./logo";
 
 type ItemNavegacao = {
@@ -24,8 +25,6 @@ const itens: ItemNavegacao[] = [
  * o celular inteiro (fluxo de gravação, A4). A sidebar da web continua.
  */
 export type HandleDaRota = { semBarraInferior?: boolean };
-
-const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-mid";
 
 function Sidebar() {
   const usuario = useUsuario();

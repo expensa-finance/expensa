@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes } from "react";
+import { foco } from "../../utils/estilos";
 import type { LucideIcon } from "lucide-react";
 
 const variants = {
@@ -46,7 +47,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-mid disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center transition-colors ${foco} disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       {Icon && <Icon className={`size-4 shrink-0 ${iconClassName}`} aria-hidden />}

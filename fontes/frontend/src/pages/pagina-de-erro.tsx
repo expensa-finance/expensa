@@ -1,4 +1,5 @@
 import { Link, isRouteErrorResponse, useRouteError } from "react-router";
+import { foco } from "../utils/estilos";
 import { Logo } from "../components/layout/logo";
 
 /**
@@ -23,7 +24,7 @@ export function PaginaDeErro() {
         </p>
         <Link
           to="/app"
-          className="inline-flex h-12 items-center rounded-control bg-accent px-5 font-display text-sm font-semibold text-paper transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-mid"
+          className={`inline-flex h-12 items-center rounded-control bg-accent px-5 font-display text-sm font-semibold text-paper transition-colors hover:bg-accent/90 ${foco}`}
         >
           Voltar para o início
         </Link>

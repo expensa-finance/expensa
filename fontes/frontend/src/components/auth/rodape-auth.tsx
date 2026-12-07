@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { foco } from "../../utils/estilos";
 
 /** Link para a outra tela de auth (ex.: "Ainda não tem conta? Criar conta"). */
 export function RodapeAuth({
@@ -17,7 +18,7 @@ export function RodapeAuth({
       {texto}{" "}
       <Link
         to={para}
-        className="font-semibold text-mint underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint-mid"
+        className={`font-semibold text-mint underline-offset-4 hover:underline ${foco}`}
       >
         {linkTexto}
       </Link>
