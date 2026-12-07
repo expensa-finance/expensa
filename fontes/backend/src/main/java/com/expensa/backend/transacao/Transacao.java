@@ -1,0 +1,137 @@
+package com.expensa.backend.transacao;
+
+import com.expensa.backend.categoria.Categoria;
+import com.expensa.backend.mensagem.Mensagem;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Objects;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+/** Lançamento confirmado (no design, uma "despesa"). */
+@Entity
+@Table(name = "transacao")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Transacao {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "usuario_id", nullable = false, updatable = false)
+    private Long usuarioId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private Categoria categoria;
+
+    /** Nulo quando o lançamento foi digitado. A duração do áudio sai daqui. */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "mensagem_id", updatable = false, unique = true)
+    private Mensagem mensagem;
+
+    @Setter
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private TipoTransacao tipo;
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal valor;
+
+    @Setter
+    @Column(nullable = false, length = 140)
+    private String descricao;
+
+    @Setter
+    @Enumerated(EnumType.STRING)
+    @Column(name = "forma_pagamento", length = 10)
+    private FormaPagamento formaPagamento;
+
+    @Setter
+    @Column(length = 60)
+    private String conta;
+
+    @Setter
+    @Column(name = "data_hora", nullable = false)
+    private Instant dataHora;
+
+    /** Derivada da mensagem no construtor, para não divergir dela. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false, length = 10)
+    private Origem origem;
+
+    @Column(name = "criado_em", nullable = false, updatable = false)
+    private Instant criadoEm;
+
+    @Column(name = "atualizado_em", nullable = false)
+    private Instant atualizadoEm;
+
+    /**
+     * @param mensagem a mensagem de origem, ou nulo para lançamento manual. Precisa ser
+     *     do mesmo usuário (a FK composta da migration V4 também garante isso).
+     */
+    public Transacao(
+            Long usuarioId,
+            Mensagem mensagem,
+            Categoria categoria,
+            TipoTransacao tipo,
+            BigDecimal valor,
+            String descricao,
+            Instant dataHora) {
+        this.usuarioId = Objects.requireNonNull(usuarioId);
+        if (mensagem != null && !usuarioId.equals(mensagem.getUsuarioId())) {
+            throw new IllegalArgumentException("Mensagem " + mensagem.getId() + " não pertence ao usuário");
+        }
+        this.mensagem = mensagem;
+        this.origem = mensagem == null ? Origem.MANUAL : Origem.de(mensagem.getTipo());
+        setCategoria(categoria);
+        this.tipo = Objects.requireNonNull(tipo);
+        setValor(valor);
+        this.descricao = Objects.requireNonNull(descricao);
+        this.dataHora = Objects.requireNonNull(dataHora);
+    }
+
+    /** Recusa categoria de outro usuário: o banco não consegue checar isso sozinho. */
+    public void setCategoria(Categoria categoria) {
+        Objects.requireNonNull(categoria);
+        if (!categoria.podeSerUsadaPor(usuarioId)) {
+            throw new IllegalArgumentException("Categoria " + categoria.getId() + " não pertence ao usuário");
+        }
+        this.categoria = categoria;
+    }
+
+    public void setValor(BigDecimal valor) {
+        if (valor == null || valor.signum() <= 0) {
+            throw new IllegalArgumentException("O valor precisa ser maior que zero");
+        }
+        this.valor = valor;
+    }
+
+    @PrePersist
+    void aoCriar() {
+        criadoEm = Instant.now();
+        atualizadoEm = criadoEm;
+    }
+
+    @PreUpdate
+    void aoAtualizar() {
+        atualizadoEm = Instant.now();
+    }
+}
