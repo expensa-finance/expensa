@@ -48,8 +48,8 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | 1 | `entrar.spec.ts` | Rota protegida, campos vazios, senha errada, volta à tela pedida | Feita (web, android e iphone) |
 | 1 | `criar-conta.spec.ts` | Cadastro com sucesso, campos vazios, senha curta, e-mail já cadastrado | Feita (web, android e iphone) |
 | 2 | `navegacao.spec.ts` | Barra inferior no celular, menu lateral na web, tela cheia na gravação, página não encontrada | Feita (web, android e iphone) |
-| 3 | `inicio.spec.ts` | Totais e últimos lançamentos aparecem | **Próxima** |
-| 3 | `despesas.spec.ts` | Lista no celular e tabela na web, busca, filtros, estado vazio | A fazer |
+| 3 | `inicio.spec.ts` | Total do mês e limite, últimas despesas, filtro por categoria, busca, atalhos, mês vazio | Feita (web, android e iphone) |
+| 3 | `despesas.spec.ts` | Lista no celular e tabela na web, busca, filtros, estado vazio | **Próxima** |
 | 4 | `registrar-por-voz.spec.ts` | Gravar, revisar, confirmar, descartar, microfone negado | A fazer |
 | 5 | `orcamento.spec.ts` | Salvar meta e limites, copiar mês anterior, erros do formulário | Depois que a A5 entrar na `main` |
 | 6 | `erros-da-api.spec.ts` | Sessão expirada e falha do servidor | A fazer |
