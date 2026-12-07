@@ -1,0 +1,66 @@
+# Plano de testes ponta a ponta (Playwright)
+
+Os testes abrem o app num navegador de verdade e usam a API simulada (MSW). Não precisam do backend.
+
+## Como rodar
+
+Em `fontes/frontend`:
+
+```bash
+pnpm install
+pnpm exec playwright install chromium webkit   # uma vez por máquina
+pnpm test:e2e                                  # todos os testes
+pnpm test:e2e --project=web                    # só um formato: web, android ou iphone
+pnpm test:e2e:ui                               # interface para ver e depurar
+```
+
+No Linux, o WebKit (projeto `iphone`) pode pedir bibliotecas do sistema: `sudo pnpm exec playwright install-deps webkit`.
+
+O Playwright sobe o próprio servidor na porta 5174. O relatório fica em `playwright-report/`.
+
+## Formatos
+
+| Projeto | Aparelho emulado | Layout do app |
+|---|---|---|
+| `web` | Desktop Chrome | web |
+| `android` | Pixel 7 | celular |
+| `iphone` | iPhone 15 (WebKit) | celular |
+
+Emulação não substitui um aparelho real, principalmente no iPhone.
+
+## Regras para escrever testes
+
+- Um arquivo por fluxo em `fontes/frontend/e2e/`, com nome em kebab-case e final `.spec.ts`.
+- Localize elementos pelo que a pessoa vê: papel, rótulo e texto. Evite classes CSS.
+- Não use espera fixa (`waitForTimeout`). Use `expect(...)`, que espera sozinho.
+- Cada teste começa limpo. Os dados do mock ficam na página: **recarregar (`page.goto`) apaga o que o teste criou**. Depois de gravar algo, navegue clicando.
+- O mock começa logado. Para testar deslogado, veja o `beforeEach` de `entrar.spec.ts`.
+- O mês atual muda os dados de exemplo. Se um teste depender de valores ou datas, fixe o relógio com `page.clock`.
+- Quando web e celular tiverem passos diferentes, use `isMobile` no teste, ou separe em dois testes.
+
+## Etapas
+
+Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
+
+| Etapa | Arquivo | O que verificar | Situação |
+|---|---|---|---|
+| 0 | | Instalação e configuração | Feita |
+| 1 | `entrar.spec.ts` | Rota protegida, campos vazios, senha errada, volta à tela pedida | Passa em web e android; falta rodar no iphone |
+| 1 | `criar-conta.spec.ts` | Cadastro com sucesso, e-mail já cadastrado, senha curta | **Próxima** |
+| 2 | `navegacao.spec.ts` | Barra inferior no celular, menu lateral na web, página não encontrada | A fazer |
+| 3 | `inicio.spec.ts` | Totais e últimos lançamentos aparecem | A fazer |
+| 3 | `despesas.spec.ts` | Lista no celular e tabela na web, busca, filtros, estado vazio | A fazer |
+| 4 | `registrar-por-voz.spec.ts` | Gravar, revisar, confirmar, descartar, microfone negado | A fazer |
+| 5 | `orcamento.spec.ts` | Salvar meta e limites, copiar mês anterior, erros do formulário | Depois que a A5 entrar na `main` |
+| 6 | `erros-da-api.spec.ts` | Sessão expirada e falha do servidor | A fazer |
+| 7 | | Rodar no GitHub Actions a cada PR | A fazer |
+
+### Pontos a investigar
+
+- **Voz (etapa 4):** o Chromium aceita microfone falso (`--use-fake-device-for-media-stream` e `--use-fake-ui-for-media-stream`, em `launchOptions.args`). Ainda não foi testado neste projeto. No WebKit pode não haver equivalente; nesse caso, pule esse arquivo no projeto `iphone`.
+- **Erros da API (etapa 6):** é preciso um jeito de o teste trocar a resposta do mock. O `src/mocks/browser.ts` já exporta `http` e `HttpResponse` para sobrescrever rotas pelo console; veja o README dos mocks.
+- **PWA (A6):** o service worker do app pode conflitar com o do MSW. Rode a suíte quando a A6 for feita.
+
+## O que estes testes não cobrem
+
+Como a API é simulada, eles não provam que o backend cumpre o contrato nem que um usuário não acessa dados de outro. Isso fica nos testes do backend.
