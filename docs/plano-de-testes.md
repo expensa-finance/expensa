@@ -45,7 +45,7 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | Etapa | Arquivo | O que verificar | Situação |
 |---|---|---|---|
 | 0 | | Instalação e configuração | Feita |
-| 1 | `entrar.spec.ts` | Rota protegida, campos vazios, senha errada, volta à tela pedida | Passa em web e android; falta rodar no iphone |
+| 1 | `entrar.spec.ts` | Rota protegida, campos vazios, senha errada, volta à tela pedida | Feita (web, android e iphone) |
 | 1 | `criar-conta.spec.ts` | Cadastro com sucesso, e-mail já cadastrado, senha curta | **Próxima** |
 | 2 | `navegacao.spec.ts` | Barra inferior no celular, menu lateral na web, página não encontrada | A fazer |
 | 3 | `inicio.spec.ts` | Totais e últimos lançamentos aparecem | A fazer |
