@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
       // mesma origem do app: assim o cookie de sessão e o XSRF-TOKEN funcionam.
       proxy: {
         "/api": {
-          target: env.BACKEND_PROXY_TARGET || "http://localhost:8080",
+          target: env.BACKEND_PROXY_TARGET || "http://localhost:8082",
           changeOrigin: true,
         },
       },
