@@ -1,4 +1,8 @@
-package com.expensa.backend.comum.erro;
+package com.expensa.backend.comum.erro.handlers;
+
+import com.expensa.backend.comum.erro.excecoes.ConflitoException;
+import com.expensa.backend.comum.erro.excecoes.RecursoNaoEncontradoException;
+import com.expensa.backend.comum.erro.excecoes.RegraDeNegocioException;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -26,6 +30,8 @@ import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.Map;
 
+import static com.expensa.backend.comum.erro.Problemas.CAMPOS_INVALIDOS;
+import static com.expensa.backend.comum.erro.Problemas.ERRO_INESPERADO;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -37,15 +43,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Cada exceção que pode sair de um controller vira um ProblemDetail com
+ * Testa os handlers juntos, como rodam de verdade: a ordem entre eles decide qual
+ * trata cada exceção. Cada exceção que pode sair de um controller vira um ProblemDetail com
  * {@code detail} em pt-BR, sem vazar mensagem interna, e com {@code erros} por
  * campo nos casos de validação.
  */
 @WithMockUser
-@WebMvcTest(TratadorDeErrosControllerTests.ErrosDeTesteController.class)
+@WebMvcTest(ExceptionHandlersTests.ErrosDeTesteController.class)
 // Classes aninhadas em testes ficam fora do scan do Spring Boot (TestTypeExcludeFilter).
-@Import(TratadorDeErrosControllerTests.ErrosDeTesteController.class)
-class TratadorDeErrosControllerTests {
+@Import(ExceptionHandlersTests.ErrosDeTesteController.class)
+class ExceptionHandlersTests {
 
     @Autowired
     MockMvc mvc;
@@ -71,7 +78,7 @@ class TratadorDeErrosControllerTests {
         problema(mvc.perform(get("/teste/argumento")), 400, "Dados inválidos.");
         problema(mvc.perform(get("/teste/estado")), 409, "Esta operação não é permitida agora.");
         problema(mvc.perform(get("/teste/integridade")), 409, "Os dados conflitam com um registro existente.");
-        problema(mvc.perform(get("/teste/inesperado")), 500, TratadorDeErrosController.ERRO_INESPERADO);
+        problema(mvc.perform(get("/teste/inesperado")), 500, ERRO_INESPERADO);
     }
 
     @Test
@@ -86,7 +93,7 @@ class TratadorDeErrosControllerTests {
                 .content("""
                         { "nome": " ", "valor": -1 }
                         """));
-        problema(resposta, 400, TratadorDeErrosController.CAMPOS_INVALIDOS)
+        problema(resposta, 400, CAMPOS_INVALIDOS)
                 .andExpect(jsonPath("$.erros.nome").value("Informe o nome."))
                 // Mensagem padrão do Bean Validation, em pt-BR pelo locale fixo.
                 .andExpect(jsonPath("$.erros.valor").value(containsString("maior que 0")));
@@ -102,15 +109,15 @@ class TratadorDeErrosControllerTests {
 
     @Test
     void parametroComTipoErradoOuAusenteApontaOCampo() throws Exception {
-        problema(mvc.perform(get("/teste/mes").param("mes", "março")), 400, TratadorDeErrosController.CAMPOS_INVALIDOS)
+        problema(mvc.perform(get("/teste/mes").param("mes", "março")), 400, CAMPOS_INVALIDOS)
                 .andExpect(jsonPath("$.erros.mes").value("Valor inválido."));
-        problema(mvc.perform(get("/teste/mes")), 400, TratadorDeErrosController.CAMPOS_INVALIDOS)
+        problema(mvc.perform(get("/teste/mes")), 400, CAMPOS_INVALIDOS)
                 .andExpect(jsonPath("$.erros.mes").value("Obrigatório."));
     }
 
     @Test
     void validacaoDeParametroApontaOCampo() throws Exception {
-        problema(mvc.perform(get("/teste/positivo/-1")), 400, TratadorDeErrosController.CAMPOS_INVALIDOS)
+        problema(mvc.perform(get("/teste/positivo/-1")), 400, CAMPOS_INVALIDOS)
                 .andExpect(jsonPath("$.erros.id").exists());
     }
 

@@ -1,4 +1,4 @@
-package com.expensa.backend.comum.erro;
+package com.expensa.backend.comum.erro.excecoes;
 
 /**
  * Recurso que não existe ou que é de outro usuário. Os dois casos respondem 404

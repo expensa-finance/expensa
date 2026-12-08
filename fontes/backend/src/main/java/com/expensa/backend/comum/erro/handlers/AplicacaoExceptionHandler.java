@@ -1,0 +1,36 @@
+package com.expensa.backend.comum.erro.handlers;
+
+import com.expensa.backend.comum.erro.excecoes.ConflitoException;
+import com.expensa.backend.comum.erro.excecoes.RecursoNaoEncontradoException;
+import com.expensa.backend.comum.erro.excecoes.RegraDeNegocioException;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import static com.expensa.backend.comum.erro.Problemas.problema;
+
+/**
+ * Exceções lançadas pelos services de propósito. A mensagem delas já é escrita
+ * para o usuário (pt-BR), então vai direto no {@code detail}.
+ */
+@Order(OrdemDosHandlers.APLICACAO)
+@RestControllerAdvice
+class AplicacaoExceptionHandler {
+
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    ProblemDetail naoEncontrado(RecursoNaoEncontradoException ex) {
+        return problema(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(ConflitoException.class)
+    ProblemDetail conflito(ConflitoException ex) {
+        return problema(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(RegraDeNegocioException.class)
+    ProblemDetail regraDeNegocio(RegraDeNegocioException ex) {
+        return problema(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), ex.getErros());
+    }
+}

@@ -1,4 +1,4 @@
-package com.expensa.backend.comum.erro;
+package com.expensa.backend.comum.erro.excecoes;
 
 import java.util.Map;
 

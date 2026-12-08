@@ -1,4 +1,4 @@
-package com.expensa.backend.comum.erro;
+package com.expensa.backend.comum.erro.excecoes;
 
 /**
  * O pedido conflita com o estado atual (409): e-mail já cadastrado, rascunho já
