@@ -21,8 +21,8 @@ Ainda não existe nada disto: repositórios, serviços, controllers, DTOs, segur
 ## Convenções para todas as fases
 
 - **Sufixos das classes:** `XEntity`, `XController`, `XDto`, `XEnum`. Repositórios e serviços seguem como `XRepository` e `XService`.
-- **Pacotes por módulo:** `usuario`, `categoria`, `mensagem`, `ingestao`, `transacao`, `orcamento`. O que é transversal fica em `comum` (erros, `UsuarioContext`, configuração).
-- **De onde vem o usuário:** o `usuario_id` sai **sempre** do `UsuarioContext`, nunca do corpo, da URL ou de um header. Os repositórios das tabelas do cliente só têm métodos com `usuarioId`, como `findByIdAndUsuarioId`. Recurso de outro usuário devolve **404**, não 403.
+- **Pacotes por módulo:** `usuario`, `categoria`, `mensagem`, `ingestao`, `transacao`, `orcamento`. O que é transversal fica em `comum` (erros, segurança, configuração).
+- **De onde vem o usuário:** o `usuario_id` sai **sempre** da sessão, pelo `@AuthenticationPrincipal` no controller, e chega aos services como parâmetro explícito. Nunca vem do corpo, da URL ou de um header. Os repositórios das tabelas do cliente só têm métodos com `usuarioId`, como `findByIdAndUsuarioId`. Recurso de outro usuário devolve **404**, não 403.
 - **DTOs:**
   - Usar `record`, com Bean Validation na entrada.
   - Nunca expor a entity no JSON.
@@ -69,12 +69,22 @@ Branch: `feature/base-api`
   - Qualquer outra exceção: 500 "Erro inesperado.", registrando o detalhe só no log.
 - Teste: um controller de teste que lança cada exceção e confere o status e o corpo.
 
-### 0.4 `UsuarioContext` (`comum/seguranca/`)
+### 0.4 Como o usuário chega aos services
 
-- Um `ScopedValue<Long>` do Java 25. A alternativa é um `ThreadLocal` limpo num `finally`.
-- `UsuarioContext.id()` lança um erro se não houver usuário, para nunca rodar uma consulta sem filtro.
-- `UsuarioContextFilter` (`OncePerRequestFilter`, depois do Spring Security): lê o usuário autenticado e roda o resto da cadeia dentro do contexto. Fica pronto aqui e é ligado na Fase 1.
-- O mesmo contexto será aberto pelo worker na Fase 5.
+Não há um contexto próprio (`UsuarioContext`, `ThreadLocal` ou `ScopedValue`): o Spring Security já guarda o usuário logado no `SecurityContextHolder`, preenchido a partir da sessão.
+
+- **No controller:** o usuário vem por `@AuthenticationPrincipal UsuarioAutenticado usuario`. A classe `UsuarioAutenticado` (`comum/seguranca/`) é criada na Fase 1.
+- **Nos services:** recebem `Long usuarioId` como **primeiro parâmetro**, de forma explícita, e o repassam aos repositórios. Nenhum service lê o `SecurityContextHolder` por conta própria.
+- **No worker (Fase 5):** o job recebe o `usuarioId` como parâmetro e chama os mesmos services, sem precisar do Spring Security.
+
+```java
+@GetMapping("/{id}")
+TransacaoDto buscar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado usuario) {
+    return transacaoService.buscar(usuario.id(), id);
+}
+```
+
+A garantia de isolamento fica nos repositórios: as tabelas do cliente só têm métodos que recebem `usuarioId` (`findByIdAndUsuarioId`, `findAllByUsuarioIdAnd...`). Esquecer o filtro vira erro de compilação, não um bug silencioso.
 
 **Pronto quando:** o build passa, existe o teste do tratador de erros e as configurações estão alinhadas com o front.
 
@@ -114,7 +124,7 @@ Branch: `feature/auth-sessao`. Skill: `seguranca-auth-sessao`.
 - **Cookie de sessão:** `HttpOnly`, `SameSite=Lax`, `Secure` em produção e nome `SESSION`.
 - **Senhas:** `PasswordEncoderFactories.createDelegatingPasswordEncoder()`, que usa bcrypt.
 - **Sessão no login:** `SessionFixation` com a troca do id da sessão no login (padrão do Spring) e um `SecurityContextRepository` para HTTP session (`HttpSessionSecurityContextRepository`), salvando o contexto à mão no controller de login.
-- **Filtro:** registrar o `UsuarioContextFilter` depois do `AuthorizationFilter`, ou no `SecurityContextHolderFilter` seguido do contexto.
+- **Usuário logado:** `UsuarioAutenticado` implementa `UserDetails` (id, e-mail, hash, role, status) e é o principal da sessão; os controllers o recebem com `@AuthenticationPrincipal`. Ele vai serializado na sessão JDBC, então guarda só o necessário (nada de entity).
 - **Admin:** `@EnableMethodSecurity`, para os `@PreAuthorize("hasRole('ADMIN')")` da Fase 6.
 
 ### 1.4 Endpoints (`usuario/AuthController`, `usuario/MeController`)
@@ -340,7 +350,7 @@ Branch: `feature/worker-ia`. Skills: `seguranca-upload-ia` e `seguranca-secrets-
 
 ### 5.2 Contexto no worker
 
-- O job recebe `usuarioId` e `mensagemId` como parâmetros e roda dentro do `UsuarioContext` desse usuário.
+- O job recebe `usuarioId` e `mensagemId` como parâmetros, gravados pela API ao enfileirar, e repassa o `usuarioId` aos services, do mesmo jeito que os controllers fazem.
 - Ele carrega a mensagem com `findByIdAndUsuarioId` e nunca com `findById` sozinho.
 
 ### 5.3 Spring AI
@@ -390,7 +400,7 @@ Branch: `feature/deploy-e-testes`, ou várias menores.
 
 ### 6.3 Segurança extra (opcional)
 
-- **RLS no Postgres:** policies `isolamento_usuario` em `mensagem`, `rascunho`, `transacao`, `orcamento` e `orcamento_categoria`, com `SET LOCAL app.usuario_id` no início de cada transação, por um `StatementInspector` ou um aspecto em `@Transactional`.
+- **RLS no Postgres:** policies `isolamento_usuario` em `mensagem`, `rascunho`, `transacao`, `orcamento` e `orcamento_categoria`, com `SET LOCAL app.usuario_id` no início de cada transação. Como não há contexto próprio, o id viria do `SecurityContextHolder` na API e do parâmetro do job no worker; avaliar o custo antes de adotar.
 - **Cabeçalhos de segurança:** CSP, `X-Content-Type-Options`, `Referrer-Policy`. O Spring Security já manda a maioria.
 - Revisão com o agente `revisor-de-seguranca` antes de cada PR.
 
