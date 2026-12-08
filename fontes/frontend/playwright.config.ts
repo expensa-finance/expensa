@@ -4,6 +4,9 @@ import { defineConfig, devices } from "@playwright/test";
 const PORTA = 5174;
 const URL_BASE = `http://localhost:${PORTA}`;
 
+// Microfone falso do Chromium: grava um som de teste, sem pedir permissão.
+const MICROFONE_FALSO = { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] };
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -19,8 +22,8 @@ export default defineConfig({
   },
   // Abaixo de 1024 px o app usa o layout de celular (`useEhWeb`).
   projects: [
-    { name: "web", use: { ...devices["Desktop Chrome"] } },
-    { name: "android", use: { ...devices["Pixel 7"] } },
+    { name: "web", use: { ...devices["Desktop Chrome"], launchOptions: MICROFONE_FALSO } },
+    { name: "android", use: { ...devices["Pixel 7"], launchOptions: MICROFONE_FALSO } },
     { name: "iphone", use: { ...devices["iPhone 15"] } },
   ],
   webServer: {

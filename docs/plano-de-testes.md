@@ -51,14 +51,14 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | 2 | `navegacao.spec.ts` | Barra inferior no celular, menu lateral na web, tela cheia na gravação, página não encontrada | Feita (web, android e iphone) |
 | 3 | `inicio.spec.ts` | Total do mês e limite, últimas despesas, filtro por categoria, busca, atalhos, mês vazio | Feita (web, android e iphone) |
 | 3 | `despesas.spec.ts` | Lista no celular e tabela na web, busca, filtros, troca de mês, CSV, estados vazios | Feita (web, android e iphone) |
-| 4 | `registrar-por-voz.spec.ts` | Gravar, revisar, confirmar, descartar, microfone negado | **Próxima** |
+| 4 | `registrar-por-voz.spec.ts` | Gravar, revisar, salvar, descartar, validação, atalho Espaço, microfone bloqueado, sem suporte, sem conexão | Feita em web e android; no iphone, só sem suporte e sem conexão |
 | 5 | `orcamento.spec.ts` | Salvar meta e limites, copiar mês anterior, erros do formulário | Depois que a A5 entrar na `main` |
-| 6 | `erros-da-api.spec.ts` | Sessão expirada e falha do servidor | A fazer |
+| 6 | `erros-da-api.spec.ts` | Sessão expirada e falha do servidor | **Próxima** |
 | 7 | | Rodar no GitHub Actions a cada PR | A fazer |
 
 ### Pontos a investigar
 
-- **Voz (etapa 4):** o Chromium aceita microfone falso (`--use-fake-device-for-media-stream` e `--use-fake-ui-for-media-stream`, em `launchOptions.args`). Ainda não foi testado neste projeto. No WebKit pode não haver equivalente; nesse caso, pule esse arquivo no projeto `iphone`.
+- **Voz no iPhone:** web e android gravam com o microfone falso do Chromium (`MICROFONE_FALSO` no `playwright.config.ts`). O WebKit do Playwright no Linux não tem `MediaRecorder`, então a gravação no iPhone precisa de teste manual num aparelho real.
 - **Erros da API (etapa 6):** é preciso um jeito de o teste trocar a resposta do mock. O `src/mocks/browser.ts` já exporta `http` e `HttpResponse` para sobrescrever rotas pelo console; veja o README dos mocks.
 - **PWA (A6):** o service worker do app pode conflitar com o do MSW. Rode a suíte quando a A6 for feita.
 
@@ -67,6 +67,7 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | Onde | Defeito | Teste |
 |---|---|---|
 | Entrar e Criar conta | No primeiro envio com erro, o foco fica no botão; só vai para o campo no segundo. Causa: `form-entrar.tsx` e `form-criar-conta.tsx` procuram `[aria-invalid=true]` antes de o React atualizar a tela. | `criar-conta.spec.ts`, marcado com `test.fail` |
+| Gravação no celular (`/app/registrar`, `/confirmar`, `/sucesso`) | Há um `<main>` dentro de outro: o `AppShell` já tem um, e `registrar-celular.tsx`, `registrar-confirmar.tsx` e `registrar-sucesso.tsx` criam outro. HTML inválido, confunde leitores de tela. | Sem teste próprio; `registrar-por-voz.spec.ts` contorna com `first()` |
 
 ## O que estes testes não cobrem
 
