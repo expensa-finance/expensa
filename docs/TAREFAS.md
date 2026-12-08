@@ -44,7 +44,7 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A5 | Orçamento: meta global e limites por categoria | Arthur | Em revisão | [#39](https://github.com/expensa-finance/expensa/pull/39) | | A2, A4, B1, B2 |
-| B5 | Relatórios: gastos por dia, por categoria, insight | Luca | A fazer | | | A2, B1, B2 |
+| B5 | Relatórios: gastos por dia, por categoria, insight | Luca | Em revisão | [#41](https://github.com/expensa-finance/expensa/pull/41) | | A2, B1, B2 |
 
 ## Fase 4: acabamento
 
@@ -82,6 +82,14 @@ O código fica em `fontes/frontend`.
   - "Exportar CSV" baixa o que está na tabela (com os filtros), no formato do Excel em português: separador `;`, vírgula decimal e BOM. Textos que começam com `=`, `+`, `-` ou `@` ganham um `'` na frente, para não virarem fórmula.
   - No celular, o botão de filtros (ao lado do mês) abre os chips de forma de pagamento, e a lupa abre o campo de busca; fechar a busca limpa o texto.
   - Os indicadores (total, lançamentos, ticket médio, maior gasto) são do mês inteiro, sem os filtros; o rodapé do celular troca "Total do mês" por "Total filtrado" quando há filtro.
+- **Relatórios (B5):**
+  - O Figma só tem a versão do celular. Na web, as mesmas peças entram no cabeçalho e no grid das outras telas (total e gastos por dia à esquerda; categorias e insight à direita). Confirmar com o design.
+  - "Por categoria" lista **todas** as categorias do mês (o frame mostra 4), para as barras somarem o total. A barra é a fatia de cada categoria no total; a maior fica em verde.
+  - "Gastos por dia" é o total por dia da semana (o mesmo gráfico do Início, agora em `components/despesas/barras-da-semana.tsx`); "média R$ 61" é a média diária do mês.
+  - O período abaixo do título é um seletor de mês discreto ("Março de 2025 ⌄"), com o mês na URL (`?mes=`), como em Início e Despesas.
+  - O botão verde do cabeçalho (ícone `arrow-up-right` no design) baixa o CSV do mês, no mesmo formato de Despesas. Na web vira "Exportar CSV".
+  - **Insight** (calculado no navegador, `utils/insight-do-mes.ts`): o título é a categoria que mais mudou em reais em relação ao mês anterior, comparando até o mesmo dia ("Alimentação caiu 8%"; mudanças abaixo de 5% são ignoradas; acima de 100% vira "mais que dobrou"). Sem comparação possível, mostra a maior fatia ("Alimentação foi 38% dos gastos"). O texto conta as despesas por voz e quantas tiveram áudio de menos de 8 s. O design diz "Comida fora de casa"; a tela usa o nome da categoria. Confirmar as regras com o produto; um insight gerado pela IA no backend pode substituir esse depois.
+  - A pílula de variação usa menta quando o gasto caiu e cinza quando subiu (o design só mostra a queda).
 - **Registrar por voz (A4):**
   - **Web x celular:** no celular são três telas (`/app/registrar`, `/confirmar`, `/sucesso`). Na web, gravar, revisar e confirmar acontecem no mesmo painel de `/app/registrar`, sem trocar de rota; ao confirmar, um toast avisa que a despesa foi salva.
   - **Id na URL:** a tela de confirmar usa `?mensagem=<id>`, para o recarregar da página não perder o rascunho. O id não é segredo e não é falha por si só: a proteção é o **backend** responder só ao dono. `GET /api/mensagens/{id}` e `/api/rascunhos/{id}/*` devem filtrar por `usuario_id` da sessão e devolver **404** (não 403) para mensagem de outra pessoa, para não revelar que o id existe (IDOR). Na URL vai só o id, nunca valor, transcrição ou descrição.
