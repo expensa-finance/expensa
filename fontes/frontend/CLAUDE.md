@@ -26,9 +26,9 @@ Partes marcadas como **(a criar)** descrevem o padrão a seguir em algo que aind
 | Mocks da API | MSW 3, só em `pnpm dev` (desliga com `VITE_API_MOCK=false`) | `src/mocks/` (contrato no README da pasta) |
 | Lint | ESLint 10 + typescript-eslint + react-hooks + react-refresh | `eslint.config.js` |
 | Ambiente | Node >= 26.14 (`.nvmrc`), pnpm 12.26 | `package.json` |
-| PWA | `vite-plugin-pwa` **(a criar, A6)** | ver seção 9 |
+| PWA | `vite-plugin-pwa` (manifest e service worker) + `workbox-window`; ícones com `@vite-pwa/assets-generator` | `vite.config.ts`, `pwa-assets.config.ts`; ver seção 9 |
 
-Comandos: `pnpm dev`, `pnpm build` (roda `tsc -b` com TypeScript 7 e depois `vite build`), `pnpm lint`.
+Comandos: `pnpm dev`, `pnpm build` (roda `tsc -b` com TypeScript 7 e depois `vite build`), `pnpm preview` (serve o build, com o service worker), `pnpm lint` e `pnpm gerar-icones-pwa` (refaz os ícones do PWA a partir de `public/favicon.svg`).
 
 Não há Storybook, CSS Modules, styled-components nem biblioteca de UI (shadcn, MUI etc.). Não adicione nenhum deles sem combinar com o time. Bibliotecas já previstas no TAREFAS.md (Vitest na B6) entram pelas tarefas delas.
 
@@ -39,7 +39,7 @@ Variáveis de ambiente: veja `.env.exemple` (tipos em `src/env.d.ts`). Com os mo
 ```
 fontes/frontend/
 ├─ index.html            # <html lang="pt-BR">; título, description, theme-color, viewport-fit=cover e favicon.svg
-├─ public/               # arquivos com URL fixa: favicon.svg, mockServiceWorker.js (gerado pelo MSW; manifest e ícones do PWA entram na A6)
+├─ public/               # arquivos com URL fixa: favicon.svg, ícones do PWA (pwa-192x192.png, pwa-512x512.png, maskable-icon-512x512.png, apple-touch-icon-180x180.png, gerados) e mockServiceWorker.js (gerado pelo MSW)
 └─ src/
    ├─ main.tsx           # liga o MSW em dev, monta <App/> e importa index.css
    ├─ App.tsx            # AppProviders + RouterProvider
@@ -47,7 +47,7 @@ fontes/frontend/
    ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
    ├─ providers/         # app-providers.tsx (QueryClient, Toaster, Devtools em dev)
    ├─ pages/             # um arquivo por tela, sem subpastas; em-construcao.tsx marca as rotas sem tela, pagina-de-erro.tsx é o 404
-   ├─ components/        # ui/ (primitivos da A2), layout/ (app-shell, auth-layout, guardas, logo), auth/, feedback/ (esqueleto, erro-ao-carregar, lista-carregando), despesas/ (as peças da tela Despesas, mais linha-despesa, icone-categoria, seletor-de-mes, pilula-variacao e barras-da-semana, usadas também por outras telas), inicio/ (as peças da tela Início), relatorios/ (as peças da tela Relatórios), orcamento/ (cartão da meta global, cartões por categoria e diálogo Ajustar metas) e registrar/ (gravador, formulário de revisão e painel de revisão da A4)
+   ├─ components/        # ui/ (primitivos da A2), layout/ (app-shell, auth-layout, guardas, logo, tela-carregando, tela-sem-conexao), auth/, feedback/ (esqueleto, erro-ao-carregar, lista-carregando, aviso-de-conexao e aviso-de-atualizacao), despesas/ (as peças da tela Despesas, mais linha-despesa, icone-categoria, seletor-de-mes, pilula-variacao e barras-da-semana, usadas também por outras telas), inicio/ (as peças da tela Início), relatorios/ (as peças da tela Relatórios), orcamento/ (cartão da meta global, cartões por categoria e diálogo Ajustar metas) e registrar/ (gravador, formulário de revisão e painel de revisão da A4)
    ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado), use-transacoes-query.ts, use-categorias-query.ts, use-orcamento-query.ts, use-mes-selecionado.ts (?mes= da URL), use-dados-inicio.ts, use-dados-despesas.ts, use-dados-orcamento.ts, use-dados-relatorios.ts e use-filtros-despesas.ts (dados e filtros de cada tela), use-salvar-orcamento-mutation.ts, use-formulario-de-metas.ts, use-media-query.ts e use-eh-web.ts (breakpoint `lg`), use-gravador.ts (MediaRecorder), use-registro-por-voz.ts (grava, envia e espera a IA), use-revisao-do-rascunho.ts (formulário de confirmar), use-mensagem-query.ts, use-enviar-mensagem-mutation.ts, use-rascunho-mutations.ts, use-transacao-query.ts, use-reproduzir-audio.ts e use-online.ts
    ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, orcamento, mensagem, comum
    ├─ mocks/             # MSW: handlers.ts (rotas), dados.ts (exemplos do design), browser.ts
@@ -157,7 +157,7 @@ import { Mic } from "lucide-react";
 
 - **Logo:** use o componente `Logo` (`src/components/layout/logo.tsx`), com `tone="light" | "dark"`, `size="md" | "lg"` e `somenteMarca`. Ele desenha a marca com os tokens porque o design tem uma versão para fundo escuro, que os SVGs não têm. Os SVGs de `src/assets/` (`expensa-logo.svg`, 122×30, e `expensa-icone.svg`, 96×96) ficam para o favicon e os ícones do PWA. Não reexporte o logo do Figma.
 - `src/assets/`: imagens e SVGs importados pelo código (`import logo from "../assets/expensa-logo.svg"`). O Vite gera hash no nome e otimiza no build.
-- `public/`: só o que precisa de URL fixa (favicon, ícones do PWA). O favicon é `public/favicon.svg`, cópia de `src/assets/expensa-icone.svg`. Os ícones do PWA vêm na A6 (seção 9).
+- `public/`: só o que precisa de URL fixa (favicon, ícones do PWA). O favicon é `public/favicon.svg`, cópia de `src/assets/expensa-icone.svg`. Os ícones do PWA saem dele com `pnpm gerar-icones-pwa` (seção 9).
 - Não há CDN nem pipeline de otimização além do Vite. Em produção, o Nginx serve o build estático (ver ARCHITECTURE.md).
 - O design não tem fotos. Se aparecerem, use WebP/AVIF em `src/assets/`.
 
@@ -194,7 +194,7 @@ Escopo e responsáveis seguem o TAREFAS.md. Login com Google e a landing page es
 
 ## 9. PWA
 
-O Expensa é um PWA (ARCHITECTURE.md): no celular, ele deve poder ser instalado e abrir em tela cheia, como um app. O manifest, o service worker e o offline ficam para a tarefa **A6**. Mas o layout precisa nascer pronto para o modo instalado, senão a A6 vira retrabalho. Por isso as regras abaixo dizem em qual tarefa cada item entra.
+O Expensa é um PWA (ARCHITECTURE.md): no celular, ele pode ser instalado e abrir em tela cheia, como um app. O manifest, o service worker e o offline foram feitos na tarefa **A6**. As regras abaixo continuam valendo para telas novas.
 
 ### Desde já (A1 e B1 feitas)
 
@@ -215,13 +215,18 @@ O Expensa é um PWA (ARCHITECTURE.md): no celular, ele deve poder ser instalado 
 - O Safari do iPhone não grava `audio/webm`. Escolha o formato com `MediaRecorder.isTypeSupported` (`audio/webm;codecs=opus` com fallback para `audio/mp4`) e envie o `mimeType` junto ao áudio para a API.
 - Peça a permissão do microfone só quando a pessoa tocar em "Falar uma despesa", nunca ao abrir o app. Trate a recusa com uma mensagem e o caminho para tentar de novo.
 
-### Instalação e offline (A6)
+### Instalação e offline (feito na A6)
 
-- Use o `vite-plugin-pwa` (gera o manifest e o service worker com Workbox). Não escreva o service worker à mão.
+- O `vite-plugin-pwa` gera o manifest e o service worker com Workbox (`vite.config.ts`). Não escreva o service worker à mão. Em `pnpm dev` ele fica desligado (lá o service worker é o do MSW); para testar, use `pnpm build` e `pnpm preview`.
 - **Manifest:** `name` e `short_name` "Expensa", `lang: "pt-BR"`, `start_url: "/app"`, `display: "standalone"`, `background_color` e `theme_color` com o valor do token `paper`. O manifest não lê variáveis CSS, então os valores são copiados do design-tokens.md. Se o token mudar, atualize os dois.
-- **Ícones** gerados a partir de `expensa-icone.svg` (por exemplo com `@vite-pwa/assets-generator`): 192×192 e 512×512 em PNG, uma versão `maskable` de 512×512 com o desenho dentro da zona segura central (80%) e o `apple-touch-icon` de 180×180 em `public/`.
+- **Ícones** gerados com `pnpm gerar-icones-pwa` (`pwa-assets.config.ts`, a partir de `public/favicon.svg`): 192×192 e 512×512 em PNG, a versão `maskable` de 512×512 e o `apple-touch-icon` de 180×180, os dois últimos com fundo `ink` de ponta a ponta e as barras dentro da zona segura central (80%). Os PNGs ficam versionados em `public/`.
 - **Cache:** o service worker guarda só o app (HTML, JS, CSS, fontes e ícones). **Nunca guarde em cache as respostas de `/api/*`**: elas são autenticadas por cookie, mudam a cada lançamento e não podem vazar entre contas no mesmo aparelho. Na configuração do Workbox, coloque `/api/` no `navigateFallbackDenylist` e não crie `runtimeCaching` para a API.
-- **Offline básico:** sem rede, o app abre (o shell vem do cache) e mostra um estado "sem conexão" nas telas que dependem da API. O TanStack Query já pausa as requisições offline (`networkMode: "online"`, o padrão). Não há fila para registrar despesas offline na fase 1, porque o registro depende da IA no servidor. Desabilite o botão de gravar e explique o motivo.
-- **Atualização:** quando sair uma versão nova, avise com um toast do Sonner ("Nova versão disponível" + botão "Atualizar") em vez de recarregar a página sozinho no meio de uma gravação.
-- **Nginx:** `index.html`, `sw.js` e `manifest.webmanifest` sem cache (`Cache-Control: no-cache`). Os arquivos com hash em `/assets/` podem ter cache longo. As rotas do React precisam de fallback para `index.html`.
+- **Offline básico:** sem rede, o app abre (o shell vem do cache) e:
+  - se ainda não sabe quem está logado, os guards mostram a `TelaSemConexao`, que segue sozinha quando a rede volta;
+  - dentro do app, o `AvisoDeConexao` (montado em `app-providers.tsx`) mostra um toast fixo "Sem conexão"; as buscas ficam pausadas (`networkMode: "online"`, o padrão das queries) e recomeçam sozinhas;
+  - as mutations usam `networkMode: "always"` (`utils/query-client.ts`): offline, falham na hora com "Sem conexão com o servidor" em vez de ficarem pausadas;
+  - `utils/query-client.ts` lê `navigator.onLine` ao iniciar, porque o TanStack Query supõe rede até receber um evento `offline`.
+  Não há fila para registrar despesas offline na fase 1, porque o registro depende da IA no servidor: o botão de gravar fica desabilitado offline (A4), assim como salvar as metas (A5). Telas novas que gravam algo devem fazer o mesmo com `useOnline()`.
+- **Atualização:** `registerType: "prompt"`. O `AvisoDeAtualizacao` (só no build de produção) registra o service worker, confere a cada hora se há versão nova e mostra um toast do Sonner ("Nova versão disponível" + "Atualizar"), em vez de recarregar a página sozinho no meio de uma gravação.
+- **Nginx (a configurar no deploy; ainda não há configuração do frontend no repositório):** `index.html`, `sw.js` e `manifest.webmanifest` sem cache (`Cache-Control: no-cache`). Os arquivos com hash em `/assets/` podem ter cache longo. As rotas do React precisam de fallback para `index.html`. Não sirva `mockServiceWorker.js` em produção (o Vite copia tudo de `public/` para o `dist/`; o PWA já o deixa fora do cache).
 - **Como verificar:** no Chrome, DevTools → Application (Manifest, Service workers, e Offline em Network). Teste também a instalação de verdade no Android (Chrome) e no iPhone (Safari → Compartilhar → Adicionar à Tela de Início).
