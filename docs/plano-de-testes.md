@@ -52,7 +52,7 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | 3 | `inicio.spec.ts` | Total do mês e limite, últimas despesas, filtro por categoria, busca, atalhos, mês vazio | Feita (web, android e iphone) |
 | 3 | `despesas.spec.ts` | Lista no celular e tabela na web, busca, filtros, troca de mês, CSV, estados vazios | Feita (web, android e iphone) |
 | 4 | `registrar-por-voz.spec.ts` | Gravar, revisar, salvar, descartar, validação, atalho Espaço, microfone bloqueado, sem suporte, sem conexão | Feita em web e android; no iphone, só sem suporte e sem conexão |
-| 5 | `orcamento.spec.ts` | Salvar meta e limites, copiar mês anterior, erros do formulário | Depois que a A5 entrar na `main` |
+| 5 | `orcamento.spec.ts` | Uso da meta e das categorias, salvar, cancelar, valor inválido, mês sem meta, copiar mês anterior, link do Início | Feita (web, android e iphone) |
 | 6 | `erros-da-api.spec.ts` | Sessão expirada e falha do servidor | **Próxima** |
 | 7 | | Rodar no GitHub Actions a cada PR | A fazer |
 
