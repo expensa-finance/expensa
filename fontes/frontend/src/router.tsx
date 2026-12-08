@@ -6,6 +6,7 @@ import { CriarConta } from "./pages/criar-conta";
 import { Despesas } from "./pages/despesas";
 import { Entrar } from "./pages/entrar";
 import { Inicio } from "./pages/inicio";
+import { Orcamento } from "./pages/orcamento";
 import { EmConstrucao } from "./pages/em-construcao";
 import { PaginaDeErro } from "./pages/pagina-de-erro";
 import { Registrar } from "./pages/registrar";
@@ -55,7 +56,7 @@ const rotas: RouteObject[] = [
           },
           { path: "despesas", element: <Despesas /> },
           { path: "relatorios", element: <EmConstrucao titulo="Relatórios" tarefa="B5" /> },
-          { path: "orcamento", element: <EmConstrucao titulo="Orçamento" tarefa="A5" /> },
+          { path: "orcamento", element: <Orcamento /> },
         ],
       },
     ],

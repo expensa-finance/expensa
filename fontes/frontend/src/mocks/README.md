@@ -21,7 +21,8 @@ Em desenvolvimento (`pnpm dev`), o [MSW](https://mswjs.io) intercepta as chamada
 | `GET /api/categorias` | — | 200 `Categoria[]` |
 | `GET /api/transacoes?mes=AAAA-MM&categoriaId=&busca=` | — | 200 `Transacao[]`, da mais recente para a mais antiga |
 | `GET /api/transacoes/{id}` | — | 200 `Transacao` · 404 |
-| `GET /api/orcamento?mes=AAAA-MM` | — | 200 `Orcamento` (`{ mes, limite }`, `limite` nulo se não definido) · 400 mês inválido |
+| `GET /api/orcamento?mes=AAAA-MM` | — | 200 `Orcamento` (`{ mes, limite, categorias: [{ categoriaId, limite }] }`; sem metas, `limite` nulo e lista vazia) · 400 mês inválido |
+| `PUT /api/orcamento?mes=AAAA-MM` | `SalvarOrcamentoInput` (`{ limite, categorias }`, substitui as metas do mês) | 200 `Orcamento` · 400 mês, valor ou categoria inválidos |
 | `POST /api/mensagens` | `multipart/form-data` com o áudio, ou `{ texto }` | 202 `Mensagem` em `PROCESSANDO` |
 | `GET /api/mensagens/{id}` | — | 200 `Mensagem` (`RASCUNHO` com o rascunho depois de ~2,5 s) |
 | `POST /api/rascunhos/{id}/confirmar` | `ConfirmarRascunhoInput` | 201 `Transacao` |
