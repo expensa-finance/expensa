@@ -19,6 +19,21 @@ test("mostra o total do mês e quanto resta do limite", async ({ page }) => {
   await expect(gastoDoMes(page)).toContainText("limite R$ 3.000");
 });
 
+test("na web, o gráfico mostra o total de cada dia da semana", async ({ page, isMobile }) => {
+  test.skip(isMobile, "O gráfico só existe no layout web.");
+  await page.goto("/app");
+
+  await expect(page.getByRole("list", { name: "Total por dia da semana" }).getByRole("listitem")).toContainText([
+    /segunda: R\$\s318,16/,
+    /terça: R\$\s346,50/,
+    /quarta: R\$\s230,30/,
+    /quinta: R\$\s399,86/,
+    /sexta: R\$\s194,85/,
+    /sábado: R\$\s394,90/,
+    /domingo: R\$\s356,05/,
+  ]);
+});
+
 test("mês sem despesas convida a registrar a primeira", async ({ page }) => {
   await page.goto("/app?mes=2020-01");
 

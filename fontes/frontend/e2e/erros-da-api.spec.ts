@@ -34,6 +34,21 @@ test.describe("falha ao carregar", () => {
     });
   }
 
+  test("Relatórios avisa e deixa tentar de novo", async ({ page }) => {
+    await abrirSemDados(page);
+    await simularResposta(page, "get", "/api/transacoes", 500);
+    // O item do menu volta ao mês atual, que ainda não foi buscado.
+    await irPeloMenu(page, "Relatórios");
+
+    const aviso = page.getByRole("alert").filter({ hasText: "Não foi possível carregar os relatórios" });
+    await expect(aviso).toContainText(SERVIDOR_COM_PROBLEMAS);
+
+    await restaurarMock(page);
+    await aviso.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(aviso).toBeHidden();
+    await expect(page.getByRole("region", { name: "Por categoria" })).toContainText("Alimentação");
+  });
+
   test("Orçamento não deixa ajustar metas que não carregaram", async ({ page }) => {
     await abrirSemDados(page);
     await simularResposta(page, "get", "/api/orcamento", 500);

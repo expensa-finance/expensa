@@ -57,7 +57,7 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | 5 | `orcamento.spec.ts` | Uso da meta e das categorias, salvar, cancelar, valor inválido, mês sem meta, copiar mês anterior, link do Início | Feita (web, android e iphone) |
 | 6 | `erros-da-api.spec.ts` | Falha ao carregar e ao salvar, sessão expirada, login sem rede e com muitas tentativas, erro da IA | Feita (web, android e iphone; erro da IA só em web e android) |
 | 7 | `.github/workflows/testes-frontend.yml` | Lint, build e testes a cada PR que mexe no frontend | Feita (primeira execução no GitHub aprovada) |
-| 8 | `relatorios.spec.ts` | Relatórios (B5): total e comparação, gastos por dia e por categoria, insight, troca de mês, mês vazio, CSV, falha ao carregar | Planejada |
+| 8 | `relatorios.spec.ts` | Relatórios (B5): total e comparação, gastos por dia e por categoria, insight, troca de mês, mês vazio, CSV, falha ao carregar | Feita (web, android e iphone; gráfico do Início só na web) |
 
 ### Pontos a investigar
 
