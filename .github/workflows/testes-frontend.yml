@@ -1,0 +1,58 @@
+name: Testes do frontend
+
+on:
+  pull_request:
+    paths:
+      - "fontes/frontend/**"
+      - ".github/workflows/testes-frontend.yml"
+  push:
+    branches: [main]
+    paths:
+      - "fontes/frontend/**"
+      - ".github/workflows/testes-frontend.yml"
+
+permissions:
+  contents: read
+
+# Um push novo cancela a execução anterior do mesmo PR.
+concurrency:
+  group: testes-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Lint, build e testes ponta a ponta
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: fontes/frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # A versão do pnpm vem do `packageManager` do package.json.
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: fontes/frontend/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: fontes/frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: fontes/frontend/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm test:e2e
+
+      # Relatório com print e rastro das falhas, para baixar na página da execução.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: relatorio-playwright
+          path: fontes/frontend/playwright-report/
+          retention-days: 7

@@ -18,6 +18,8 @@ No Linux, o WebKit (projeto `iphone`) pode pedir bibliotecas do sistema: `sudo p
 
 O Playwright sobe o próprio servidor na porta 5174. O relatório fica em `playwright-report/`.
 
+No GitHub, o workflow `testes-frontend` roda tudo isso nos PRs que mexem no frontend. Se falhar, baixe o artefato `relatorio-playwright` na página da execução.
+
 ## Formatos
 
 | Projeto | Aparelho emulado | Layout do app |
@@ -54,7 +56,7 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | 4 | `registrar-por-voz.spec.ts` | Gravar, revisar, salvar, descartar, validação, atalho Espaço, microfone bloqueado, sem suporte, sem conexão | Feita em web e android; no iphone, só sem suporte e sem conexão |
 | 5 | `orcamento.spec.ts` | Uso da meta e das categorias, salvar, cancelar, valor inválido, mês sem meta, copiar mês anterior, link do Início | Feita (web, android e iphone) |
 | 6 | `erros-da-api.spec.ts` | Falha ao carregar e ao salvar, sessão expirada, login sem rede e com muitas tentativas, erro da IA | Feita (web, android e iphone; erro da IA só em web e android) |
-| 7 | | Rodar no GitHub Actions a cada PR | **Próxima** |
+| 7 | `.github/workflows/testes-frontend.yml` | Lint, build e testes a cada PR que mexe no frontend | Escrita; falta a primeira execução no GitHub |
 
 ### Pontos a investigar
 
