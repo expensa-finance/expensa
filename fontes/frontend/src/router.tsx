@@ -11,6 +11,7 @@ import { PaginaDeErro } from "./pages/pagina-de-erro";
 import { Registrar } from "./pages/registrar";
 import { RegistrarConfirmar } from "./pages/registrar-confirmar";
 import { RegistrarSucesso } from "./pages/registrar-sucesso";
+import { Relatorios } from "./pages/relatorios";
 
 // Fluxo de gravação no celular: tela cheia, sem a barra inferior.
 const telaCheia: HandleDaRota = { semBarraInferior: true };
@@ -54,7 +55,7 @@ const rotas: RouteObject[] = [
             ],
           },
           { path: "despesas", element: <Despesas /> },
-          { path: "relatorios", element: <EmConstrucao titulo="Relatórios" tarefa="B5" /> },
+          { path: "relatorios", element: <Relatorios /> },
           { path: "orcamento", element: <EmConstrucao titulo="Orçamento" tarefa="A5" /> },
         ],
       },

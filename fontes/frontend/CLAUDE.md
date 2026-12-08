@@ -47,19 +47,19 @@ fontes/frontend/
    ├─ index.css          # @theme com os tokens, fontes (@fontsource) e utilitários pt-safe/pb-safe
    ├─ providers/         # app-providers.tsx (QueryClient, Toaster, Devtools em dev)
    ├─ pages/             # um arquivo por tela, sem subpastas; em-construcao.tsx marca as rotas sem tela, pagina-de-erro.tsx é o 404
-   ├─ components/        # ui/ (primitivos da A2), layout/ (app-shell, auth-layout, guardas, logo), auth/, feedback/ (esqueleto, erro-ao-carregar, lista-carregando), despesas/ (as peças da tela Despesas, mais linha-despesa, icone-categoria, seletor-de-mes e pilula-variacao), inicio/ (as peças da tela Início) e registrar/ (gravador, formulário de revisão e painel de revisão da A4)
-   ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado), use-transacoes-query.ts, use-categorias-query.ts, use-orcamento-query.ts, use-mes-selecionado.ts (?mes= da URL), use-dados-inicio.ts, use-dados-despesas.ts e use-filtros-despesas.ts (dados e filtros de cada tela), use-media-query.ts e use-eh-web.ts (breakpoint `lg`), use-gravador.ts (MediaRecorder), use-registro-por-voz.ts (grava, envia e espera a IA), use-revisao-do-rascunho.ts (formulário de confirmar), use-mensagem-query.ts, use-enviar-mensagem-mutation.ts, use-rascunho-mutations.ts, use-transacao-query.ts, use-reproduzir-audio.ts e use-online.ts
+   ├─ components/        # ui/ (primitivos da A2), layout/ (app-shell, auth-layout, guardas, logo), auth/, feedback/ (esqueleto, erro-ao-carregar, lista-carregando), despesas/ (as peças da tela Despesas, mais linha-despesa, icone-categoria, seletor-de-mes, pilula-variacao e barras-da-semana, usadas também por outras telas), inicio/ (as peças da tela Início), relatorios/ (as peças da tela Relatórios) e registrar/ (gravador, formulário de revisão e painel de revisão da A4)
+   ├─ services/          # hooks useXxxQuery / useXxxMutation; use-sessao.ts (quem está logado), use-transacoes-query.ts, use-categorias-query.ts, use-orcamento-query.ts, use-mes-selecionado.ts (?mes= da URL), use-dados-inicio.ts, use-dados-despesas.ts, use-dados-relatorios.ts e use-filtros-despesas.ts (dados e filtros de cada tela), use-media-query.ts e use-eh-web.ts (breakpoint `lg`), use-gravador.ts (MediaRecorder), use-registro-por-voz.ts (grava, envia e espera a IA), use-revisao-do-rascunho.ts (formulário de confirmar), use-mensagem-query.ts, use-enviar-mensagem-mutation.ts, use-rascunho-mutations.ts, use-transacao-query.ts, use-reproduzir-audio.ts e use-online.ts
    ├─ schemas/           # schemas Zod + tipos via z.infer: usuario, auth, categoria, transacao, orcamento, mensagem, comum
    ├─ mocks/             # MSW: handlers.ts (rotas), dados.ts (exemplos do design), browser.ts
    ├─ assets/            # expensa-icone.svg, expensa-logo.svg
-   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL, datas e meses), resumo-despesas.ts (totais, variação, agrupamentos e busca), exportar-csv.ts, categoria-icones.ts, estilos.ts (`foco`, anel de foco do teclado), entrada-de-formulario.ts (ler valor digitado, data-hora de `datetime-local` e ids da URL), query-client.ts
+   └─ utils/             # api.ts (axios + erros), formatters.ts (BRL, datas e meses), resumo-despesas.ts (totais, variação, agrupamentos e busca), insight-do-mes.ts (frase de destaque de Relatórios), exportar-csv.ts, categoria-icones.ts, estilos.ts (`foco`, anel de foco do teclado), entrada-de-formulario.ts (ler valor digitado, data-hora de `datetime-local` e ids da URL), query-client.ts
 ```
 
 Onde cada coisa vai:
 
 - **Nomes de arquivo e pasta em kebab-case**, sempre: `app-shell.tsx`, `use-sessao.ts`, `pagina-de-erro.tsx`. O componente ou hook exportado continua em PascalCase/camelCase (`AppShell`, `useSessao`). Isso vale também para os primitivos de `components/ui/` (`button.tsx`, `progress-bar.tsx`). A skill `padroes-de-codigo` (em `.claude/skills/`) resume essas regras.
 - **Telas** direto em `src/pages/`, um arquivo por tela e sem subpastas: `src/pages/inicio.tsx`, `src/pages/registrar-confirmar.tsx`. Registre em `src/router.tsx`. Peças usadas por uma única tela ficam no próprio arquivo da tela; se forem reaproveitadas, vão para `src/components/`.
-- **Tela com versão celular e web** (como Início e Despesas): a página em `src/pages/` só chama o hook de dados (`services/use-dados-<tela>.ts`) e escolhe entre `<Tela>Celular` e `<Tela>Web` com `useEhWeb()`. As peças ficam em `src/components/<tela>/`, um componente por arquivo. Estado de carregando e de erro usam `components/feedback/`; o anel de foco vem de `foco` em `utils/estilos.ts`.
+- **Tela com versão celular e web** (como Início, Despesas e Relatórios): a página em `src/pages/` só chama o hook de dados (`services/use-dados-<tela>.ts`) e escolhe entre `<Tela>Celular` e `<Tela>Web` com `useEhWeb()`. As peças ficam em `src/components/<tela>/`, um componente por arquivo. Estado de carregando e de erro usam `components/feedback/`; o anel de foco vem de `foco` em `utils/estilos.ts`.
 - **Primitivos** em `src/components/ui/` (tarefa A2): Button, Input, Chip, Card, ProgressBar, Badge, Money e Waveform. Para ver todos no navegador, rode `pnpm dev` e abra `/view-component` (rota só de desenvolvimento, em `src/pages/view-component.tsx`). Ao criar ou mudar um primitivo, atualize essa página.
 - **Layouts** em `src/components/layout/`:
   - `AppShell`: telas de `/app`. Sidebar na web (`lg:`) e barra inferior flutuante no celular, que já reserva o espaço de baixo do `<main>`. Cada tela faz o próprio cabeçalho e usa `pt-safe` no topo. Para esconder a barra no celular (tela cheia), ponha `handle: { semBarraInferior: true }` na rota, como no fluxo `/app/registrar`.
@@ -186,7 +186,7 @@ Escopo e responsáveis seguem o TAREFAS.md. Login com Google e a landing page es
 | Home / App Web Expensa (Visão geral) | `/app` | mobile / web | B3 |
 | Despesas / App Web · Despesas | `/app/despesas` | mobile / web | B4 |
 | App Web · Orçamento | `/app/orcamento` | web | A5 |
-| Relatórios | `/app/relatorios` | mobile | B5 |
+| Relatórios | `/app/relatorios` | mobile / web (sem frame: mesmas peças no grid da web) | B5 |
 | Site Expensa | `/` (landing) | web | fora da fase 1 |
 | Marca Expensa | — | — | componente `Logo` e `src/assets/` |
 
