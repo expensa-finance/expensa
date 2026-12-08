@@ -44,7 +44,7 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A5 | Orçamento: meta global e limites por categoria | Arthur | Em revisão | [#39](https://github.com/expensa-finance/expensa/pull/39) | | A2, A4, B1, B2 |
-| B5 | Relatórios: gastos por dia, por categoria, insight | Luca | Em andamento | | | A2, B1, B2 |
+| B5 | Relatórios: gastos por dia, por categoria, insight | Luca | Em revisão | [#41](https://github.com/expensa-finance/expensa/pull/41) | | A2, B1, B2 |
 
 ## Fase 4: acabamento
 
