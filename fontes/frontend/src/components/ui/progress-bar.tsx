@@ -12,6 +12,8 @@ const fills = {
   ink: "bg-ink",
   mint: "bg-mint",
   muted: "bg-ink/35",
+  danger: "bg-danger",
+  dangerOnDark: "bg-danger-on-dark",
 } as const;
 
 const tracks = {

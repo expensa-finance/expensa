@@ -6,7 +6,7 @@ import { CriarConta } from "./pages/criar-conta";
 import { Despesas } from "./pages/despesas";
 import { Entrar } from "./pages/entrar";
 import { Inicio } from "./pages/inicio";
-import { EmConstrucao } from "./pages/em-construcao";
+import { Orcamento } from "./pages/orcamento";
 import { PaginaDeErro } from "./pages/pagina-de-erro";
 import { Registrar } from "./pages/registrar";
 import { RegistrarConfirmar } from "./pages/registrar-confirmar";
@@ -17,8 +17,8 @@ import { Relatorios } from "./pages/relatorios";
 const telaCheia: HandleDaRota = { semBarraInferior: true };
 
 /**
- * Mapa das rotas (ver seção 8 do CLAUDE.md do frontend). As telas que ainda
- * não existem usam `EmConstrucao`: quem fizer a tarefa troca o `element`.
+ * Mapa das rotas (ver seção 8 do CLAUDE.md do frontend). Uma tela nova que
+ * ainda não exista pode usar `EmConstrucao` (`pages/em-construcao.tsx`).
  */
 const rotas: RouteObject[] = [
   // A landing page está fora da fase 1.
@@ -56,7 +56,7 @@ const rotas: RouteObject[] = [
           },
           { path: "despesas", element: <Despesas /> },
           { path: "relatorios", element: <Relatorios /> },
-          { path: "orcamento", element: <EmConstrucao titulo="Orçamento" tarefa="A5" /> },
+          { path: "orcamento", element: <Orcamento /> },
         ],
       },
     ],
