@@ -50,7 +50,7 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Luca | Em andamento | | | Fase 3 |
+| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Luca | Em revisão | | | Fase 3 |
 | B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Arthur | A fazer | | | Fase 3 |
 
 ## Decisões e pendências
@@ -91,7 +91,7 @@ O código fica em `fontes/frontend`.
   - **Insight** (calculado no navegador, `utils/insight-do-mes.ts`): o título é a categoria que mais mudou em reais em relação ao mês anterior, comparando até o mesmo dia ("Alimentação caiu 8%"; mudanças abaixo de 5% são ignoradas; acima de 100% vira "mais que dobrou"). Sem comparação possível, mostra a maior fatia ("Alimentação foi 38% dos gastos"). O texto conta as despesas por voz e quantas tiveram áudio de menos de 8 s. O design diz "Comida fora de casa"; a tela usa o nome da categoria. Confirmar as regras com o produto; um insight gerado pela IA no backend pode substituir esse depois.
   - A pílula de variação usa menta quando o gasto caiu e cinza quando subiu (o design só mostra a queda).
 - **PWA e offline (A6):**
-  - `vite-plugin-pwa` com `registerType: "prompt"`: versão nova aparece num toast "Nova versão disponível" com "Atualizar". O service worker só existe no build (`pnpm build` + `pnpm preview`); em `pnpm dev` quem roda é o do MSW.
+  - `vite-plugin-pwa` com `registerType: "prompt"`: versão nova aparece num toast "Nova versão disponível" com "Atualizar". O service worker só existe no build (`pnpm build` + `pnpm preview`); em `pnpm dev` quem roda é o do MSW. O build não tem mocks: para testar no preview, suba o backend (`docker compose up` em `fontes/backend`). Enquanto o backend não tiver auth, o preview para no login; as telas internas offline se testam no `pnpm dev`.
   - O cache guarda só o app (18 arquivos, ~930 KB: HTML, JS, CSS, ícones e as fontes em alfabeto latino). Nenhuma resposta de `/api/*` vai para o cache, e `/api/` fica fora do fallback de navegação.
   - Ícones gerados de `public/favicon.svg` (`pnpm gerar-icones-pwa`). Maskable e apple-touch-icon com fundo `ink` de ponta a ponta. Testar a instalação de verdade no Android e no iPhone (ainda não testado em aparelho).
   - Sem rede: tela "Sem conexão" quando o app abre offline e ainda não sabe quem está logado (segue sozinha quando a rede volta); dentro do app, toast fixo "Sem conexão" e buscas pausadas, que recomeçam sozinhas. Formulários (login, metas, confirmar despesa) passaram a falhar na hora offline, com "Sem conexão com o servidor", em vez de ficarem travados (`networkMode: "always"` nas mutations).
