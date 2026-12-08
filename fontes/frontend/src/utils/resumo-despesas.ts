@@ -71,6 +71,18 @@ export function resumirMes(transacoes: Transacao[], mes: string, hoje = new Date
 }
 
 /**
+ * Despesas do mês anterior que entram na comparação com `mes`: todas, se `mes`
+ * já terminou; se é o mês atual, só as até o mesmo dia de hoje, para não
+ * comparar um mês pela metade com um mês inteiro.
+ */
+export function periodoComparavel(doMesAnterior: Transacao[], mes: string, hoje = new Date()): Transacao[] {
+  const ehMesAtual = mes === chaveMes(hoje);
+  return somenteDespesas(doMesAnterior).filter(
+    (t) => !ehMesAtual || parseData(t.dataHora).getDate() <= hoje.getDate(),
+  );
+}
+
+/**
  * Variação do gasto em relação ao mês anterior, como fração (`-0.12` = 12% a
  * menos). No mês atual, compara com o mês anterior até o mesmo dia, para não
  * comparar um mês pela metade com um mês inteiro. `null` se o mês anterior
@@ -82,11 +94,7 @@ export function variacaoMensal(
   mes: string,
   hoje = new Date(),
 ): number | null {
-  const ehMesAtual = mes === chaveMes(hoje);
-  const anteriores = somenteDespesas(doMesAnterior).filter(
-    (t) => !ehMesAtual || parseData(t.dataHora).getDate() <= hoje.getDate(),
-  );
-  const totalAnterior = somarValores(anteriores);
+  const totalAnterior = somarValores(periodoComparavel(doMesAnterior, mes, hoje));
   if (totalAnterior === 0) return null;
   return (somarValores(somenteDespesas(doMes)) - totalAnterior) / totalAnterior;
 }
@@ -114,17 +122,18 @@ export function descreverOrigem(transacao: Transacao): string {
   return rotulo;
 }
 
+// `rotulo` no gráfico do Início, `inicial` no de Relatórios, `nome` para leitores de tela.
 const DIAS_DA_SEMANA = [
-  { rotulo: "Seg", nome: "segunda" },
-  { rotulo: "Ter", nome: "terça" },
-  { rotulo: "Qua", nome: "quarta" },
-  { rotulo: "Qui", nome: "quinta" },
-  { rotulo: "Sex", nome: "sexta" },
-  { rotulo: "Sáb", nome: "sábado" },
-  { rotulo: "Dom", nome: "domingo" },
+  { rotulo: "Seg", inicial: "S", nome: "segunda" },
+  { rotulo: "Ter", inicial: "T", nome: "terça" },
+  { rotulo: "Qua", inicial: "Q", nome: "quarta" },
+  { rotulo: "Qui", inicial: "Q", nome: "quinta" },
+  { rotulo: "Sex", inicial: "S", nome: "sexta" },
+  { rotulo: "Sáb", inicial: "S", nome: "sábado" },
+  { rotulo: "Dom", inicial: "D", nome: "domingo" },
 ] as const;
 
-export type GastoDoDiaDaSemana = { rotulo: string; nome: string; total: number };
+export type GastoDoDiaDaSemana = { rotulo: string; inicial: string; nome: string; total: number };
 
 /** Total gasto em cada dia da semana, de segunda a domingo (gráfico da Visão geral). */
 export function gastosPorDiaDaSemana(transacoes: Transacao[]): GastoDoDiaDaSemana[] {

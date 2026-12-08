@@ -7,15 +7,10 @@ import { ChipsDeCategoria } from "./chips-de-categoria";
 import { IndicadoresDeDespesas } from "./indicadores-de-despesas";
 import { FiltroDePagamento } from "./filtro-de-pagamento";
 import { TabelaDeDespesas } from "./tabela-de-despesas";
-import type { Transacao } from "../../schemas/transacao";
 import type { DadosDeDespesas } from "../../services/use-dados-despesas";
-import { baixarArquivo, gerarCsvDespesas } from "../../utils/exportar-csv";
+import { baixarCsvDoMes } from "../../utils/exportar-csv";
 import { formatarMesAno, formatarMoeda } from "../../utils/formatters";
 import { contarLancamentos } from "../../utils/resumo-despesas";
-
-function exportarCsv(transacoes: Transacao[], mes: string) {
-  baixarArquivo(`despesas-${mes}.csv`, gerarCsvDespesas(transacoes));
-}
 
 export function DespesasWeb({ dados }: { dados: DadosDeDespesas }) {
   const { mes, definirMes, filtros, filtradas, resumo, carregando, erro, tentarDeNovo } = dados;
@@ -52,7 +47,7 @@ export function DespesasWeb({ dados }: { dados: DadosDeDespesas }) {
             icon={Download}
             iconClassName="size-3.5"
             disabled={carregando || filtradas.length === 0}
-            onClick={() => exportarCsv(filtradas, mes)}
+            onClick={() => baixarCsvDoMes(filtradas, mes)}
           >
             Exportar CSV
           </Button>
