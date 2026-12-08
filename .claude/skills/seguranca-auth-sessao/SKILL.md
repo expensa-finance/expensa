@@ -14,10 +14,10 @@ Fonte: `ARCHITECTURE.md` seções 4 e 5.
 - Bloqueio após 5 tentativas erradas de login. Mensagem de erro igual para "usuário não existe" e "senha errada".
 - **CSRF ligado** com `CookieCsrfTokenRepository`. Não desabilitar `csrf()` para "facilitar" testes.
 - Autorização por role (`USUARIO`, `ADMIN`) com `@PreAuthorize`. `ADMIN` não lê lançamentos de clientes.
-- **Anti-IDOR:** o `usuario_id` vem **sempre** da sessão (`UsuarioContext`). Nunca do corpo, da URL ou de header.
+- **Anti-IDOR:** o `usuario_id` vem **sempre** da sessão: o controller o recebe com `@AuthenticationPrincipal` e passa o `usuarioId` aos serviços como parâmetro. Nunca do corpo, da URL ou de header. Não criar um contexto próprio (`ThreadLocal`/`ScopedValue`).
   - Repositórios das tabelas do cliente recebem o usuário: `findByIdAndUsuarioId`, nunca `findById` sozinho.
   - Ao gravar, o serviço preenche `usuario_id` com o valor da sessão e ignora o que vier no DTO.
-  - Jobs do worker recebem `usuarioId` como parâmetro e abrem o `UsuarioContext` antes de processar.
+  - Jobs do worker recebem `usuarioId` como parâmetro e o repassam aos mesmos serviços.
 - Recurso de outro usuário responde 404 (não 403), para não revelar que existe.
 
 ## Regras do frontend

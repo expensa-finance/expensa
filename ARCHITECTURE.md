@@ -220,19 +220,20 @@ Um banco ou um schema por cliente só compensa quando há exigência legal de is
 ```mermaid
 flowchart LR
     REQ["Requisição<br/>cookie de sessão"] --> SEC["Spring Security<br/>autentica o usuário"]
-    SEC --> CTX["UsuarioContext<br/>usuario_id da sessão"]
-    CTX --> REP["Repositórios<br/>findByIdAndUsuarioId"]
-    CTX -. "opcional" .-> RLS["SET LOCAL app.usuario_id<br/>no início da transação"]
+    SEC --> CTL["Controller<br/>@AuthenticationPrincipal"]
+    CTL --> SVC["Serviços<br/>recebem usuarioId"]
+    SVC --> REP["Repositórios<br/>findByIdAndUsuarioId"]
+    SVC -. "opcional" .-> RLS["SET LOCAL app.usuario_id<br/>no início da transação"]
     REP --> PG[("PostgreSQL")]
     RLS -.-> PG
 
-    JOB["Job JobRunr<br/>parâmetro usuarioId"] --> CTX
+    JOB["Job JobRunr<br/>parâmetro usuarioId"] --> SVC
 ```
 
 1. **O `usuario_id` vem sempre da sessão.** Nunca vem do corpo, da URL ou de um header, porque o cliente poderia trocar o valor e ler dados de outra pessoa (IDOR).
-2. Um filtro depois da autenticação guarda o id num `UsuarioContext` (um `ScopedValue` do Java 25 ou um `ThreadLocal`) e o limpa no fim da requisição.
-3. **Filtro em toda consulta.** Os métodos de repositório sempre recebem o usuário logado, como `findByIdAndUsuarioId` e `findAllByUsuarioIdAndDataBetween`. Os serviços leem o id do `UsuarioContext` e nunca chamam `findById` sozinho nas tabelas do cliente. Ao gravar, o serviço preenche o `usuario_id` com o mesmo valor.
-4. **Worker.** O job do JobRunr recebe o `usuarioId` como parâmetro. O worker abre o `UsuarioContext` com esse valor antes de processar e o fecha no fim.
+2. O Spring Security restaura o usuário da sessão no `SecurityContextHolder`. O controller recebe esse usuário com `@AuthenticationPrincipal` e passa o `usuarioId` aos serviços como parâmetro explícito. Não há um contexto próprio: os serviços nunca leem o usuário por conta própria.
+3. **Filtro em toda consulta.** Os métodos de repositório sempre recebem o usuário logado, como `findByIdAndUsuarioId` e `findAllByUsuarioIdAndDataBetween`. Os serviços repassam o `usuarioId` que receberam e nunca chamam `findById` sozinho nas tabelas do cliente. Ao gravar, o serviço preenche o `usuario_id` com o mesmo valor.
+4. **Worker.** O job do JobRunr recebe o `usuarioId` como parâmetro. O worker chama os mesmos serviços passando esse valor, como fazem os controllers.
 5. **Row Level Security (opcional).** Uma segunda barreira no próprio Postgres, para o caso de alguém escrever SQL nativo sem filtro:
 
    ```sql
