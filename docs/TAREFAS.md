@@ -11,7 +11,7 @@ O código fica em `fontes/frontend`.
 - Ao abrir o PR, status `Em revisão` e número do PR. Ao fazer o merge, status `Feito`, e **Feito por / data** com o nome e a data (`AAAA-MM-DD`).
 - Quem terminar antes pode pegar tarefas da outra coluna, desde que a linha esteja `A fazer` e as dependências `Feito`.
 - Conflito neste arquivo: mantenha as duas linhas alteradas.
-- Responsáveis: `Arthur` (coluna A) e `Luca` (coluna B).
+- Responsáveis: `Arthur` (coluna A) e `Luca` (coluna B). Na fase 4 os dois trocaram: a A6 ficou com o Luca e a B6 com o Arthur.
 
 ## Fase 0: pendências antes de codar
 
@@ -44,14 +44,14 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A5 | Orçamento: meta global e limites por categoria | Arthur | Em revisão | [#39](https://github.com/expensa-finance/expensa/pull/39) | | A2, A4, B1, B2 |
-| B5 | Relatórios: gastos por dia, por categoria, insight | Luca | Em revisão | [#41](https://github.com/expensa-finance/expensa/pull/41) | | A2, B1, B2 |
+| B5 | Relatórios: gastos por dia, por categoria, insight | Luca | Feito | [#41](https://github.com/expensa-finance/expensa/pull/41) | Luca, 2026-12-07 | A2, B1, B2 |
 
 ## Fase 4: acabamento
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Arthur | A fazer | | | Fase 3 |
-| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Luca | A fazer | | | Fase 3 |
+| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Luca | Em andamento | | | Fase 3 |
+| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Arthur | A fazer | | | Fase 3 |
 
 ## Decisões e pendências
 
