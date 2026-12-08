@@ -38,3 +38,8 @@ export function baixarArquivo(nome: string, conteudo: string, tipo = "text/csv;c
   // Revogar na hora pode cancelar o download em alguns navegadores.
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+/** Baixa as despesas como `despesas-2025-03.csv` (Despesas e Relatórios). */
+export function baixarCsvDoMes(transacoes: Transacao[], mes: string) {
+  baixarArquivo(`despesas-${mes}.csv`, gerarCsvDespesas(transacoes));
+}

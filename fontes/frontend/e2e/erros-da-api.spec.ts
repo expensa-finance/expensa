@@ -7,9 +7,12 @@ const SERVIDOR_COM_PROBLEMAS = "O servidor está com problemas. Tente novamente 
 const irPeloMenu = (page: Page, rotulo: string) =>
   page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: rotulo }).click();
 
-/** Abre uma tela que não busca despesas nem orçamento, para trocar o mock antes da primeira busca. */
+/**
+ * Abre o app sem buscar o mês atual, para trocar o mock antes da primeira busca:
+ * Relatórios num mês antigo. O menu leva às outras telas já no mês atual.
+ */
 async function abrirSemDados(page: Page) {
-  await page.goto("/app/relatorios");
+  await page.goto("/app/relatorios?mes=2020-01");
   await expect(page.getByRole("heading", { name: "Relatórios" })).toBeVisible();
 }
 

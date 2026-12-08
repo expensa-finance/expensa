@@ -2,10 +2,12 @@ import { createElement } from "react";
 import { iconeDaCategoria } from "../../utils/categoria-icones";
 
 // `md`: listas do celular. `sm`: lista da Visão geral (web). `xs`: tabela de Despesas (web).
+// `xxs`: "Por categoria" de Relatórios.
 const sizes = {
   md: { caixa: "size-10 rounded-[13px]", icone: "size-[18px]" },
   sm: { caixa: "size-[38px] rounded-[11px]", icone: "size-[17px]" },
   xs: { caixa: "size-[34px] rounded-field", icone: "size-4" },
+  xxs: { caixa: "size-7 rounded-[9px]", icone: "size-3.5" },
 } as const;
 
 type Props = {
