@@ -22,8 +22,7 @@ test.describe("gravando", () => {
 
   test("grava, corrige o local, salva e a despesa aparece na lista", async ({ page, isMobile }) => {
     await gravarEEsperarRevisao(page, isMobile);
-    // `first()`: no celular há um `<main>` dentro de outro (ver "Defeitos encontrados" no plano).
-    await expect(page.getByRole("main").first()).toContainText("42,90");
+    await expect(page.getByRole("main")).toContainText("42,90");
 
     const local = page.getByRole("textbox", { name: isMobile ? "Local" : "Estabelecimento" });
     await expect(local).toHaveValue("Mercado Bom Preço");
@@ -75,6 +74,16 @@ test.describe("gravando", () => {
     await expect(page.getByRole("button", { name: "Finalizar captura" })).toBeVisible();
   });
 });
+
+// Sem parâmetros, confirmar e sucesso mostram "Link inválido": não precisa gravar.
+for (const rota of ["/app/registrar", "/app/registrar/confirmar", "/app/registrar/sucesso"]) {
+  test(`${rota} tem um só <main>`, async ({ page }) => {
+    await page.goto(rota);
+    await expect(page.getByRole("button").first()).toBeVisible();
+
+    await expect(page.getByRole("main")).toHaveCount(1);
+  });
+}
 
 test("microfone bloqueado explica como liberar", async ({ page, isMobile, browserName }) => {
   test.skip(browserName === "webkit", "O WebKit do Playwright no Linux não tem MediaRecorder.");

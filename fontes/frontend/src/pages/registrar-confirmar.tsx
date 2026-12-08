@@ -98,7 +98,7 @@ export function RegistrarConfirmar() {
         <h1 className="font-display text-[15px] font-semibold">Confirmar despesa</h1>
         <span className="size-10" aria-hidden />
       </header>
-      <main className="flex-1 px-5 pt-[22px] pb-[calc(28px+env(safe-area-inset-bottom))]">{conteudo()}</main>
+      <div className="flex-1 px-5 pt-[22px] pb-[calc(28px+env(safe-area-inset-bottom))]">{conteudo()}</div>
     </div>
   );
 }
