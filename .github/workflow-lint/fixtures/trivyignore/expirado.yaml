@@ -1,0 +1,4 @@
+vulnerabilities:
+  - id: CVE-2020-0001
+    statement: teste de expiração
+    expired_at: 2020-01-01

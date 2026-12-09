@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +43,7 @@ def violations(path: Path) -> list[str]:
     found.extend(permission_violations(lines))
     found.extend(checkout_violations(lines))
     found.extend(image_violations(lines))
+    found.extend(push_violations(lines))
     if path.parent.name == "workflows" and path.name == "ci.yml":
         found.extend(ci_permissions(lines))
     return [f"{path}: {item}" for item in found]
@@ -183,6 +185,55 @@ def image_violations(lines: list[str]) -> list[str]:
     return found
 
 
+def push_violations(lines: list[str]) -> list[str]:
+    found: list[str] = []
+    for number, line in enumerate(lines, start=1):
+        code = line.split("#", 1)[0]
+        if re.search(r"(^|\s)docker\s+push\b", code):
+            found.append(f"linha {number}: docker push")
+    return found
+
+
+def trivyignore_violations(text: str, today: date) -> list[str]:
+    current: dict[str, object] | None = None
+    entries: list[dict[str, object]] = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        code = line.split("#", 1)[0].rstrip()
+        if not code.strip():
+            continue
+        item = re.match(r"^\s*-\s+id:\s*\S+\s*$", code)
+        if item:
+            if current is not None:
+                entries.append(current)
+            current = {"line": number, "statement": "", "expired_at": ""}
+            continue
+        if current is None:
+            continue
+        statement = re.match(r"^\s+statement:\s*(.*?)\s*$", code)
+        if statement:
+            current["statement"] = statement.group(1).strip().strip("'\"")
+            continue
+        expired = re.match(r"^\s+expired_at:\s*(\d{4}-\d{2}-\d{2})\s*$", code)
+        if expired:
+            current["expired_at"] = expired.group(1)
+    if current is not None:
+        entries.append(current)
+
+    limit = today + timedelta(days=90)
+    found: list[str] = []
+    for entry in entries:
+        line_no = entry["line"]
+        if not entry["statement"]:
+            found.append(f"linha {line_no}: exceção sem statement")
+        raw = str(entry["expired_at"])
+        if not raw:
+            found.append(f"linha {line_no}: exceção sem expired_at")
+            continue
+        if date.fromisoformat(raw) > limit:
+            found.append(f"linha {line_no}: expired_at passa de 90 dias")
+    return found
+
+
 def ci_permissions(lines: list[str]) -> list[str]:
     head: list[str] = []
     for line in lines:
@@ -277,6 +328,31 @@ def main() -> int:
             ["sem digest sha256"],
         )
     )
+    errors.extend(assert_policy_messages(FIXTURES / "docker-push", ["docker push"]))
+
+    ignore = ROOT / ".trivyignore.yaml"
+    if not ignore.is_file():
+        errors.append("falta .trivyignore.yaml na raiz")
+    else:
+        errors.extend(
+            f"{ignore}: {item}"
+            for item in trivyignore_violations(ignore.read_text(encoding="utf-8"), date.today())
+        )
+    ignore_fixtures = FIXTURES / "trivyignore"
+    today = date.today()
+    for name, expected in (
+        ("valido.yaml", []),
+        ("expirado.yaml", []),
+        ("incompleto.yaml", ["exceção sem statement", "exceção sem expired_at"]),
+        ("prazo-longo.yaml", ["expired_at passa de 90 dias"]),
+    ):
+        found = trivyignore_violations(
+            (ignore_fixtures / name).read_text(encoding="utf-8"), today
+        )
+        missing = [item for item in expected if not any(item in got for got in found)]
+        unexpected = found if not expected else []
+        if missing or unexpected:
+            errors.append(f"trivyignore/{name}: esperado {expected}, veio {found}")
 
     syntax = run(actionlint_cmd(FIXTURES / "sintaxe-invalida"))
     if syntax.returncode == 0:

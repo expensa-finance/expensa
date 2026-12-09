@@ -144,6 +144,93 @@ jobs:
           sarif_file: semgrep.sarif
           category: semgrep
 
+  trivy:
+    name: trivy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Trivy 0.77.0
+        run: .github/trivy/instalar.sh "$RUNNER_TEMP/bin"
+
+      - name: Dia UTC
+        id: dia
+        run: echo "valor=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Restaurar bancos
+        id: cache-db
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/trivy
+          key: trivy-db-${{ steps.dia.outputs.valor }}
+
+      - name: Imagem
+        run: docker build -t "expensa-backend:ci-$GITHUB_SHA" fontes/backend
+
+      - name: Scan
+        env:
+          CACHE_HIT: ${{ steps.cache-db.outputs.cache-hit }}
+          TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy
+        run: |
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          image="expensa-backend:ci-$GITHUB_SHA"
+          mkdir -p "$TRIVY_CACHE_DIR"
+          common=(
+            --cache-dir "$TRIVY_CACHE_DIR"
+            --db-repository "ghcr.io/aquasecurity/trivy-db,public.ecr.aws/aquasecurity/trivy-db"
+            --java-db-repository "ghcr.io/aquasecurity/trivy-java-db,public.ecr.aws/aquasecurity/trivy-java-db"
+          )
+          if [ "$CACHE_HIT" != "true" ]; then
+            trivy image "${common[@]}" --download-db-only
+            trivy image "${common[@]}" --download-java-db-only
+          fi
+          offline=(--skip-db-update --skip-java-db-update)
+          pular=(--skip-dirs "**/node_modules" --skip-dirs "**/target" --skip-files "**/*.pen")
+          trivy fs "${common[@]}" "${offline[@]}" "${pular[@]}" --scanners vuln,secret,misconfig --exit-code 0 .
+          trivy fs "${common[@]}" "${offline[@]}" "${pular[@]}" --scanners vuln,secret,misconfig --format sarif --output trivy-fs.sarif --exit-code 0 .
+          trivy image "${common[@]}" "${offline[@]}" --scanners vuln,secret,misconfig --format sarif --output trivy-image.sarif --exit-code 0 "$image"
+          trivy image "${common[@]}" "${offline[@]}" --format cyclonedx --output sbom.cdx.json --exit-code 0 "$image"
+          fs_failed=0
+          image_failed=0
+          if ! trivy fs "${common[@]}" "${offline[@]}" "${pular[@]}" --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .; then
+            fs_failed=1
+          fi
+          if ! trivy image "${common[@]}" "${offline[@]}" --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image"; then
+            image_failed=1
+          fi
+          if [ "$fs_failed" -ne 0 ] || [ "$image_failed" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Enviar SARIF do repositório
+        if: success() || failure()
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+      - name: Enviar SARIF da imagem
+        if: success() || failure()
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
+
+      - name: SBOM
+        if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-backend-image
+          path: sbom.cdx.json
+          retention-days: 30
+          if-no-files-found: error
+
   workflow-lint:
     name: workflow-lint
     runs-on: ubuntu-latest
@@ -165,7 +252,7 @@ jobs:
     name: ci-ok
     runs-on: ubuntu-latest
     if: always()
-    needs: [backend, frontend, semgrep, workflow-lint]
+    needs: [backend, frontend, semgrep, trivy, workflow-lint]
     steps:
       - name: Reprovar falha ou cancelamento
         env:

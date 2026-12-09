@@ -1,0 +1,4 @@
+vulnerabilities:
+  - id: CVE-2020-0001
+    statement: prazo longo demais
+    expired_at: 2099-01-01

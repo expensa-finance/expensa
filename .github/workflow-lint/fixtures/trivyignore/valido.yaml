@@ -1,0 +1,4 @@
+vulnerabilities:
+  - id: CVE-2020-0001
+    statement: risco aceito por pouco tempo
+    expired_at: 2026-12-31
