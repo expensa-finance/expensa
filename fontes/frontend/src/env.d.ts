@@ -1,3 +1,5 @@
+/// <reference types="vite-plugin-pwa/react" />
+
 interface ImportMetaEnv {
   /** Base da API. Vazio = `/api` (mesma origem; recomendado por causa do CSRF). */
   readonly VITE_BACKEND_BASE_URL?: string;
