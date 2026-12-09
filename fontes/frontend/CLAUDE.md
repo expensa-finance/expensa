@@ -28,7 +28,7 @@ Partes marcadas como **(a criar)** descrevem o padrão a seguir em algo que aind
 | Ambiente | Node >= 26.14 (`.nvmrc`), pnpm 12.26 | `package.json` |
 | PWA | `vite-plugin-pwa` **(a criar, A6)** | ver seção 9 |
 
-Comandos: `pnpm dev`, `pnpm build` (roda `tsc -b` com TypeScript 7 e depois `vite build`), `pnpm lint`.
+Comandos: `pnpm dev`, `pnpm build` (roda `tsc -b` com TypeScript 7 e depois `vite build`), `pnpm lint`, `pnpm test` (Vitest: contas e conversões, em arquivos `*.test.ts` ao lado do código) e `pnpm test:e2e` (Playwright: telas, ver [docs/plano-de-testes.md](../../docs/plano-de-testes.md)).
 
 Não há Storybook, CSS Modules, styled-components nem biblioteca de UI (shadcn, MUI etc.). Não adicione nenhum deles sem combinar com o time. Bibliotecas já previstas no TAREFAS.md (Vitest na B6) entram pelas tarefas delas.
 
