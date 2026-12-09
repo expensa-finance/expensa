@@ -1,4 +1,4 @@
-package com.expensa.backend.usuario;
+package com.expensa.backend.suporte;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -7,11 +7,11 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 /** Relógio que o teste adianta à mão, para checar o fim do bloqueio de login. */
-class RelogioDeTeste extends Clock {
+public class RelogioDeTeste extends Clock {
 
     private Instant agora = Instant.now();
 
-    void adiantar(Duration tempo) {
+    public void adiantar(Duration tempo) {
         agora = agora.plus(tempo);
     }
 

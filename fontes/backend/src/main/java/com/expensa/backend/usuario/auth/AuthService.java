@@ -1,9 +1,15 @@
-package com.expensa.backend.usuario;
+package com.expensa.backend.usuario.auth;
 
 import com.expensa.backend.comum.erro.excecoes.AcessoNegadoException;
 import com.expensa.backend.comum.erro.excecoes.ConflitoException;
 import com.expensa.backend.comum.erro.excecoes.NaoAutenticadoException;
 import com.expensa.backend.comum.erro.excecoes.RegraDeNegocioException;
+import com.expensa.backend.usuario.RoleEntity;
+import com.expensa.backend.usuario.RoleRepository;
+import com.expensa.backend.usuario.UsuarioDto;
+import com.expensa.backend.usuario.UsuarioEntity;
+import com.expensa.backend.usuario.UsuarioRepository;
+import com.expensa.backend.usuario.enums.NomeRoleEnum;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;

@@ -1,6 +1,6 @@
 package com.expensa.backend.comum.seguranca;
 
-import com.expensa.backend.usuario.NomeRoleEnum;
+import com.expensa.backend.usuario.enums.NomeRoleEnum;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;

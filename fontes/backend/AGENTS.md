@@ -13,6 +13,7 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 
 ## Estrutura
 - Pacote raiz `com.expensa.backend`, um subpacote por módulo: `usuario`, `categoria`, `mensagem`, `ingestao`, `transacao`, `orcamento`. O que é transversal (erros, segurança, configuração) fica em `comum`.
+- Dentro de cada módulo, os enums ficam em `enums/` e cada subdomínio em uma subpasta própria (ex.: `usuario/auth`).
 - Nomes de domínio, tabelas e colunas em português.
 - `api` e `worker` usam a mesma imagem e mudam só o perfil Spring (`org.jobrunr.background-job-server.enabled`). A IA roda só no worker.
 - Fluxo de registro: `POST /api/mensagens` enfileira um job e responde `202`, o worker grava um rascunho, o front faz polling em `GET /api/mensagens/{id}` e confirma em `POST /api/rascunhos/{id}/confirmar`. O painel lê direto do banco, sem IA.
@@ -29,11 +30,11 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 
 ## Segurança
 - Sessão com cookie (Spring Session JDBC), CSRF com `CookieCsrfTokenRepository`, bcrypt via `DelegatingPasswordEncoder`, bloqueio após 5 falhas.
-- Configuração em `comum/seguranca/SegurancaConfig`. Login e cadastro são endpoints próprios (`usuario/AuthController`) que abrem a sessão pelo `SessaoService`; o logout é o do Spring (`POST /api/auth/logout`). Só `POST /api/auth/login` e `/api/auth/cadastro` são liberados sem sessão.
+- Configuração em `comum/seguranca/SegurancaConfig`. Login e cadastro são endpoints próprios (`usuario/auth/AuthController`) que abrem a sessão pelo `SessaoService`; o logout é o do Spring (`POST /api/auth/logout`). Só `POST /api/auth/login` e `/api/auth/cadastro` são liberados sem sessão.
 - Uma role por usuário: `USUARIO` (o cliente, vê só os próprios dados) ou `ADMIN` (a equipe do Expensa: gerencia planos e contas, sem acessar os lançamentos dos clientes). Use `@PreAuthorize("hasRole('ADMIN')")`.
 - No cadastro, a API cria só o `usuario`, com role `USUARIO` e plano `FREE`. As categorias padrão já aparecem para ele porque são globais.
 
 ## Armadilhas atuais
-- Testes de endpoint com sessão: use o `Navegador` (`src/test/.../usuario`), que guarda os cookies `SESSION` e `XSRF-TOKEN` e manda o header CSRF como o front.
+- Testes de endpoint com sessão: use o `Navegador` (`src/test/.../suporte`), que guarda os cookies `SESSION` e `XSRF-TOKEN` e manda o header CSRF como o front.
 - O `compose.yaml` usa `postgres:latest`; a arquitetura fixa a versão 17.
 - Os testes com banco (`@SpringBootTest`, `@DataJpaTest`) sobem um Postgres pelo Testcontainers (`TestcontainersConfiguration`), então precisam do Docker.

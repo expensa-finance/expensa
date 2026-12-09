@@ -1,6 +1,9 @@
-package com.expensa.backend.usuario;
+package com.expensa.backend.usuario.auth;
 
 import com.expensa.backend.TestcontainersConfiguration;
+import com.expensa.backend.suporte.Navegador;
+import com.expensa.backend.suporte.RelogioDeTeste;
+import com.expensa.backend.usuario.UsuarioEntity;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;

@@ -1,4 +1,4 @@
-package com.expensa.backend.usuario;
+package com.expensa.backend.suporte;
 
 import jakarta.servlet.http.Cookie;
 import java.util.LinkedHashMap;
@@ -16,35 +16,35 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * ({@code SESSION} e {@code XSRF-TOKEN}) e os devolve nas próximas requisições,
  * mandando o token no header {@code X-XSRF-TOKEN}, como o axios do front.
  */
-class Navegador {
+public class Navegador {
 
     private final MockMvc mvc;
     private final Map<String, String> cookies = new LinkedHashMap<>();
     private final Map<String, String> atributosDoUltimoSetCookie = new LinkedHashMap<>();
 
-    Navegador(MockMvc mvc) {
+    public Navegador(MockMvc mvc) {
         this.mvc = mvc;
     }
 
-    ResultActions get(String url) throws Exception {
+    public ResultActions get(String url) throws Exception {
         return enviar(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(url));
     }
 
-    ResultActions postJson(String url, String json) throws Exception {
+    public ResultActions postJson(String url, String json) throws Exception {
         return enviar(post(url).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     /** POST sem o header CSRF, para testar a proteção. */
-    ResultActions postJsonSemCsrf(String url, String json) throws Exception {
+    public ResultActions postJsonSemCsrf(String url, String json) throws Exception {
         return executar(post(url).contentType(MediaType.APPLICATION_JSON).content(json), false);
     }
 
-    String cookie(String nome) {
+    public String cookie(String nome) {
         return cookies.get(nome);
     }
 
     /** Atributos do último {@code Set-Cookie} recebido para esse nome (ex.: {@code Max-Age}). */
-    String setCookie(String nome) {
+    public String setCookie(String nome) {
         return atributosDoUltimoSetCookie.get(nome);
     }
 

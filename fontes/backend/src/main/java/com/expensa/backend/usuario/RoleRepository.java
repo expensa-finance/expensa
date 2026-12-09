@@ -1,5 +1,6 @@
 package com.expensa.backend.usuario;
 
+import com.expensa.backend.usuario.enums.NomeRoleEnum;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 

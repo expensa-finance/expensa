@@ -1,4 +1,4 @@
-package com.expensa.backend.usuario;
+package com.expensa.backend.usuario.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

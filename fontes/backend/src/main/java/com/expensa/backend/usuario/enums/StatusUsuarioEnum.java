@@ -1,4 +1,4 @@
-package com.expensa.backend.usuario;
+package com.expensa.backend.usuario.enums;
 
 public enum StatusUsuarioEnum {
     ATIVO,

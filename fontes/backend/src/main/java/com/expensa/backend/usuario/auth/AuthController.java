@@ -1,7 +1,8 @@
-package com.expensa.backend.usuario;
+package com.expensa.backend.usuario.auth;
 
 import com.expensa.backend.comum.seguranca.SessaoService;
 import com.expensa.backend.comum.seguranca.UsuarioAutenticado;
+import com.expensa.backend.usuario.UsuarioDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
