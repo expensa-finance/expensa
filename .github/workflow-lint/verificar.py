@@ -27,6 +27,8 @@ TRIGGER_ON_RE = re.compile(r"^on:\s*.*\b(pull_request_target|workflow_run)\b")
 RUN_RE = re.compile(r"^(\s*)(?:-\s*)?run:\s*(.*)$")
 EVENT_RE = re.compile(r"\$\{\{\s*github\.event\.")
 SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
+IMAGE_RE = re.compile(r"^\s*image:\s*['\"]?([^'\"#\s]+)")
+DIGEST_RE = re.compile(r"^.+@sha256:[0-9a-fA-F]{64}$")
 BLOCK_SCALARS = {"|", ">", "|-", ">-", "|+", ">+"}
 SARIF_JOBS = {"semgrep", "trivy"}
 
@@ -39,6 +41,7 @@ def violations(path: Path) -> list[str]:
     found.extend(injection_violations(lines))
     found.extend(permission_violations(lines))
     found.extend(checkout_violations(lines))
+    found.extend(image_violations(lines))
     if path.parent.name == "workflows" and path.name == "ci.yml":
         found.extend(ci_permissions(lines))
     return [f"{path}: {item}" for item in found]
@@ -167,6 +170,19 @@ def checkout_violations(lines: list[str]) -> list[str]:
     return found
 
 
+def image_violations(lines: list[str]) -> list[str]:
+    found: list[str] = []
+    for number, line in enumerate(lines, start=1):
+        code = line.split("#", 1)[0]
+        match = IMAGE_RE.search(code)
+        if not match:
+            continue
+        value = match.group(1).strip().strip("'\"")
+        if DIGEST_RE.fullmatch(value) is None:
+            found.append(f"linha {number}: imagem de container sem digest sha256")
+    return found
+
+
 def ci_permissions(lines: list[str]) -> list[str]:
     head: list[str] = []
     for line in lines:
@@ -253,6 +269,12 @@ def main() -> int:
         assert_policy_messages(
             FIXTURES / "security-events-indevido",
             ["security-events: write"],
+        )
+    )
+    errors.extend(
+        assert_policy_messages(
+            FIXTURES / "imagem-sem-digest",
+            ["sem digest sha256"],
         )
     )
 

@@ -1,0 +1,11 @@
+name: Imagem
+on: push
+permissions:
+  contents: read
+jobs:
+  exemplo:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:latest
+    steps:
+      - run: echo ok

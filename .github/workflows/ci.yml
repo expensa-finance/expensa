@@ -87,6 +87,63 @@ jobs:
         working-directory: fontes/frontend
         run: pnpm build
 
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    container:
+      image: semgrep/semgrep@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8 # 1.188.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Diretório seguro do Git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Gate
+        env:
+          BASELINE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          args=(
+            semgrep scan
+            --config p/default
+            --config p/java
+            --config p/typescript
+            --config p/react
+            --metrics=off
+            --severity ERROR
+            --severity WARNING
+            --error
+          )
+          if [ -n "$BASELINE" ]; then
+            args+=(--baseline-commit "$BASELINE")
+          fi
+          "${args[@]}"
+
+      - name: SARIF
+        if: success() || failure()
+        run: |
+          semgrep scan \
+            --config p/default \
+            --config p/java \
+            --config p/typescript \
+            --config p/react \
+            --metrics=off \
+            --sarif \
+            --output semgrep.sarif
+
+      - name: Enviar SARIF
+        if: success() || failure()
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
   workflow-lint:
     name: workflow-lint
     runs-on: ubuntu-latest
@@ -108,7 +165,7 @@ jobs:
     name: ci-ok
     runs-on: ubuntu-latest
     if: always()
-    needs: [backend, frontend, workflow-lint]
+    needs: [backend, frontend, semgrep, workflow-lint]
     steps:
       - name: Reprovar falha ou cancelamento
         env:
