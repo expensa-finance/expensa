@@ -106,7 +106,7 @@ Fora desta etapa:
 
 `pnpm test` roda os testes das funções puras de `src/utils/`: contas do orçamento e das despesas, insight, CSV, formatadores e leitura de formulários. Cada arquivo `*.test.ts` fica ao lado do que testa, e as despesas de exemplo vêm de `utils/dados-de-teste.ts`. O fuso é fixo em `America/Sao_Paulo`. Tela se testa no Playwright; conta com muitos casos, no Vitest.
 
-Defeito conhecido, marcado com `it.fails` em `exportar-csv.test.ts`: no CSV, um texto que começa com "-" seguido de número (`-1+1`) não é neutralizado e o Excel o lê como fórmula.
+Os testes acharam um defeito no CSV, já corrigido: um texto como `-1+1` não era neutralizado e o Excel o lia como fórmula. Agora só um número inteiro ou decimal passa sem o apóstrofo.
 
 ## O que estes testes não cobrem
 

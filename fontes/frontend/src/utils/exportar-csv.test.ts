@@ -30,9 +30,7 @@ describe("gerarCsvDespesas", () => {
     expect(estabelecimento('Bar "do Zé"')).toBe('"Bar ""do Zé"""');
   });
 
-  // Defeito conhecido: texto que começa com "-" e um número escapa da proteção.
-  // Quando for corrigido, troque `it.fails` por `it`.
-  it.fails("neutraliza fórmula que começa com um número negativo", () => {
-    expect(estabelecimento("-1+1")).toBe("'-1+1");
+  it.each(["-1+1", "-2*3", "-1,5+A1"])("neutraliza a fórmula %s, que começa como número negativo", (texto) => {
+    expect(estabelecimento(texto)).toBe(`'${texto}`);
   });
 });
