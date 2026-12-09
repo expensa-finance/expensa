@@ -44,6 +44,7 @@ def violations(path: Path) -> list[str]:
     found.extend(checkout_violations(lines))
     found.extend(image_violations(lines))
     found.extend(push_violations(lines))
+    found.extend(container_shell_violations(lines))
     if path.parent.name == "workflows" and path.name == "ci.yml":
         found.extend(ci_permissions(lines))
     return [f"{path}: {item}" for item in found]
@@ -182,6 +183,80 @@ def image_violations(lines: list[str]) -> list[str]:
         value = match.group(1).strip().strip("'\"")
         if DIGEST_RE.fullmatch(value) is None:
             found.append(f"linha {number}: imagem de container sem digest sha256")
+    return found
+
+
+BASH_ARRAY_RE = re.compile(r"^\s*[A-Za-z_][A-Za-z0-9_]*(?:\+)?=\(")
+
+
+def container_shell_violations(lines: list[str]) -> list[str]:
+    found: list[str] = []
+    in_jobs = False
+    job_start: int | None = None
+    job_ranges: list[tuple[int, int]] = []
+    for index, line in enumerate(lines):
+        if re.match(r"^jobs:\s*(?:#.*)?$", line):
+            in_jobs = True
+            continue
+        if in_jobs and line and not line.startswith(" ") and not line.startswith("#"):
+            if job_start is not None:
+                job_ranges.append((job_start, index))
+            in_jobs = False
+            job_start = None
+        if in_jobs and JOB_RE.match(line):
+            if job_start is not None:
+                job_ranges.append((job_start, index))
+            job_start = index
+    if job_start is not None:
+        job_ranges.append((job_start, len(lines)))
+
+    for start, end in job_ranges:
+        block = lines[start:end]
+        if not any(re.match(r"^\s+container:\s*", line.split("#", 1)[0]) for line in block):
+            continue
+        steps_at = next(
+            (i for i, line in enumerate(block) if re.match(r"^\s+steps:\s*$", line.split("#", 1)[0])),
+            len(block),
+        )
+        job_shell_bash = any(
+            re.search(r"\bshell:\s*bash\b", line.split("#", 1)[0]) for line in block[:steps_at]
+        )
+        index = 0
+        while index < len(block):
+            match = RUN_RE.match(block[index])
+            if not match:
+                index += 1
+                continue
+            indent = len(match.group(1))
+            rest = match.group(2).strip()
+            body_start = index
+            body_lines: list[str] = []
+            if rest in BLOCK_SCALARS:
+                index += 1
+                while index < len(block):
+                    nxt = block[index]
+                    if nxt.strip() == "":
+                        body_lines.append(nxt)
+                        index += 1
+                        continue
+                    if len(nxt) - len(nxt.lstrip(" ")) <= indent:
+                        break
+                    body_lines.append(nxt)
+                    index += 1
+            else:
+                body_lines.append(rest)
+                index += 1
+            step_at = step_indent(block, body_start)
+            step_lines = block[step_at:body_start]
+            step_shell_bash = any(
+                re.search(r"\bshell:\s*bash\b", line.split("#", 1)[0]) for line in step_lines
+            )
+            if job_shell_bash or step_shell_bash:
+                continue
+            if any(BASH_ARRAY_RE.search(line) for line in body_lines):
+                found.append(
+                    f"linha {start + body_start + 1}: array de bash num run de container"
+                )
     return found
 
 
@@ -329,6 +404,12 @@ def main() -> int:
         )
     )
     errors.extend(assert_policy_messages(FIXTURES / "docker-push", ["docker push"]))
+    errors.extend(
+        assert_policy_messages(
+            FIXTURES / "container-array-bash",
+            ["array de bash num run de container"],
+        )
+    )
 
     ignore = ROOT / ".trivyignore.yaml"
     if not ignore.is_file():

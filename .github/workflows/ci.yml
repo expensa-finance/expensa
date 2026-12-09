@@ -111,21 +111,20 @@ jobs:
         env:
           BASELINE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
         run: |
-          args=(
-            semgrep scan
-            --config p/default
-            --config p/java
-            --config p/typescript
-            --config p/react
-            --metrics=off
-            --severity ERROR
-            --severity WARNING
+          set -- \
+            semgrep scan \
+            --config p/default \
+            --config p/java \
+            --config p/typescript \
+            --config p/react \
+            --metrics=off \
+            --severity ERROR \
+            --severity WARNING \
             --error
-          )
           if [ -n "$BASELINE" ]; then
-            args+=(--baseline-commit "$BASELINE")
+            set -- "$@" --baseline-commit "$BASELINE"
           fi
-          "${args[@]}"
+          "$@"
 
       - name: SARIF
         if: success() || failure()
