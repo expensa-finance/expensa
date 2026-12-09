@@ -28,6 +28,13 @@ test("campos vazios mostram os erros", async ({ page }) => {
   await expect(page.getByText("Informe sua senha.")).toBeVisible();
 });
 
+test("no primeiro envio, o foco vai para o primeiro campo com erro", async ({ page }) => {
+  await page.goto("/entrar");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+
+  await expect(page.getByLabel("E-mail")).toBeFocused();
+});
+
 test("senha errada mostra o aviso e continua em Entrar", async ({ page }) => {
   await page.goto("/entrar");
   await entrar(page, "senha-errada");

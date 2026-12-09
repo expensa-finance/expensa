@@ -43,9 +43,9 @@ export function RegistrarCelular({ registro }: { registro: RegistroPorVoz }) {
         {anuncioDaFase[fase]}
       </p>
 
-      <main className="relative flex flex-1 flex-col justify-center px-7">
+      <div className="relative flex flex-1 flex-col justify-center px-7">
         <ConteudoDaGravacao registro={registro} tamanho="celular" barras={BARRAS_NO_CELULAR} />
-      </main>
+      </div>
 
       <footer className="relative flex flex-col items-center pb-[calc(26px+env(safe-area-inset-bottom))]">
         <BotaoDeGravar registro={registro} />

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { restaurarMock, simularResposta } from "./mock-da-api";
+import { restaurarMock, simularDemora, simularResposta } from "./mock-da-api";
 import { comecarDeslogado } from "./sessao";
 
 const SERVIDOR_COM_PROBLEMAS = "O servidor está com problemas. Tente novamente em instantes.";
@@ -53,26 +53,32 @@ test.describe("falha ao carregar", () => {
     await abrirSemDados(page);
     await simularResposta(page, "get", "/api/orcamento", 500);
     await irPeloMenu(page, "Início");
-    // Sem a resposta do orçamento, o Início oferece "Definir limite" (ver o teste abaixo).
-    await page.getByRole("link", { name: "Definir limite" }).click();
+    await page.getByRole("link", { name: "Ver orçamento" }).click();
 
     await expect(page.getByRole("alert")).toContainText("Não foi possível carregar o orçamento");
     await expect(page.getByRole("button", { name: "Ajustar metas" })).toBeDisabled();
   });
 
-  // Defeito conhecido: quando `/orcamento` falha, o Início diz que o mês não tem
-  // limite. Quando for corrigido, troque `test.fail` por `test`.
-  test.fail("Início não diz 'sem limite' quando o orçamento falha", async ({ page }) => {
+  test("Início não diz 'sem limite' quando o orçamento falha, e deixa tentar de novo", async ({ page }) => {
     await abrirSemDados(page);
     await simularResposta(page, "get", "/api/orcamento", 500);
-    let falhas = 0;
-    page.on("response", (resposta) => {
-      if (resposta.url().includes("/api/orcamento") && resposta.status() === 500) falhas++;
-    });
+    await irPeloMenu(page, "Início");
+
+    const aviso = page.getByRole("status").filter({ hasText: "Não foi possível carregar o limite." });
+    await expect(aviso).toBeVisible();
+    await expect(page.getByText("Sem limite para este mês.")).toBeHidden();
+
+    await restaurarMock(page);
+    await aviso.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.getByRole("link", { name: /ver orçamento$/ })).toBeVisible();
+    await expect(aviso).toBeHidden();
+  });
+
+  test("Início não diz 'sem limite' enquanto o orçamento carrega", async ({ page }) => {
+    await abrirSemDados(page);
+    await simularDemora(page, "get", "/api/orcamento");
     await irPeloMenu(page, "Início");
     await expect(page.getByRole("main").getByText("Uber").first()).toBeVisible();
-    // A busca só desiste depois da segunda tentativa.
-    await expect.poll(() => falhas).toBe(2);
 
     await expect(page.getByText("Sem limite para este mês.")).toBeHidden();
   });

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Lock, Mail, User } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -17,7 +18,8 @@ export function FormCriarConta() {
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const dados = new FormData(evento.currentTarget);
+    const formulario = evento.currentTarget;
+    const dados = new FormData(formulario);
     const resultado = cadastroSchema.safeParse({
       nome: dados.get("nome"),
       email: dados.get("email"),
@@ -25,8 +27,9 @@ export function FormCriarConta() {
     });
     setErroGeral(undefined);
     if (!resultado.success) {
-      setErros(errosDoZod(resultado.error));
-      evento.currentTarget.querySelector<HTMLInputElement>("[aria-invalid=true]")?.focus();
+      // `flushSync`: o `aria-invalid` precisa estar na tela antes de procurar o campo.
+      flushSync(() => setErros(errosDoZod(resultado.error)));
+      formulario.querySelector<HTMLInputElement>("[aria-invalid=true]")?.focus();
       return;
     }
     setErros({});

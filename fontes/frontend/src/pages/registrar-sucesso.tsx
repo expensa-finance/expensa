@@ -60,7 +60,7 @@ export function RegistrarSucesso() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-paper pt-safe">
-      <main className="flex flex-1 flex-col items-center justify-center gap-[26px] px-6">
+      <div className="flex flex-1 flex-col items-center justify-center gap-[26px] px-6">
         {id === undefined ? (
           <Aviso titulo="Link inválido" texto="Não encontramos essa despesa." acao="Ver despesas" aoClicar={() => navigate("/app/despesas")} />
         ) : transacao.isPending ? (
@@ -84,7 +84,7 @@ export function RegistrarSucesso() {
             <ResumoDaDespesa transacao={salva} />
           </>
         )}
-      </main>
+      </div>
 
       <footer className="flex flex-col items-center gap-1 px-5 pb-[calc(26px+env(safe-area-inset-bottom))]">
         <Button variant="dark" size="lg" fullWidth icon={Mic} iconClassName="text-mint" onClick={() => navigate("/app/registrar")}>
