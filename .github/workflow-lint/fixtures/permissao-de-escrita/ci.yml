@@ -1,0 +1,23 @@
+name: Permissao
+on: push
+permissions:
+  contents: read
+jobs:
+  conteudo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: echo conteudo
+  pacotes:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - run: echo pacotes
+  token:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - run: echo token

@@ -1,0 +1,10 @@
+name: Alvo
+on:
+  pull_request_target:
+permissions:
+  contents: read
+jobs:
+  exemplo:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
