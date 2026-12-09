@@ -10,7 +10,15 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+test-results
+playwright-report
+blob-report
 *.local
+
+# Variáveis de ambiente: só o exemplo vai para o git
+.env
+.env.*
+!.env.exemple
 
 # Editor directories and files
 .vscode/*

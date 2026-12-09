@@ -8,6 +8,7 @@ import { aoExpirarSessao, mensagemDeErro } from "../../utils/api";
 import { sessaoQueryKey, useSessaoQuery } from "../../services/use-sessao";
 import { Logo } from "./logo";
 import { TelaCarregando } from "./tela-carregando";
+import { TelaSemConexao } from "./tela-sem-conexao";
 
 /** Estado guardado na navegação para voltar à tela pedida depois do login. */
 export type EstadoDeRedirecionamento = { de?: string } | null;
@@ -19,7 +20,7 @@ export type EstadoDeRedirecionamento = { de?: string } | null;
 export function RotaProtegida() {
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { data: usuario, isPending, isError, error, refetch, isRefetching } = useSessaoQuery();
+  const { data: usuario, isPending, isError, error, refetch, isRefetching, fetchStatus } = useSessaoQuery();
 
   // A API respondeu 401 no meio do uso: a sessão expirou no servidor.
   useEffect(
@@ -34,7 +35,8 @@ export function RotaProtegida() {
     [queryClient],
   );
 
-  if (isPending) return <TelaCarregando />;
+  // Offline, a busca da sessão fica pausada (`fetchStatus: "paused"`) e recomeça quando a rede volta.
+  if (isPending) return fetchStatus === "paused" ? <TelaSemConexao /> : <TelaCarregando />;
 
   if (isError) {
     return (
@@ -65,9 +67,9 @@ export function RotaProtegida() {
  */
 export function RotaVisitante() {
   const location = useLocation();
-  const { data: usuario, isPending } = useSessaoQuery();
+  const { data: usuario, isPending, fetchStatus } = useSessaoQuery();
 
-  if (isPending) return <TelaCarregando />;
+  if (isPending) return fetchStatus === "paused" ? <TelaSemConexao /> : <TelaCarregando />;
 
   if (usuario) {
     const de = (location.state as EstadoDeRedirecionamento)?.de;

@@ -11,7 +11,7 @@ O código fica em `fontes/frontend`.
 - Ao abrir o PR, status `Em revisão` e número do PR. Ao fazer o merge, status `Feito`, e **Feito por / data** com o nome e a data (`AAAA-MM-DD`).
 - Quem terminar antes pode pegar tarefas da outra coluna, desde que a linha esteja `A fazer` e as dependências `Feito`.
 - Conflito neste arquivo: mantenha as duas linhas alteradas.
-- Responsáveis: `Arthur` (coluna A) e `Luca` (coluna B).
+- Responsáveis: `Arthur` (coluna A) e `Luca` (coluna B). Na fase 4 os dois trocaram: a A6 ficou com o Luca e a B6 com o Arthur.
 
 ## Fase 0: pendências antes de codar
 
@@ -43,15 +43,15 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A5 | Orçamento: meta global e limites por categoria | Arthur | Em revisão | [#39](https://github.com/expensa-finance/expensa/pull/39) | | A2, A4, B1, B2 |
-| B5 | Relatórios: gastos por dia, por categoria, insight | Luca | Em revisão | [#41](https://github.com/expensa-finance/expensa/pull/41) | | A2, B1, B2 |
+| A5 | Orçamento: meta global e limites por categoria | Arthur | Feito | [#39](https://github.com/expensa-finance/expensa/pull/39) | Arthur, 2026-12-07 | A2, A4, B1, B2 |
+| B5 | Relatórios: gastos por dia, por categoria, insight | Luca | Feito | [#41](https://github.com/expensa-finance/expensa/pull/41) | Luca, 2026-12-07 | A2, B1, B2 |
 
 ## Fase 4: acabamento
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Arthur | A fazer | | | Fase 3 |
-| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Luca | A fazer | | | Fase 3 |
+| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Luca | Em revisão | [#45](https://github.com/expensa-finance/expensa/pull/45) | | Fase 3 |
+| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Arthur | Em andamento | [#40](https://github.com/expensa-finance/expensa/pull/40) | | Fase 3 |
 
 ## Decisões e pendências
 
@@ -90,6 +90,13 @@ O código fica em `fontes/frontend`.
   - O botão verde do cabeçalho (ícone `arrow-up-right` no design) baixa o CSV do mês, no mesmo formato de Despesas. Na web vira "Exportar CSV".
   - **Insight** (calculado no navegador, `utils/insight-do-mes.ts`): o título é a categoria que mais mudou em reais em relação ao mês anterior, comparando até o mesmo dia ("Alimentação caiu 8%"; mudanças abaixo de 5% são ignoradas; acima de 100% vira "mais que dobrou"). Sem comparação possível, mostra a maior fatia ("Alimentação foi 38% dos gastos"). O texto conta as despesas por voz e quantas tiveram áudio de menos de 8 s. O design diz "Comida fora de casa"; a tela usa o nome da categoria. Confirmar as regras com o produto; um insight gerado pela IA no backend pode substituir esse depois.
   - A pílula de variação usa menta quando o gasto caiu e cinza quando subiu (o design só mostra a queda).
+- **PWA e offline (A6):**
+  - `vite-plugin-pwa` com `registerType: "prompt"`: versão nova aparece num toast "Nova versão disponível" com "Atualizar". O service worker só existe no build (`pnpm build` + `pnpm preview`); em `pnpm dev` quem roda é o do MSW. O build não tem mocks: para testar no preview, suba o backend (`docker compose up` em `fontes/backend`). Enquanto o backend não tiver auth, o preview para no login; as telas internas offline se testam no `pnpm dev`.
+  - O cache guarda só o app (18 arquivos, ~930 KB: HTML, JS, CSS, ícones e as fontes em alfabeto latino). Nenhuma resposta de `/api/*` vai para o cache, e `/api/` fica fora do fallback de navegação.
+  - Ícones gerados de `public/favicon.svg` (`pnpm gerar-icones-pwa`). Maskable e apple-touch-icon com fundo `ink` de ponta a ponta. Testar a instalação de verdade no Android e no iPhone (ainda não testado em aparelho).
+  - Sem rede: tela "Sem conexão" quando o app abre offline e ainda não sabe quem está logado (segue sozinha quando a rede volta); dentro do app, toast fixo "Sem conexão" e buscas pausadas, que recomeçam sozinhas. Formulários (login, metas, confirmar despesa) passaram a falhar na hora offline, com "Sem conexão com o servidor", em vez de ficarem travados (`networkMode: "always"` nas mutations).
+  - Estados de carregando, erro e vazio: revisados em todas as telas (Início, Despesas, Relatórios, Orçamento, Registrar, Confirmar, Despesa salva). Já existiam; a A6 acrescentou só o caso sem conexão.
+  - **Deploy (pendente, fora do repositório):** o Nginx precisa servir `index.html`, `sw.js` e `manifest.webmanifest` com `Cache-Control: no-cache`, ter fallback das rotas para `index.html` e não servir `mockServiceWorker.js` (o Vite o copia para o `dist/`). Ver seção 9 do CLAUDE.md do frontend.
 - **Registrar por voz (A4):**
   - **Web x celular:** no celular são três telas (`/app/registrar`, `/confirmar`, `/sucesso`). Na web, gravar, revisar e confirmar acontecem no mesmo painel de `/app/registrar`, sem trocar de rota; ao confirmar, um toast avisa que a despesa foi salva.
   - **Id na URL:** a tela de confirmar usa `?mensagem=<id>`, para o recarregar da página não perder o rascunho. O id não é segredo e não é falha por si só: a proteção é o **backend** responder só ao dono. `GET /api/mensagens/{id}` e `/api/rascunhos/{id}/*` devem filtrar por `usuario_id` da sessão e devolver **404** (não 403) para mensagem de outra pessoa, para não revelar que o id existe (IDOR). Na URL vai só o id, nunca valor, transcrição ou descrição.
