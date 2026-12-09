@@ -28,6 +28,11 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<sonar.projectKey>expensa-finance_expensa-backend</sonar.projectKey>
+		<sonar.organization>expensa-finance</sonar.organization>
+		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
+		<sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		<sonar.qualitygate.wait>false</sonar.qualitygate.wait>
 	</properties>
 	<dependencies>
 		<dependency>
