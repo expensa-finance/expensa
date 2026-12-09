@@ -91,7 +91,7 @@ Cuidados ao escrever:
 
 Fora desta etapa:
 
-- As outras frases do insight ("caiu", "mais que dobrou", nenhuma despesa por voz, singular) não aparecem com os dados de exemplo. São funções puras em `utils/insight-do-mes.ts`, melhor cobertas por testes unitários (Vitest, ainda na B6).
+- As outras frases do insight ("caiu", "mais que dobrou", nenhuma despesa por voz, singular) não aparecem com os dados de exemplo. São funções puras em `utils/insight-do-mes.ts`, melhor cobertas por testes unitários (Vitest, ver abaixo).
 - A falha só do mês anterior (a comparação some e a tela continua) precisa que `simularResposta` diferencie o mês pedido. Fica para quando houver necessidade.
 
 ## Defeitos encontrados
@@ -101,6 +101,12 @@ Fora desta etapa:
 | Entrar e Criar conta | No primeiro envio com erro, o foco fica no botão; só vai para o campo no segundo. Causa: `form-entrar.tsx` e `form-criar-conta.tsx` procuram `[aria-invalid=true]` antes de o React atualizar a tela. | `criar-conta.spec.ts`, marcado com `test.fail` |
 | Gravação no celular (`/app/registrar`, `/confirmar`, `/sucesso`) | Há um `<main>` dentro de outro: o `AppShell` já tem um, e `registrar-celular.tsx`, `registrar-confirmar.tsx` e `registrar-sucesso.tsx` criam outro. HTML inválido, confunde leitores de tela. | Sem teste próprio; `registrar-por-voz.spec.ts` contorna com `first()` |
 | Início | Quando `/orcamento` falha, mostra "Sem limite para este mês", como se não houvesse meta. O mesmo texto aparece enquanto o orçamento carrega. A tela de Orçamento trata a falha corretamente. | `erros-da-api.spec.ts`, marcado com `test.fail` |
+
+## Testes unitários (Vitest)
+
+`pnpm test` roda os testes das funções puras de `src/utils/`: contas do orçamento e das despesas, insight, CSV, formatadores e leitura de formulários. Cada arquivo `*.test.ts` fica ao lado do que testa, e as despesas de exemplo vêm de `utils/dados-de-teste.ts`. O fuso é fixo em `America/Sao_Paulo`. Tela se testa no Playwright; conta com muitos casos, no Vitest.
+
+Defeito conhecido, marcado com `it.fails` em `exportar-csv.test.ts`: no CSV, um texto que começa com "-" seguido de número (`-1+1`) não é neutralizado e o Excel o lê como fórmula.
 
 ## O que estes testes não cobrem
 
