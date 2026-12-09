@@ -96,11 +96,13 @@ Fora desta etapa:
 
 ## Defeitos encontrados
 
-| Onde | Defeito | Teste |
-|---|---|---|
-| Entrar e Criar conta | No primeiro envio com erro, o foco fica no botão; só vai para o campo no segundo. Causa: `form-entrar.tsx` e `form-criar-conta.tsx` procuram `[aria-invalid=true]` antes de o React atualizar a tela. | `criar-conta.spec.ts`, marcado com `test.fail` |
-| Gravação no celular (`/app/registrar`, `/confirmar`, `/sucesso`) | Há um `<main>` dentro de outro: o `AppShell` já tem um, e `registrar-celular.tsx`, `registrar-confirmar.tsx` e `registrar-sucesso.tsx` criam outro. HTML inválido, confunde leitores de tela. | Sem teste próprio; `registrar-por-voz.spec.ts` contorna com `first()` |
-| Início | Quando `/orcamento` falha, mostra "Sem limite para este mês", como se não houvesse meta. O mesmo texto aparece enquanto o orçamento carrega. A tela de Orçamento trata a falha corretamente. | `erros-da-api.spec.ts`, marcado com `test.fail` |
+Todos corrigidos.
+
+| Onde | Defeito | Correção | Teste |
+|---|---|---|---|
+| Entrar e Criar conta | No primeiro envio com erro, o foco ficava no botão. | `flushSync` marca o `aria-invalid` antes de procurar o campo. | `entrar.spec.ts` e `criar-conta.spec.ts` |
+| Gravação no celular (`/app/registrar`, `/confirmar`, `/sucesso`) | Um `<main>` dentro do `<main>` do `AppShell`. | As três telas usam `<div>`. | `registrar-por-voz.spec.ts` |
+| Início | Com `/orcamento` falhando ou carregando, aparecia "Sem limite para este mês". | Carregando mostra um esqueleto; a falha avisa e oferece "Tentar de novo" e "Ver orçamento". | `erros-da-api.spec.ts` |
 
 ## Testes unitários (Vitest)
 

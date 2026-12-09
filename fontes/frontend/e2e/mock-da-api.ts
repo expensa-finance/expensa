@@ -21,6 +21,18 @@ export async function simularResposta(page: Page, metodo: Metodo, rota: string, 
   );
 }
 
+/** A rota nunca responde, para ver a tela enquanto carrega. */
+export async function simularDemora(page: Page, metodo: Metodo, rota: string) {
+  await page.evaluate(
+    async (r) => {
+      const caminho = "/src/mocks/browser.ts";
+      const { worker, http } = await import(/* @vite-ignore */ caminho);
+      worker.use(http[r.metodo](r.rota, () => new Promise<never>(() => {})));
+    },
+    { metodo, rota },
+  );
+}
+
 /** Volta às respostas normais do mock. */
 export async function restaurarMock(page: Page) {
   await page.evaluate(async () => {
