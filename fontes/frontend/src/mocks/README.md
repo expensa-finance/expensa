@@ -2,7 +2,7 @@
 
 Em desenvolvimento (`pnpm dev`), o [MSW](https://mswjs.io) intercepta as chamadas a `/api` e responde com os dados de [dados.ts](dados.ts). O build de produção não inclui os mocks.
 
-- **Desligar:** `VITE_API_MOCK=false` no `.env.local`. Aí o proxy do Vite manda `/api` para `BACKEND_PROXY_TARGET` (padrão `http://localhost:8080`).
+- **Desligar:** `VITE_API_MOCK=false` no `.env.local`. Aí o proxy do Vite manda `/api` para `BACKEND_PROXY_TARGET` (padrão `http://localhost:8082`).
 - **Login:** qualquer e-mail com a senha `expensa123`. O app começa logado; depois de "sair", a sessão fica desligada (chave `expensa-mock:sessao` no localStorage).
 - **CSRF:** o mock grava o cookie `XSRF-TOKEN` e responde 403 se uma mutação chegar sem o header `X-XSRF-TOKEN`, como o Spring faz.
 - **Dados:** ficam em memória e voltam ao estado inicial quando a página recarrega. São os 23 lançamentos do design, com datas relativas a hoje, mais três repetições a cada 18 dias para os meses anteriores terem histórico.
