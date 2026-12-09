@@ -1,0 +1,15 @@
+name: Container
+on: push
+permissions:
+  contents: read
+jobs:
+  exemplo:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
+    steps:
+      - run: |
+          args=(
+            semgrep scan
+          )
+          "${args[@]}"

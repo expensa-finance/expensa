@@ -1,0 +1,5 @@
+vulnerabilities:
+  - id: CVE-2020-0001
+    expired_at: 2026-12-31
+  - id: CVE-2020-0002
+    statement: sem data

@@ -1,0 +1,10 @@
+name: Encadeado
+on:
+  workflow_run:
+permissions:
+  contents: read
+jobs:
+  exemplo:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok

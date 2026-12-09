@@ -1,0 +1,9 @@
+name: Publicar
+on: push
+permissions:
+  contents: read
+jobs:
+  exemplo:
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker push expensa-backend:ci

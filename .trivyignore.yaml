@@ -1,0 +1,5 @@
+# Exceção só com statement e expired_at, no máximo 90 dias à frente.
+# Vencida a data, o Trivy volta a contar o achado.
+vulnerabilities: []
+misconfigurations: []
+secrets: []
