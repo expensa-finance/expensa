@@ -43,15 +43,15 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A5 | Orçamento: meta global e limites por categoria | Arthur | Em revisão | [#39](https://github.com/expensa-finance/expensa/pull/39) | | A2, A4, B1, B2 |
+| A5 | Orçamento: meta global e limites por categoria | Arthur | Feito | [#39](https://github.com/expensa-finance/expensa/pull/39) | Arthur, 2026-12-07 | A2, A4, B1, B2 |
 | B5 | Relatórios: gastos por dia, por categoria, insight | Luca | Em revisão | [#41](https://github.com/expensa-finance/expensa/pull/41) | | A2, B1, B2 |
 
 ## Fase 4: acabamento
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Arthur | A fazer | | | Fase 3 |
-| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Luca | A fazer | | | Fase 3 |
+| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Luca | A fazer | | | Fase 3 |
+| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Arthur | Em andamento | [#40](https://github.com/expensa-finance/expensa/pull/40) | | Fase 3 |
 
 ## Decisões e pendências
 

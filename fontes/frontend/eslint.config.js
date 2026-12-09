@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
   // mockServiceWorker.js é gerado pelo MSW (`msw init`); não editar à mão.
-  globalIgnores(["dist", "public/mockServiceWorker.js"]),
+  globalIgnores(["dist", "playwright-report", "test-results", "public/mockServiceWorker.js"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
