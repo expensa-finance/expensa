@@ -1,6 +1,8 @@
 package com.expensa.backend.comum.erro.handlers;
 
+import com.expensa.backend.comum.erro.excecoes.AcessoNegadoException;
 import com.expensa.backend.comum.erro.excecoes.ConflitoException;
+import com.expensa.backend.comum.erro.excecoes.NaoAutenticadoException;
 import com.expensa.backend.comum.erro.excecoes.RecursoNaoEncontradoException;
 import com.expensa.backend.comum.erro.excecoes.RegraDeNegocioException;
 import org.springframework.core.annotation.Order;
@@ -26,7 +28,17 @@ class AplicacaoExceptionHandler {
 
     @ExceptionHandler(ConflitoException.class)
     ProblemDetail conflito(ConflitoException ex) {
-        return problema(HttpStatus.CONFLICT, ex.getMessage());
+        return problema(HttpStatus.CONFLICT, ex.getMessage(), ex.getErros());
+    }
+
+    @ExceptionHandler(NaoAutenticadoException.class)
+    ProblemDetail naoAutenticado(NaoAutenticadoException ex) {
+        return problema(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    ProblemDetail acessoNegado(AcessoNegadoException ex) {
+        return problema(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
     @ExceptionHandler(RegraDeNegocioException.class)

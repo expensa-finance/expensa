@@ -1,0 +1,121 @@
+package com.expensa.backend.comum.seguranca;
+
+import com.expensa.backend.comum.erro.excecoes.AcessoNegadoException;
+import com.expensa.backend.comum.erro.excecoes.NaoAutenticadoException;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.session.web.http.CookieSerializer;
+import org.springframework.web.servlet.HandlerExceptionResolver;
+
+/**
+ * Autenticação por sessão com cookie (Spring Session JDBC), CSRF para SPA e
+ * respostas de erro em ProblemDetail. Ver ARCHITECTURE.md, seção 4, e a skill
+ * {@code seguranca-auth-sessao}.
+ *
+ * <p>O login e o cadastro são endpoints próprios ({@code AuthController}), que
+ * abrem a sessão pelo {@link SessaoService}. O logout é o do Spring.
+ */
+@Configuration(proxyBeanMethods = false)
+@EnableMethodSecurity
+class SegurancaConfig {
+
+    static final String CSRF_INVALIDO = "Sua sessão de segurança expirou. Recarregue a página e tente de novo.";
+
+    @Bean
+    SecurityFilterChain cadeiaDaApi(
+            HttpSecurity http,
+            SecurityContextRepository repositorioDeContexto,
+            CsrfTokenRepository repositorioDeCsrf,
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver tratadorDeErros) throws Exception {
+        http
+                .authorizeHttpRequests(rotas -> rotas
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/cadastro").permitAll()
+                        // Para onde o servlet manda erros fora do Spring MVC.
+                        .requestMatchers("/error").permitAll()
+                        .anyRequest().authenticated())
+                // Cookie XSRF-TOKEN legível pelo JS e valor cru no header X-XSRF-TOKEN,
+                // como o axios do front envia (src/utils/api.ts).
+                .csrf(csrf -> csrf.spa().csrfTokenRepository(repositorioDeCsrf))
+                .addFilterAfter(new CarregarCsrfTokenFilter(), CsrfFilter.class)
+                .securityContext(contexto -> contexto.securityContextRepository(repositorioDeContexto))
+                // Sem isto, cada 401 guardaria a requisição numa sessão nova (para
+                // redirecionar depois do login), criando sessões para anônimos.
+                .requestCache(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .logout(logout -> logout
+                        .logoutUrl("/api/auth/logout")
+                        .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+                .exceptionHandling(erros -> erros
+                        .authenticationEntryPoint(semSessao(tratadorDeErros))
+                        .accessDeniedHandler(acessoNegado(tratadorDeErros)));
+        return http.build();
+    }
+
+    /** 401 em ProblemDetail, pelos mesmos handlers dos controllers. Sem redirect. */
+    private static AuthenticationEntryPoint semSessao(HandlerExceptionResolver tratadorDeErros) {
+        return (requisicao, resposta, ex) ->
+                tratadorDeErros.resolveException(requisicao, resposta, null, new NaoAutenticadoException());
+    }
+
+    /** 403 em ProblemDetail. CSRF ausente ou inválido também cai aqui. */
+    private static AccessDeniedHandler acessoNegado(HandlerExceptionResolver tratadorDeErros) {
+        return (requisicao, resposta, ex) -> {
+            var excecao = ex instanceof CsrfException
+                    ? new AcessoNegadoException(CSRF_INVALIDO)
+                    : new AcessoNegadoException();
+            tratadorDeErros.resolveException(requisicao, resposta, null, excecao);
+        };
+    }
+
+    @Bean
+    SecurityContextRepository repositorioDeContexto() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    /** O mesmo que o {@code csrf.spa()} usa; o {@link SessaoService} o usa para trocar o token no login. */
+    @Bean
+    CsrfTokenRepository repositorioDeCsrf() {
+        return CookieCsrfTokenRepository.withHttpOnlyFalse();
+    }
+
+    /** bcrypt, com prefixo {@code {bcrypt}} no hash para dar para trocar de algoritmo depois. */
+    @Bean
+    PasswordEncoder codificadorDeSenha() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    /**
+     * Cookie {@code SESSION}: HttpOnly, SameSite=Lax e Secure em produção. Com
+     * "lembrar de mim", ganha Max-Age de 30 dias ({@link CookieDeSessaoSerializer}).
+     */
+    @Bean
+    CookieSerializer cookieDeSessao(@Value("${expensa.seguranca.cookie-seguro}") boolean seguro) {
+        var cookie = new CookieDeSessaoSerializer();
+        cookie.setCookieName("SESSION");
+        cookie.setCookiePath("/");
+        cookie.setUseHttpOnlyCookie(true);
+        cookie.setSameSite("Lax");
+        cookie.setUseSecureCookie(seguro);
+        return cookie;
+    }
+}
