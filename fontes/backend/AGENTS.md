@@ -9,7 +9,7 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 - Spring AI 2.1 (OpenAI) está no `pom.xml`, ligado só no perfil `ia`. PDFBox continua fora. Os testes usam Testcontainers.
 
 ## Comandos
-- `./mvnw spring-boot:run`: sobe o Postgres pelo `compose.yaml` (precisa do Docker).
+- `./mvnw spring-boot:run`: ativa o perfil `dev` e sobe só o `db` do `docker-compose.yaml` da raiz (precisa do Docker). O `compose.yaml` deste diretório sobe a API, o worker e o Postgres 17.
 - `./mvnw test` · `./mvnw package`
 
 ## Estrutura
@@ -43,4 +43,5 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 ## Armadilhas atuais
 - Testes de endpoint com sessão: use o `Navegador` (`src/test/.../suporte`), que guarda os cookies `SESSION` e `XSRF-TOKEN` e manda o header CSRF como o front.
 - O `compose.yaml` fixa `postgres:17-alpine`, a mesma versão da arquitetura. O volume não sobe em uma imagem mais antiga: o Postgres não lê um diretório criado por uma major maior.
+- O `docker-compose.yaml` da raiz usa `postgres:16-alpine`; a arquitetura fixa a versão 17.
 - Os testes com banco (`@SpringBootTest`, `@DataJpaTest`) sobem um Postgres pelo Testcontainers (`TestcontainersConfiguration`), então precisam do Docker.

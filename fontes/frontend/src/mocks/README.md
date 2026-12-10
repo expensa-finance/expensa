@@ -14,8 +14,8 @@ Em desenvolvimento (`pnpm dev`), o [MSW](https://mswjs.io) intercepta as chamada
 
 | Método e rota | Corpo | Resposta |
 |---|---|---|
-| `POST /api/auth/login` | `{ email, senha, lembrar }` | 200 `Usuario` · 401 senha errada |
-| `POST /api/auth/cadastro` | `{ nome, email, senha }` | 201 `Usuario` · 409 e-mail já existe |
+| `POST /api/auth/login` | `{ email, senha, lembrar }` | 200 `Usuario` · 401 senha errada ou conta bloqueada (5 falhas, `detail` traz o tempo) · 403 conta suspensa |
+| `POST /api/auth/cadastro` | `{ nome, email, senha }` | 201 `Usuario` · 400 campo inválido · 409 e-mail já existe (`erros.email`) |
 | `POST /api/auth/logout` | — | 204 |
 | `GET /api/me` | — | 200 `Usuario` · 401 sem sessão |
 | `GET /api/categorias` | — | 200 `Categoria[]` |
@@ -29,6 +29,10 @@ Em desenvolvimento (`pnpm dev`), o [MSW](https://mswjs.io) intercepta as chamada
 | `DELETE /api/rascunhos/{id}` | — | 204 (descartar) |
 
 Erros seguem o ProblemDetail do Spring (`application/problem+json`): `{ title, status, detail, erros? }`, em que `erros` é `{ campo: mensagem }`. Mostre ao usuário com `mensagemDeErro(error)` e use `errosDeCampo(error)` nos formulários (ambos de `utils/api.ts`).
+
+## Auth: conferido contra a API real
+
+Login, cadastro, logout e `GET /api/me` foram conferidos com `VITE_API_MOCK=false` (PR de integração de auth). O cookie `XSRF-TOKEN` já vem na resposta 401 do primeiro `GET /api/me`, antes do primeiro `POST`. Limites dos campos (iguais aos do backend): nome até 100, e-mail até 254, senha de 8 a 72 no cadastro e até 200 no login.
 
 ## Testar um caso específico
 
@@ -44,9 +48,11 @@ worker.use(http.get("/api/transacoes", () => HttpResponse.json([])));
 
 O que revisar quando o backend tiver os endpoints de mensagens e rascunhos. Os hooks ficam em `src/services/` (`use-enviar-mensagem-mutation.ts`, `use-mensagem-query.ts`, `use-rascunho-mutations.ts`, `use-gravador.ts`).
 
+**Integrado em 2026-12-10, com o `ProcessadorFalso` do backend (sem IA).** Conferido com `VITE_API_MOCK=false`: gravar, enviar, polling, revisar, salvar e descartar, mais os erros 400, 413, 415, 429 e 404 de outro usuário. Todas as respostas passam nos schemas Zod. Os itens 1 a 6 e 8 a 13 estão resolvidos. Falta o item 7, que depende da IA (Fase 5 do `fontes/backend/PLAN.md`).
+
 1. **Desligar o mock:** `VITE_API_MOCK=false` no `.env.local`, com `BACKEND_PROXY_TARGET` apontando para a API. Mantenha `VITE_BACKEND_BASE_URL` vazio (mesma origem, por causa do cookie CSRF).
-2. **`POST /api/mensagens` (multipart):** o front manda os campos `audio` (arquivo, nome fixo `gravacao`), `mimeType` e `duracaoSegundos`. Combinar nomes e limites com o backend. Resposta esperada: 202 com `{ id, tipo, status: "PROCESSANDO", rascunho: null, erro: null }`.
-3. **Tipos de áudio:** aceitar `audio/webm`, `audio/mp4` e `audio/ogg` por magic bytes; 415 para o resto e 413 para arquivo grande ou áudio longo. O mock não valida nada disso.
+2. **`POST /api/mensagens` (multipart):** o front manda os campos `audio` (arquivo, nome fixo `gravacao`), `mimeType` e `duracaoSegundos`. A duração vai em **segundos inteiros**: com casa decimal (`2.7`), o backend responde 400. O backend ignora o `mimeType` e detecta o tipo pelo conteúdo. Resposta esperada: 202 com `{ id, tipo, status: "PROCESSANDO", rascunho: null, erro: null }`.
+3. **Tipos de áudio:** aceitar `audio/webm`, `audio/mp4` e `audio/ogg` por magic bytes; 415 para o resto e 413 para arquivo grande (acima de 5 MB) ou áudio longo (acima de 60 s). O mock só recusa, como o backend, o envio sem áudio e a duração que não é inteira (400). Nos erros 400, 413 e 415, o botão da tela vira "gravar de novo", porque reenviar o mesmo áudio falharia de novo (`utils/erro-do-envio.ts`).
 4. **`id` do rascunho:** o front já usa `mensagem.rascunho.id` em `/rascunhos/{id}` (confirmar e descartar) e o id da mensagem em `/mensagens/{id}`. No mock os dois são iguais; no backend podem ser diferentes, sem mudança no front.
 5. **Propriedade dos dados:** `GET /mensagens/{id}` e `/rascunhos/{id}/*` só para o dono (`usuario_id` da sessão), com 404 para os demais. Rate limit em `POST /mensagens`: o front deve tratar **429** com a mensagem do `detail`.
 6. **Polling:** o front consulta a cada 1,5 s enquanto `PROCESSANDO` e desiste depois de um tempo limite. Ajustar `INTERVALO_MS` em `use-mensagem-query.ts` se o worker for mais lento ou mais rápido que os ~2,5 s do mock. Com SSE no futuro, só esse hook muda.
@@ -54,6 +60,6 @@ O que revisar quando o backend tiver os endpoints de mensagens e rascunhos. Os h
 8. **Campos nulos:** o rascunho pode vir com valor, categoria etc. nulos; confira que o backend manda `null` e não omite a chave (o Zod exige a chave).
 9. **Confirmar:** `POST /rascunhos/{id}/confirmar` recebe `ConfirmarRascunhoInput` e devolve 201 com a `Transacao`. O backend deve validar de novo (valor positivo, categoria do usuário ou padrão) e ignorar qualquer `usuarioId` vindo do cliente.
 10. **Cache:** depois de confirmar, o front invalida `["transacoes"]` e `["orcamento"]`. Se o backend mudar outras rotas afetadas, incluir aqui.
-11. **Remover do mock:** quando o backend estiver integrado, `TEMPO_PROCESSAMENTO_MS` e `rascunhoDeExemplo` em `handlers.ts` deixam de ser usados.
+11. **Mock continua:** `TEMPO_PROCESSAMENTO_MS` e `rascunhoDeExemplo` em `handlers.ts` seguem em uso, porque o `pnpm dev` com mock e os testes e2e (Playwright) rodam sempre com o MSW.
 12. **Rascunhos esquecidos:** quem sai da tela de confirmar pelo botão Voltar deixa um rascunho `RASCUNHO` no servidor (só "Descartar gravação" chama `DELETE`). O backend deve expirar rascunhos antigos.
 13. **`GET /transacoes/{id}`:** a tela "Despesa salva" (`/app/registrar/sucesso?transacao=<id>`) busca o lançamento por essa rota; ela precisa devolver 404 para lançamento de outro usuário.

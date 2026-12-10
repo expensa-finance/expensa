@@ -47,8 +47,33 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test:e2e
+
+      # No CI só o projeto `web` (Chromium). Android e iPhone (layout de celular,
+      # WebKit) rodam localmente: `pnpm test:e2e`. Ver docs/plano-de-testes.md.
+      - name: Versão do Playwright
+        id: playwright
+        run: echo "versao=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache dos navegadores do Playwright
+        id: cache-navegadores
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.versao }}
+
+      # Sem cache: baixa o Chromium e as bibliotecas do sistema. Com cache: só as
+      # bibliotecas. O timeout evita que uma falha de rede segure o job por minutos.
+      - name: Instalar o Chromium
+        if: steps.cache-navegadores.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Instalar as bibliotecas do Chromium
+        if: steps.cache-navegadores.outputs.cache-hit == 'true'
+        timeout-minutes: 5
+        run: pnpm exec playwright install-deps chromium
+
+      - run: pnpm test:e2e --project=web
 
       # Relatório com print e rastro das falhas, para baixar na página da execução.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

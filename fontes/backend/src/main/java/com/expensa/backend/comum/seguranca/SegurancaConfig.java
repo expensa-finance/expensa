@@ -17,6 +17,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -74,11 +75,25 @@ class SegurancaConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(logout -> logout
                         .logoutUrl("/api/auth/logout")
-                        .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+                        .logoutSuccessHandler(sairComNovoCsrf(repositorioDeCsrf)))
                 .exceptionHandling(erros -> erros
                         .authenticationEntryPoint(semSessao(tratadorDeErros))
                         .accessDeniedHandler(acessoNegado(tratadorDeErros)));
         return http.build();
+    }
+
+    /**
+     * 204 depois do logout, já com um cookie {@code XSRF-TOKEN} novo. O Spring apaga o
+     * cookie ao sair ({@code CsrfLogoutHandler}) e o front vai para o login sem recarregar
+     * a página: sem isto, o próximo {@code POST /api/auth/login} sairia sem token e
+     * levaria 403 ({@link #CSRF_INVALIDO}).
+     */
+    private static LogoutSuccessHandler sairComNovoCsrf(CsrfTokenRepository repositorioDeCsrf) {
+        var noContent = new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT);
+        return (requisicao, resposta, autenticacao) -> {
+            repositorioDeCsrf.saveToken(repositorioDeCsrf.generateToken(requisicao), requisicao, resposta);
+            noContent.onLogoutSuccess(requisicao, resposta, autenticacao);
+        };
     }
 
     /** 401 em ProblemDetail, pelos mesmos handlers dos controllers. Sem redirect. */

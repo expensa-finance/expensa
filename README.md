@@ -22,7 +22,7 @@ está indo.</p>
 
 ## Como rodar
 
-O jeito mais rápido é o Docker, que sobe banco, API e app juntos. Para desenvolver, rode a API e o app separados (seções 2 e 3).
+No dia a dia, use o `docker-compose.yaml` da raiz: suba só o banco e rode a API e o app fora do Docker, com recarga automática (seções 2 e 3). Para ver tudo junto, ou validar antes de abrir um PR, suba o conjunto completo (seção 1). O `fontes/backend/compose.yaml` sobe a API, o worker e o Postgres 17.
 
 ### Pré-requisitos
 
@@ -32,14 +32,16 @@ O jeito mais rápido é o Docker, que sobe banco, API e app juntos. Para desenvo
 | Desenvolver a API | Java 25 e Docker (banco e testes) |
 | Desenvolver o app | Node 26.14+ e pnpm 12.26 |
 
-### 1. Tudo com Docker (recomendado)
+### 1. Tudo com Docker (validar e demonstrar)
 
 Na raiz do repositório:
 
 ```bash
-cp .env.exemple .env          # depois troque POSTGRES_PASSWORD no .env
-docker compose up -d --build  # banco, API e app
+cp .env.exemple .env                                  # depois troque POSTGRES_PASSWORD no .env
+docker compose --profile completo up -d --build       # banco, API e app
 ```
+
+Sem `--profile completo`, o compose sobe só o banco (é o que você quer no dia a dia, seção 2).
 
 | Endereço | O que é |
 |---|---|
@@ -48,23 +50,28 @@ docker compose up -d --build  # banco, API e app
 | localhost:5433 | Banco (PostgreSQL) |
 
 ```bash
-docker compose logs -f api   # acompanhar os logs da API
-docker compose down          # parar
-docker compose down -v       # parar e apagar o banco
+docker compose logs -f api                  # acompanhar os logs da API
+docker compose --profile completo down      # parar
+docker compose --profile completo down -v   # parar e apagar o banco
 ```
 
-Mudou o código? Rode `docker compose up -d --build` de novo.
+Mudou o código? Rode `docker compose --profile completo up -d --build` de novo.
 
-O app fala com a API pelo próprio Nginx (`/api`, mesma origem), como o cookie de sessão e o CSRF exigem. Se o compose do backend (`fontes/backend/compose.yaml`) estiver rodando, pare-o antes: os dois usam a porta 8082.
+O app fala com a API pelo próprio Nginx (`/api`, mesma origem), como o cookie de sessão e o CSRF exigem.
+
+**Porta do banco:** o `db` deste compose publica em `127.0.0.1:5433` (`POSTGRES_PORT`, padrão `5433`), no volume `dados-postgres`. O `fontes/backend/compose.yaml` publica o banco na 5432, no volume `postgres_data`, e sobe também a API e o worker. Os dados de um volume não aparecem no outro.
 
 ### 2. API em desenvolvimento (`fontes/backend`)
 
+O `.env` da raiz (seção 1) vale também para a API. Não precisa de outro.
+
 ```bash
 cd fontes/backend
-cp .env.example .env     # troque POSTGRES_PASSWORD
-./mvnw spring-boot:run   # sobe o Postgres pelo compose.yaml do backend e a API na 8082
+./mvnw spring-boot:run   # perfil dev: sobe só o banco do docker-compose.yaml da raiz e a API na 8082
 ./mvnw test              # testes (sobem um Postgres próprio pelo Testcontainers)
 ```
+
+O Spring Boot desliga o banco quando a API para (os dados ficam no volume). Se o app completo (`--profile completo`) estiver no ar, pare-o antes: a API dele usa a mesma porta 8082.
 
 Sem Java 25 na máquina, rode os testes num container (dentro de `fontes/backend`):
 
@@ -100,7 +107,7 @@ BACKEND_PROXY_TARGET=http://localhost:8082
 
 Os arquivos de exemplo vão para o git; as cópias com os valores (`.env`, `.env.local`) não. Nunca commite senha real.
 
-**Raiz (`.env`, a partir de `.env.exemple`)**, usado pelo `docker-compose.yaml`:
+**Raiz (`.env`, a partir de `.env.exemple`)**, usado pelo `docker-compose.yaml` e também pela API no `./mvnw spring-boot:run`:
 
 | Variável | Padrão | Para que serve |
 |---|---|---|
@@ -114,7 +121,7 @@ Os arquivos de exemplo vão para o git; as cópias com os valores (`.env`, `.env
 | `CSRF_ATIVO` | `true` | Proteção CSRF. `false` só para testar a API à mão, na sua máquina |
 | `VITE_BACKEND_BASE_URL` | vazio | Base da API no build do app. Deixe vazio: o Nginx repassa `/api` |
 
-**API (`fontes/backend/.env`, a partir de `.env.example`)**, usado pelo `./mvnw spring-boot:run`: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (padrão `5432`), `SERVER_PORT` (padrão `8082`), `COOKIE_SEGURO` e `CSRF_ATIVO`, com o mesmo sentido da tabela acima.
+**API (`fontes/backend/.env`, opcional, a partir de `.env.example`)**: só para sobrescrever algo na sua máquina. Vence o da raiz. Mesmos nomes e sentido da tabela acima.
 
 **App (`fontes/frontend/.env.local`, a partir de `.env.exemple`)**, usado pelo `pnpm dev`:
 

@@ -14,9 +14,15 @@ pnpm test:e2e --project=web                    # só um formato: web, android ou
 pnpm test:e2e:ui                               # interface para ver e depurar
 ```
 
+O CI roda só o projeto `web` (`pnpm test:e2e --project=web`), para ser mais rápido. Os formatos `android` e `iphone` (layout de celular, WebKit) ficam por sua conta, localmente: rode `pnpm test:e2e` inteiro antes de abrir PR que mexe em layout, navegação ou telas.
+
 No Linux, o WebKit (projeto `iphone`) pode pedir bibliotecas do sistema: `sudo pnpm exec playwright install-deps webkit`.
 
 O Playwright sobe o próprio servidor na porta 5174. O relatório fica em `playwright-report/`.
+
+### Contra a API real
+
+`pnpm test:e2e:real` testa front e backend juntos (login, cadastro e logout), sem mock, só no Chromium. Precisa do compose completo no ar (`docker compose --profile completo up -d --build`, na raiz) e apaga do banco as contas que cria. Detalhes em [fontes/frontend/e2e-real/README.md](../fontes/frontend/e2e-real/README.md). No CI, o workflow `testes-e2e-real.yml` sobe o compose e roda esses testes em toda PR que mexe em `fontes/frontend`, `fontes/backend` ou no `docker-compose.yaml`.
 
 No GitHub, o workflow `testes-frontend` roda tudo isso nos PRs que mexem no frontend. Se falhar, baixe o artefato `relatorio-playwright` na página da execução.
 
@@ -49,8 +55,8 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | Etapa | Arquivo | O que verificar | Situação |
 |---|---|---|---|
 | 0 | | Instalação e configuração | Feita |
-| 1 | `entrar.spec.ts` | Rota protegida, campos vazios, senha errada, volta à tela pedida | Feita (web, android e iphone) |
-| 1 | `criar-conta.spec.ts` | Cadastro com sucesso, campos vazios, senha curta, e-mail já cadastrado | Feita (web, android e iphone) |
+| 1 | `entrar.spec.ts` | Rota protegida, campos vazios, foco no primeiro erro, cancelar a saída. Senha errada, volta à tela pedida e logout passaram para `e2e-real/auth.spec.ts` | Feita (web, android e iphone) |
+| 1 | `criar-conta.spec.ts` | Campos vazios, senha curta, foco no primeiro erro. Cadastro com sucesso e e-mail já cadastrado passaram para `e2e-real/auth.spec.ts` | Feita (web, android e iphone) |
 | 2 | `navegacao.spec.ts` | Barra inferior no celular, menu lateral na web, tela cheia na gravação, página não encontrada | Feita (web, android e iphone) |
 | 3 | `inicio.spec.ts` | Total do mês e limite, últimas despesas, filtro por categoria, busca, atalhos, mês vazio | Feita (web, android e iphone) |
 | 3 | `despesas.spec.ts` | Lista no celular e tabela na web, busca, filtros, troca de mês, CSV, estados vazios | Feita (web, android e iphone) |
