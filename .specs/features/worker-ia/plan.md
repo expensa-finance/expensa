@@ -2,8 +2,8 @@
 
 **Approved**: 2026-12-09 - user: "Pode iniciar a implementação da fase 5"
 **Settled mid-build:** none
-**Review:** <pendente>
-**Fix pass:** <pendente>
+**Review:** sent at 5d942b4
+**Fix pass:** done - no changes needed
 **Break the plan:** round 1 - critical: 0, high: 5 - (H1) o starter da OpenAI também liga embedding, imagem, fala, moderação e decisão, e sem chave o SDK lança exceção na subida: a API e os testes não subiriam → todos os modelos `none` no padrão, só chat e transcrição ligados no perfil `ia` (critérios 19, 21; External behavior); (H2) o `env_file: .env` do `compose.yaml` levaria a chave também à API → cada serviço com a lista explícita de variáveis, sem `OPENAI_API_KEY` no `app` (critério 22, Must never); (H3) a imagem sem perfil processaria a fila com o rascunho falso → `ENV SPRING_PROFILES_ACTIVE=api` no `Dockerfile` e o processador falso preso ao perfil, não a variável (critérios 20, 24, door 2); (H4) o starter do JobRunr ignora filtros declarados como bean, então "marcar ERRO quando as tentativas acabam" nunca rodaria → o job lê `amountOfFailures()` do `JobContext` e, na 3ª tentativa, marca ERRO em vez de lançar (critério 12, Shape); (H5) 429 de crédito ou limite de gasto esgotado seria repetido e mostrado como instabilidade, e 400 de configuração culparia o usuário → 429 `insufficient_quota` e 400/422 do chat viram ERRO definitivo com log `ERROR`; concorrência do worker limitada a 4 (critérios 11, 13)
 
 ## Problem
