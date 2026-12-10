@@ -2,7 +2,10 @@ package com.expensa.backend.comum.erro.handlers;
 
 import com.expensa.backend.comum.erro.excecoes.AcessoNegadoException;
 import com.expensa.backend.comum.erro.excecoes.ConflitoException;
+import com.expensa.backend.comum.erro.excecoes.ConteudoGrandeDemaisException;
+import com.expensa.backend.comum.erro.excecoes.ConteudoNaoSuportadoException;
 import com.expensa.backend.comum.erro.excecoes.EntradaInvalidaException;
+import com.expensa.backend.comum.erro.excecoes.MuitasRequisicoesException;
 import com.expensa.backend.comum.erro.excecoes.NaoAutenticadoException;
 import com.expensa.backend.comum.erro.excecoes.RecursoNaoEncontradoException;
 import com.expensa.backend.comum.erro.excecoes.RegraDeNegocioException;
@@ -45,6 +48,21 @@ class AplicacaoExceptionHandler {
     @ExceptionHandler(AcessoNegadoException.class)
     ProblemDetail acessoNegado(AcessoNegadoException ex) {
         return problema(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
+    @ExceptionHandler(ConteudoGrandeDemaisException.class)
+    ProblemDetail grandeDemais(ConteudoGrandeDemaisException ex) {
+        return problema(HttpStatus.CONTENT_TOO_LARGE, ex.getMessage());
+    }
+
+    @ExceptionHandler(ConteudoNaoSuportadoException.class)
+    ProblemDetail naoSuportado(ConteudoNaoSuportadoException ex) {
+        return problema(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ex.getMessage());
+    }
+
+    @ExceptionHandler(MuitasRequisicoesException.class)
+    ProblemDetail muitasRequisicoes(MuitasRequisicoesException ex) {
+        return problema(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
     }
 
     @ExceptionHandler(RegraDeNegocioException.class)

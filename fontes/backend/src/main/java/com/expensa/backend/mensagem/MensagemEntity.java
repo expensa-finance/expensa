@@ -90,6 +90,10 @@ public class MensagemEntity {
         return new MensagemEntity(usuarioId, TipoMensagemEnum.PDF, null);
     }
 
+    public boolean estaEm(StatusMensagemEnum esperado) {
+        return status == esperado;
+    }
+
     public void marcarRascunho() {
         exigirStatus(StatusMensagemEnum.PROCESSANDO);
         status = StatusMensagemEnum.RASCUNHO;

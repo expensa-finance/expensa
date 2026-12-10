@@ -28,6 +28,7 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<jobrunr.version>9.1.0</jobrunr.version>
 		<sonar.projectKey>expensa-finance_expensa-backend</sonar.projectKey>
 		<sonar.organization>expensa-finance</sonar.organization>
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -50,6 +51,11 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-session-jdbc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.jobrunr</groupId>
+			<artifactId>jobrunr-spring-boot-4-starter</artifactId>
+			<version>${jobrunr.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

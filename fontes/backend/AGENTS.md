@@ -5,7 +5,8 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 ## Stack
 - Java 25, Spring Boot 4.2, monólito modular. Data JPA, Flyway, PostgreSQL 17, Spring Security, Lombok.
 - Boot 4 mudou nomes de starters e APIs (ex.: `spring-boot-starter-webmvc`). Confira a doc atual em vez de confiar no que vale para o Boot 3.
-- Previstos mas ainda fora do `pom.xml`: JobRunr, Spring AI (OpenAI/Gemini), PDFBox. Os testes usam Testcontainers.
+- Fila: JobRunr 9 (`jobrunr-spring-boot-4-starter`), com as tabelas no Postgres criadas pelo próprio JobRunr (fora do Flyway).
+- Previstos mas ainda fora do `pom.xml`: Spring AI (OpenAI/Gemini), PDFBox. Os testes usam Testcontainers.
 
 ## Comandos
 - `./mvnw spring-boot:run`: sobe o Postgres pelo `compose.yaml` (precisa do Docker).
@@ -20,6 +21,8 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 - Datas em UTC no banco (`timestamptz`, `Instant`). O mês e o dia de um lançamento são decididos no fuso `FusoHorario.BRASIL` (`comum/tempo`), e a resposta sai com o offset (`-03:00`). Para "agora", injete o `Clock`.
 - Busca sem acento: grave a versão normalizada com `TextoDeBusca.normalizar` (`comum/texto`), como `transacao.descricao_busca`, em vez de depender da extensão `unaccent`.
 - Erros em ProblemDetail (`comum/erro`): `detail` em pt-BR e, na validação, `erros: { campo: mensagem }`. Campo de item de lista sai no formato do Zod (`categorias.0.limite`), que o front usa para achar o campo do formulário. Para recusar algo que só o banco sabe (categoria de outro usuário, item repetido), lance `EntradaInvalidaException` com os erros por campo.
+- Ingestão (`ingestao/`): `mensagens/` (envio e consulta), `rascunhos/` (confirmar e descartar) e `processamento/` (job da fila, `ProcessadorDeMensagem` e limpezas). Hoje o processador é o `ProcessadorFalso`, que devolve sempre o mesmo gasto; a IA entra na Fase 5. O job só busca a mensagem com o `usuarioId` que veio no pedido.
+- Áudio: tipo detectado pelos magic bytes (`FormatoDeAudioEnum`), guardado em `anexo` (bytea) e apagado quando a mensagem é confirmada, descartada ou dá erro.
 - Schema só via Flyway, em `src/main/resources/db/migration/V{n}__descricao.sql`. Nunca edite uma migração já aplicada.
 
 ## Isolamento entre usuários: regras que não podem quebrar
