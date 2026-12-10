@@ -30,7 +30,7 @@ public record TransacaoDto(
     }
 
     /** Chame dentro de uma transação, com categoria e mensagem já carregadas. */
-    static TransacaoDto de(TransacaoEntity transacao) {
+    public static TransacaoDto de(TransacaoEntity transacao) {
         MensagemEntity mensagem = transacao.getMensagem();
         return new TransacaoDto(
                 transacao.getId(),

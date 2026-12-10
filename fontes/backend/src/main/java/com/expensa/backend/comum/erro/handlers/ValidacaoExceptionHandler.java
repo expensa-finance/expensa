@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.validation.method.ParameterErrors;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.util.LinkedHashMap;
@@ -50,6 +51,13 @@ class ValidacaoExceptionHandler {
     ResponseEntity<ProblemDetail> parametroInvalido(HandlerMethodValidationException ex) {
         Map<String, String> erros = new LinkedHashMap<>();
         ex.getParameterValidationResults().forEach(resultado -> {
+            // Corpo com @Valid num método que também valida parâmetros: os erros são
+            // dos campos do corpo, não do parâmetro inteiro.
+            if (resultado instanceof ParameterErrors errosDoCorpo) {
+                errosDoCorpo.getFieldErrors().forEach(erro -> erros.putIfAbsent(
+                        caminhoDoCampo(erro.getField()), mensagemOuPadrao(erro.getDefaultMessage())));
+                return;
+            }
             String nome = resultado.getMethodParameter().getParameterName();
             resultado.getResolvableErrors().stream().findFirst().ifPresent(erro ->
                     erros.putIfAbsent(nome != null ? nome : "parametro", mensagemOuPadrao(erro.getDefaultMessage())));

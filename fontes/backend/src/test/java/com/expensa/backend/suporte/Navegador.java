@@ -4,11 +4,13 @@ import jakarta.servlet.http.Cookie;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
@@ -39,6 +41,21 @@ public class Navegador {
         return enviar(put(url).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
+    public ResultActions delete(String url) throws Exception {
+        return enviar(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(url));
+    }
+
+    /** Multipart, como o {@code FormData} do front: um arquivo e campos de texto. */
+    public ResultActions enviarArquivo(String url, MockMultipartFile arquivo, Map<String, String> campos)
+            throws Exception {
+        var requisicao = multipart(url);
+        if (arquivo != null) {
+            requisicao.file(arquivo);
+        }
+        campos.forEach(requisicao::param);
+        return enviar(requisicao);
+    }
+
     /** PUT sem o header CSRF, para testar a proteção. */
     public ResultActions putJsonSemCsrf(String url, String json) throws Exception {
         return executar(put(url).contentType(MediaType.APPLICATION_JSON).content(json), false);
@@ -58,11 +75,11 @@ public class Navegador {
         return atributosDoUltimoSetCookie.get(nome);
     }
 
-    private ResultActions enviar(MockHttpServletRequestBuilder requisicao) throws Exception {
+    private ResultActions enviar(AbstractMockHttpServletRequestBuilder<?> requisicao) throws Exception {
         return executar(requisicao, true);
     }
 
-    private ResultActions executar(MockHttpServletRequestBuilder requisicao, boolean comCsrf) throws Exception {
+    private ResultActions executar(AbstractMockHttpServletRequestBuilder<?> requisicao, boolean comCsrf) throws Exception {
         if (!cookies.isEmpty()) {
             requisicao.cookie(cookies.entrySet().stream()
                     .map(c -> new Cookie(c.getKey(), c.getValue()))
