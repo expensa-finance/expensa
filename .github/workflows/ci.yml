@@ -31,8 +31,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
-          cache-dependency-path: fontes/backend/pom.xml
+
+      # restore-keys: quando o pom.xml muda (toda PR do Dependabot), parte do
+      # cache anterior e baixa só o que falta, em vez de bater no Maven Central.
+      - name: Cache do Maven
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('fontes/backend/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
 
       - name: Testes
         working-directory: fontes/backend
@@ -165,8 +173,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
-          cache-dependency-path: fontes/backend/pom.xml
+
+      # restore-keys: quando o pom.xml muda (toda PR do Dependabot), parte do
+      # cache anterior e baixa só o que falta, em vez de bater no Maven Central.
+      - name: Cache do Maven
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('fontes/backend/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
 
       - name: Dependências do Maven
         working-directory: fontes/backend
@@ -285,8 +301,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
-          cache-dependency-path: fontes/backend/pom.xml
+
+      # restore-keys: quando o pom.xml muda (toda PR do Dependabot), parte do
+      # cache anterior e baixa só o que falta, em vez de bater no Maven Central.
+      - name: Cache do Maven
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('fontes/backend/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
 
       - name: Backend
         if: steps.token.outputs.presente == 'true'
