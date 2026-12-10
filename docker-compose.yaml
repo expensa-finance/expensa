@@ -1,7 +1,7 @@
 # Único compose do repositório. Na raiz:
 #   1. copie .env.exemple para .env e troque a senha
 #   2. docker compose up -d                              só o banco (dia a dia)
-#      docker compose --profile completo up -d --build   banco, API e app
+#      docker compose --profile completo up -d --build   banco, API, worker e app
 #
 # Só o banco: é o que o `./mvnw spring-boot:run` sobe sozinho (ver
 # fontes/backend/src/main/resources/application-dev.properties), para a API e o
@@ -16,9 +16,11 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Os mesmos padrões da api e do worker. Sem eles, quem só define a senha
+      # (como o CI) ganha o usuário "postgres", e a API não consegue entrar.
+      POSTGRES_DB: ${POSTGRES_DB:-expensa}
+      POSTGRES_USER: ${POSTGRES_USER:-expensa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env (copie de .env.exemple)}
     volumes:
       - dados-postgres:/var/lib/postgresql/data
     # Só em 127.0.0.1: o banco não fica exposto para a rede.
@@ -47,6 +49,28 @@ services:
     # Exposta só para testar a API à mão (Postman, curl). O app usa o proxy do Nginx.
     ports:
       - "127.0.0.1:${API_PORT:-8082}:8082"
+    restart: unless-stopped
+
+  # Processa a fila de mensagens. A imagem sobe com o perfil api, que só enfileira:
+  # sem este serviço, as mensagens ficam para sempre em PROCESSANDO.
+  # Por padrão roda sem IA (ProcessadorFalso, sem custo), como no CI. Para a IA de
+  # verdade, ponha WORKER_PERFIS=worker e OPENAI_API_KEY no .env.
+  worker:
+    profiles: [completo]
+    build: ./fontes/backend
+    environment:
+      # "default" é o perfil padrão do Spring: fila ligada e ProcessadorFalso.
+      SPRING_PROFILES_ACTIVE: ${WORKER_PERFIS:-default}
+      # Sem servidor HTTP: o worker não responde requisições.
+      SPRING_MAIN_WEB_APPLICATION_TYPE: none
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-expensa}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-expensa}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      # Só vale com WORKER_PERFIS=worker; vazia, o worker com IA se recusa a subir.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   web:

@@ -38,10 +38,12 @@ Na raiz do repositório:
 
 ```bash
 cp .env.exemple .env                                  # depois troque POSTGRES_PASSWORD no .env
-docker compose --profile completo up -d --build       # banco, API e app
+docker compose --profile completo up -d --build       # banco, API, worker e app
 ```
 
 Sem `--profile completo`, o compose sobe só o banco (é o que você quer no dia a dia, seção 2).
+
+O `worker` processa a fila de mensagens (a API só enfileira). Por padrão ele roda sem IA, com o processador falso, que devolve sempre o mesmo gasto. Para a IA de verdade, ponha `WORKER_PERFIS=worker` e `OPENAI_API_KEY` no `.env`.
 
 | Endereço | O que é |
 |---|---|
