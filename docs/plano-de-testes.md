@@ -58,7 +58,7 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | 5 | `orcamento.spec.ts` | Uso da meta e das categorias, salvar, cancelar, valor inválido, mês sem meta, copiar mês anterior, link do Início | Feita (web, android e iphone) |
 | 6 | `erros-da-api.spec.ts` | Falha ao carregar e ao salvar, sessão expirada, login sem rede e com muitas tentativas, erro da IA | Feita (web, android e iphone; erro da IA só em web e android) |
 | 7 | `.github/workflows/testes-frontend.yml` | Lint, build e testes a cada PR que mexe no frontend | Feita (primeira execução no GitHub aprovada) |
-| 9 | `estrutura.spec.ts` | Acessibilidade (B6): título da aba, um só `<main>` e um só `<h1>` em cada rota | Feita (web, android e iphone; Confirmar e Despesa registrada só no celular) |
+| 9 | `estrutura.spec.ts` | Acessibilidade (B6): título da aba, um só `<main>` e um só `<h1>` em cada rota, e ordem dos cabeçalhos (primeiro é o `<h1>`, nenhum nível pulado) | Feita (web, android e iphone; Confirmar e Despesa registrada só no celular) |
 | 9 | `teclado.spec.ts` | Acessibilidade (B6): Esc e foco no diálogo Ajustar metas, Tab preso ao diálogo, foco no título ao trocar de tela, ordem do Tab em Entrar | Feita (web, android e iphone) |
 | 9 | `acessibilidade.spec.ts` | Acessibilidade (B6): varredura do axe (WCAG 2.2 A e AA) em cada rota, no diálogo Ajustar metas e em Entrar com erro | Feita (web, android e iphone; Confirmar e Despesa registrada só no celular) |
 | 8 | `relatorios.spec.ts` | Relatórios (B5): total e comparação, gastos por dia e por categoria, insight, troca de mês, mês vazio, CSV, falha ao carregar | Feita (web, android e iphone; gráfico do Início só na web) |
