@@ -1,6 +1,7 @@
 package com.expensa.backend.transacao;
 
 import com.expensa.backend.categoria.CategoriaEntity;
+import com.expensa.backend.comum.texto.TextoDeBusca;
 import com.expensa.backend.mensagem.MensagemEntity;
 import com.expensa.backend.transacao.enums.FormaPagamentoEnum;
 import com.expensa.backend.transacao.enums.OrigemEnum;
@@ -58,9 +59,12 @@ public class TransacaoEntity {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal valor;
 
-    @Setter
     @Column(nullable = false, length = 140)
     private String descricao;
+
+    /** {@link #descricao} sem acento e em minúsculas, para a busca. Muda junto com ela. */
+    @Column(name = "descricao_busca", nullable = false, length = 140)
+    private String descricaoBusca;
 
     @Setter
     @Enumerated(EnumType.STRING)
@@ -107,7 +111,7 @@ public class TransacaoEntity {
         setCategoria(categoria);
         this.tipo = Objects.requireNonNull(tipo);
         setValor(valor);
-        this.descricao = Objects.requireNonNull(descricao);
+        setDescricao(descricao);
         this.dataHora = Objects.requireNonNull(dataHora);
     }
 
@@ -118,6 +122,11 @@ public class TransacaoEntity {
             throw new IllegalArgumentException("Categoria " + categoria.getId() + " não pertence ao usuário");
         }
         this.categoria = categoria;
+    }
+
+    public void setDescricao(String descricao) {
+        this.descricao = Objects.requireNonNull(descricao);
+        this.descricaoBusca = TextoDeBusca.normalizar(descricao);
     }
 
     public void setValor(BigDecimal valor) {
