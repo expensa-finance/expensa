@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { comecarDeslogado } from "./sessao";
 
-// E-mail que o mock já considera cadastrado (`usuarioMock`, em `src/mocks/dados.ts`).
-const EMAIL_EM_USO = "marina@exemplo.com";
+// Aqui ficam só os testes de validação do formulário. Cadastro com sucesso e
+// e-mail já cadastrado dependem do servidor e são testados contra a API real em
+// `e2e-real/auth.spec.ts`.
 
 test.beforeEach(async ({ page }) => {
   await comecarDeslogado(page);
@@ -16,12 +17,6 @@ async function preencher(page: Page, { email = "joana@exemplo.com", senha = "sen
   await page.getByRole("button", { name: "Criar conta" }).click();
 }
 
-test("cadastro com sucesso entra no app", async ({ page }) => {
-  await preencher(page);
-
-  await expect(page).toHaveURL(/\/app$/);
-});
-
 test("campos vazios mostram os erros", async ({ page }) => {
   await page.getByRole("button", { name: "Criar conta" }).click();
 
@@ -34,14 +29,6 @@ test("senha curta não cria a conta", async ({ page }) => {
   await preencher(page, { senha: "1234567" });
 
   await expect(page.getByText("Mínimo de 8 caracteres.", { exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/\/criar-conta$/);
-});
-
-test("e-mail já cadastrado mostra o erro no campo", async ({ page }) => {
-  await preencher(page, { email: EMAIL_EM_USO });
-
-  await expect(page.getByText("E-mail já cadastrado.")).toBeVisible();
-  await expect(page.getByLabel("E-mail")).toHaveAttribute("aria-invalid", "true");
   await expect(page).toHaveURL(/\/criar-conta$/);
 });
 
