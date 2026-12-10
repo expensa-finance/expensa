@@ -5,6 +5,7 @@ import com.expensa.backend.comum.erro.excecoes.RecursoNaoEncontradoException;
 import com.expensa.backend.comum.erro.excecoes.RegraDeNegocioException;
 
 import jakarta.validation.Valid;
+import org.apache.tomcat.util.http.fileupload.impl.FileSizeLimitExceededException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
@@ -129,6 +131,16 @@ class ExceptionHandlersTests {
                 .contentType(MediaType.TEXT_PLAIN).content("x")), 415, "Formato não suportado.");
     }
 
+    /**
+     * Upload acima de {@code spring.servlet.multipart.max-file-size}. A causa é uma
+     * {@code IllegalStateException} do Tomcat, e o Spring também procura handler pela
+     * causa: sem um handler próprio, o {@link EntidadeExceptionHandler} respondia 409.
+     */
+    @Test
+    void uploadGrandeDemaisResponde413() throws Exception {
+        problema(mvc.perform(get("/teste/upload-grande")), 413, "Arquivo grande demais.");
+    }
+
     private static ResultActions problema(ResultActions resposta, int status, String detalhe) throws Exception {
         return resposta
                 .andExpect(status().is(status))
@@ -185,6 +197,13 @@ class ExceptionHandlersTests {
         @GetMapping("/negado")
         void negado() {
             throw new AccessDeniedException("segredo");
+        }
+
+        @GetMapping("/upload-grande")
+        void uploadGrande() {
+            // A mesma cadeia que o Tomcat produz (ver o log de um upload de 6 MB).
+            throw new MaxUploadSizeExceededException(5L * 1024 * 1024, new IllegalStateException(
+                    new FileSizeLimitExceededException("segredo: The field audio exceeds", 6_000_000, 5_242_880)));
         }
 
         @PostMapping("/corpo")

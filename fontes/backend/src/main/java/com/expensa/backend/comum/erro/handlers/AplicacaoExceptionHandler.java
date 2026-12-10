@@ -9,11 +9,13 @@ import com.expensa.backend.comum.erro.excecoes.MuitasRequisicoesException;
 import com.expensa.backend.comum.erro.excecoes.NaoAutenticadoException;
 import com.expensa.backend.comum.erro.excecoes.RecursoNaoEncontradoException;
 import com.expensa.backend.comum.erro.excecoes.RegraDeNegocioException;
+import com.expensa.backend.comum.erro.Problemas;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import static com.expensa.backend.comum.erro.Problemas.problema;
 
@@ -53,6 +55,17 @@ class AplicacaoExceptionHandler {
     @ExceptionHandler(ConteudoGrandeDemaisException.class)
     ProblemDetail grandeDemais(ConteudoGrandeDemaisException ex) {
         return problema(HttpStatus.CONTENT_TOO_LARGE, ex.getMessage());
+    }
+
+    /**
+     * Upload acima de {@code spring.servlet.multipart.max-file-size}. Precisa de
+     * handler próprio, antes do {@link EntidadeExceptionHandler}: a causa é uma
+     * {@code IllegalStateException} do Tomcat, e o Spring também casa handlers pela
+     * causa, o que fazia a resposta sair 409.
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail uploadGrandeDemais(MaxUploadSizeExceededException ex) {
+        return problema(HttpStatus.CONTENT_TOO_LARGE, Problemas.mensagemPadrao(HttpStatus.CONTENT_TOO_LARGE));
     }
 
     @ExceptionHandler(ConteudoNaoSuportadoException.class)
