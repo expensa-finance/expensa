@@ -18,6 +18,10 @@ No Linux, o WebKit (projeto `iphone`) pode pedir bibliotecas do sistema: `sudo p
 
 O Playwright sobe o próprio servidor na porta 5174. O relatório fica em `playwright-report/`.
 
+### Contra a API real
+
+`pnpm test:e2e:real` testa front e backend juntos (login, cadastro e logout), sem mock, só no Chromium. Precisa do compose completo no ar (`docker compose --profile completo up -d --build`, na raiz) e apaga do banco as contas que cria. Detalhes em [fontes/frontend/e2e-real/README.md](../fontes/frontend/e2e-real/README.md). Por enquanto roda só à mão: ainda não está no CI.
+
 No GitHub, o workflow `testes-frontend` roda tudo isso nos PRs que mexem no frontend. Se falhar, baixe o artefato `relatorio-playwright` na página da execução.
 
 ## Formatos

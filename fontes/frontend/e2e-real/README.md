@@ -17,7 +17,7 @@ Se a porta 8082 estiver ocupada (por exemplo, pela API de `./mvnw spring-boot:ru
 ## Dados criados e limpeza
 
 - Cada teste usa uma conta própria, `e2e-<uuid>@expensa.test` (`fixtures.ts`), então os testes rodam em paralelo sem depender uns dos outros.
-- Ao fim de cada teste, a fixture apaga a conta e as sessões dela direto no Postgres (`docker compose exec db psql`, em `banco.ts`). A API não tem "excluir conta".
+- Ao fim de cada teste, a fixture apaga a conta e as sessões dela direto no Postgres (`docker exec ... psql` no container `db` do compose, em `banco.ts`; não precisa do `.env`). A API não tem "excluir conta". Se o compose usar outro nome de projeto, defina `COMPOSE_PROJECT_NAME`.
 - `global-setup.ts` e `global-teardown.ts` varrem qualquer `e2e-%@expensa.test` que sobrou (execução interrompida).
 - A limpeza recusa e-mail fora do padrão `e2e-…@expensa.test`: nunca toca em conta de verdade.
 - Se um teste passar a criar dados de cliente (transações, mensagens, metas), apague-os em `sqlDeApagar` antes do `usuario`: as chaves estrangeiras não têm `on delete cascade`.
