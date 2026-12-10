@@ -61,6 +61,8 @@ export function RegistrarSucesso() {
   return (
     <div className="flex min-h-dvh flex-col bg-paper pt-safe">
       <div className="flex flex-1 flex-col items-center justify-center gap-[26px] px-6">
+        {/* Com a despesa carregada, o título visível é o <h1>; nos outros estados, a tela mantém o mesmo. */}
+        {!salva && <h1 className="sr-only">Despesa registrada</h1>}
         {id === undefined ? (
           <Aviso titulo="Link inválido" texto="Não encontramos essa despesa." acao="Ver despesas" aoClicar={() => navigate("/app/despesas")} />
         ) : transacao.isPending ? (

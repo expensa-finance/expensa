@@ -1,4 +1,5 @@
 import { Link, isRouteErrorResponse, useRouteError } from "react-router";
+import { useTituloDaPagina } from "../services/use-titulo-da-pagina";
 import { foco } from "../utils/estilos";
 import { Logo } from "../components/layout/logo";
 
@@ -9,6 +10,8 @@ import { Logo } from "../components/layout/logo";
 export function PaginaDeErro() {
   const erro = useRouteError();
   const naoEncontrada = !erro || (isRouteErrorResponse(erro) && erro.status === 404);
+
+  useTituloDaPagina(naoEncontrada ? "Página não encontrada" : "Algo deu errado");
 
   return (
     <main className="grid min-h-dvh place-items-center bg-paper px-6 pt-safe pb-safe">
