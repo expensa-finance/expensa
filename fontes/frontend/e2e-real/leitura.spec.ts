@@ -99,6 +99,9 @@ testComLancamentos.describe("Despesas", () => {
     await expect(linhas(page)).toHaveCount(2);
 
     await categorias.getByRole("button", { name: /^Todos/ }).click();
+    // Espera a URL perder a categoria: duas mudanças de filtro seguidas, rápidas
+    // demais, partem da mesma URL e a segunda desfaz a primeira.
+    await expect(categorias.getByRole("button", { name: /^Todos/ })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("combobox", { name: "Pagamento:" }).selectOption({ label: "Crédito" });
     await expect(linhas(page)).toHaveCount(2);
     await expect(linhas(page).filter({ hasText: "Nubank 4421" })).toHaveCount(2);
