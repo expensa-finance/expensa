@@ -2,6 +2,7 @@ package com.expensa.backend.comum.seguranca;
 
 import com.expensa.backend.comum.erro.excecoes.AcessoNegadoException;
 import com.expensa.backend.comum.erro.excecoes.NaoAutenticadoException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -34,6 +35,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
  * <p>O login e o cadastro são endpoints próprios ({@code AuthController}), que
  * abrem a sessão pelo {@link SessaoService}. O logout é o do Spring.
  */
+@Slf4j
 @Configuration(proxyBeanMethods = false)
 @EnableMethodSecurity
 class SegurancaConfig {
@@ -45,17 +47,25 @@ class SegurancaConfig {
             HttpSecurity http,
             SecurityContextRepository repositorioDeContexto,
             CsrfTokenRepository repositorioDeCsrf,
-            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver tratadorDeErros) throws Exception {
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver tratadorDeErros,
+            @Value("${expensa.seguranca.csrf-ativo:true}") boolean csrfAtivo) throws Exception {
+        if (csrfAtivo) {
+            // Cookie XSRF-TOKEN legível pelo JS e valor cru no header X-XSRF-TOKEN,
+            // como o axios do front envia (src/utils/api.ts).
+            http
+                    .csrf(csrf -> csrf.spa().csrfTokenRepository(repositorioDeCsrf))
+                    .addFilterAfter(new CarregarCsrfTokenFilter(), CsrfFilter.class);
+        } else {
+            // Só para testar a API à mão (Postman, curl) no ambiente local.
+            log.warn("CSRF DESLIGADO (expensa.seguranca.csrf-ativo=false). Nunca use assim fora da sua máquina.");
+            http.csrf(AbstractHttpConfigurer::disable);
+        }
         http
                 .authorizeHttpRequests(rotas -> rotas
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/cadastro").permitAll()
                         // Para onde o servlet manda erros fora do Spring MVC.
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
-                // Cookie XSRF-TOKEN legível pelo JS e valor cru no header X-XSRF-TOKEN,
-                // como o axios do front envia (src/utils/api.ts).
-                .csrf(csrf -> csrf.spa().csrfTokenRepository(repositorioDeCsrf))
-                .addFilterAfter(new CarregarCsrfTokenFilter(), CsrfFilter.class)
                 .securityContext(contexto -> contexto.securityContextRepository(repositorioDeContexto))
                 // Sem isto, cada 401 guardaria a requisição numa sessão nova (para
                 // redirecionar depois do login), criando sessões para anônimos.
