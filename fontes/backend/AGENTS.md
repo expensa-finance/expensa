@@ -42,5 +42,5 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 
 ## Armadilhas atuais
 - Testes de endpoint com sessão: use o `Navegador` (`src/test/.../suporte`), que guarda os cookies `SESSION` e `XSRF-TOKEN` e manda o header CSRF como o front.
-- O `compose.yaml` usa `postgres:latest`; a arquitetura fixa a versão 17.
+- O `compose.yaml` fixa `postgres:17-alpine`, a mesma versão da arquitetura. O volume não sobe em uma imagem mais antiga: o Postgres não lê um diretório criado por uma major maior.
 - Os testes com banco (`@SpringBootTest`, `@DataJpaTest`) sobem um Postgres pelo Testcontainers (`TestcontainersConfiguration`), então precisam do Docker.
