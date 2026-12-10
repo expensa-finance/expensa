@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "gerar-icones-pwa": "pwa-assets-generator",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:real": "playwright test -c playwright.real.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

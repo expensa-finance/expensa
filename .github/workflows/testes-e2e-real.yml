@@ -1,0 +1,102 @@
+name: Testes e2e reais
+
+# Front e backend juntos, sem mock: sobe o compose completo (Postgres, API e
+# Nginx com o app) e roda `pnpm test:e2e:real` contra http://localhost:8080.
+# Os testes com a API simulada ficam no workflow "Testes do frontend".
+# Ver fontes/frontend/e2e-real/README.md.
+
+on:
+  pull_request:
+    paths:
+      - "fontes/frontend/**"
+      - "fontes/backend/**"
+      - "docker-compose.yaml"
+      - ".github/workflows/testes-e2e-real.yml"
+  push:
+    branches: [main]
+    paths:
+      - "fontes/frontend/**"
+      - "fontes/backend/**"
+      - "docker-compose.yaml"
+      - ".github/workflows/testes-e2e-real.yml"
+
+permissions:
+  contents: read
+
+# Um push novo cancela a execução anterior do mesmo PR.
+concurrency:
+  group: testes-e2e-real-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e-real:
+    name: e2e contra a API real
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Senha descartável, só desta execução: o compose exige POSTGRES_PASSWORD
+      # e não há .env no runner. O banco não sai da máquina (127.0.0.1).
+      - name: Senha do banco desta execução
+        run: |
+          senha="$(openssl rand -hex 16)"
+          echo "::add-mask::$senha"
+          echo "POSTGRES_PASSWORD=$senha" >> "$GITHUB_ENV"
+
+      - name: Subir banco, API e app
+        run: docker compose --profile completo up -d --build
+
+      # O Nginx responde antes da API estar pronta (502). A API pronta responde 401 sem sessão.
+      - name: Esperar a API responder
+        run: |
+          for tentativa in $(seq 1 60); do
+            codigo="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/me || true)"
+            if [ "$codigo" = "401" ]; then
+              echo "API pronta depois de ${tentativa} tentativa(s)."
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "A API não respondeu 401 a tempo (último código: ${codigo})." >&2
+          exit 1
+
+      # A versão do pnpm vem do `packageManager` do package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: fontes/frontend/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: fontes/frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: fontes/frontend/pnpm-lock.yaml
+
+      - name: Instalar dependências e o Chromium
+        working-directory: fontes/frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Testes e2e reais
+        working-directory: fontes/frontend
+        run: pnpm test:e2e:real
+
+      # Relatório com print e rastro das falhas, para baixar na página da execução.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: relatorio-playwright-real
+          path: fontes/frontend/playwright-report-real/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Logs dos containers (só se falhou)
+        if: ${{ failure() }}
+        run: docker compose --profile completo logs --no-color --tail=200
+
+      - name: Derrubar e apagar os volumes
+        if: ${{ always() }}
+        run: docker compose --profile completo down -v
