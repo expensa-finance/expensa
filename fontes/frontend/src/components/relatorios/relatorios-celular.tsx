@@ -15,7 +15,7 @@ export function RelatoriosCelular({ dados }: { dados: DadosDeRelatorios }) {
   const vazio = !carregando && resumo.quantidade === 0;
 
   return (
-    <div className="flex flex-col pt-safe">
+    <div className="flex flex-1 flex-col pt-safe">
       <header className="flex items-center justify-between gap-3 px-5 pt-2.5">
         <div className="flex flex-col gap-[3px]">
           <h1 className="font-display text-[26px] font-semibold tracking-[-0.6px]">Relatórios</h1>
@@ -31,14 +31,17 @@ export function RelatoriosCelular({ dados }: { dados: DadosDeRelatorios }) {
         />
       </header>
 
-      <div className="flex flex-col gap-5 px-5 pt-[22px] pb-4">
+      <div className="flex flex-1 flex-col gap-5 px-5 pt-[22px] pb-4">
         {erro ? (
           <ErroAoCarregar titulo="Não foi possível carregar os relatórios" erro={erro} aoTentarDeNovo={tentarDeNovo} />
         ) : (
           <>
             <TotalGasto dados={dados} />
             {vazio ? (
-              <SemDespesasNoMes mes={mes} ehMesAtual={ehMesAtual} />
+              // No meio do espaço que sobra abaixo do total.
+              <div className="flex flex-1 flex-col justify-center">
+                <SemDespesasNoMes mes={mes} ehMesAtual={ehMesAtual} />
+              </div>
             ) : (
               <>
                 <CartaoGastosPorDia dados={dados} />

@@ -26,11 +26,11 @@ function ResumoDaDespesa({ transacao }: { transacao: Transacao }) {
         <Money value={valor} size="xl" />
         <div className="flex flex-col items-end gap-[3px]">
           <p className="text-[11px] text-text-secondary">{formatarDataHoraRelativa(dataHora)}</p>
-          {conta && <p className="font-mono text-[10.5px] text-text-tertiary">{conta}</p>}
+          {conta && <p className="font-mono text-[10.5px] text-text-secondary">{conta}</p>}
         </div>
       </div>
       {origem === "AUDIO" && duracaoAudioSegundos !== null && (
-        <p className="flex items-center gap-2 border-t border-line pt-3.5 text-[11px] text-text-tertiary">
+        <p className="flex items-center gap-2 border-t border-line pt-3.5 text-[11px] text-text-secondary">
           <Mic className="size-[11px]" aria-hidden />
           Registrada por voz em {formatarDuracao(duracaoAudioSegundos)}
         </p>
@@ -61,6 +61,8 @@ export function RegistrarSucesso() {
   return (
     <div className="flex min-h-dvh flex-col bg-paper pt-safe">
       <div className="flex flex-1 flex-col items-center justify-center gap-[26px] px-6">
+        {/* Com a despesa carregada, o título visível é o <h1>; nos outros estados, a tela mantém o mesmo. */}
+        {!salva && <h1 className="sr-only">Despesa registrada</h1>}
         {id === undefined ? (
           <Aviso titulo="Link inválido" texto="Não encontramos essa despesa." acao="Ver despesas" aoClicar={() => navigate("/app/despesas")} />
         ) : transacao.isPending ? (

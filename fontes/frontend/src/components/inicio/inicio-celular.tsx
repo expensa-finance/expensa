@@ -3,6 +3,7 @@ import { Mic } from "lucide-react";
 import { Money } from "../ui/money";
 import { Waveform } from "../ui/waveform";
 import { Logo } from "../layout/logo";
+import { BotaoSair } from "../auth/botao-sair";
 import { ErroAoCarregar } from "../feedback/erro-ao-carregar";
 import { Esqueleto } from "../feedback/esqueleto";
 import { LinhaDespesa } from "../despesas/linha-despesa";
@@ -43,12 +44,15 @@ export function InicioCelular({ dados }: { dados: DadosDoInicio }) {
       <header className="flex flex-col gap-3 px-5 pt-4">
         <div className="flex items-center justify-between">
           <Logo />
-          <span
-            className="grid size-10 place-items-center rounded-full bg-ink font-display text-base font-semibold text-mint"
-            aria-hidden
-          >
-            {usuario.nome.charAt(0).toLocaleUpperCase("pt-BR")}
-          </span>
+          <div className="flex items-center gap-2">
+            <BotaoSair />
+            <span
+              className="grid size-10 place-items-center rounded-full bg-ink font-display text-base font-semibold text-mint"
+              aria-hidden
+            >
+              {usuario.nome.charAt(0).toLocaleUpperCase("pt-BR")}
+            </span>
+          </div>
         </div>
         <div className="flex flex-col gap-[3px]">
           <p className="text-xs tracking-[0.2px] text-text-secondary">{formatarDataExtenso(new Date())}</p>

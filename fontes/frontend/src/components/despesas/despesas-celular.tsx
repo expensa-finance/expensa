@@ -35,7 +35,7 @@ export function DespesasCelular({ dados }: { dados: DadosDeDespesas }) {
   }
 
   return (
-    <div className="flex flex-col pt-safe">
+    <div className="flex flex-1 flex-col pt-safe">
       <header className="flex items-center justify-between gap-3 px-5 pt-2.5">
         <div className="flex flex-col gap-[3px]">
           <h1 className="font-display text-[26px] font-semibold tracking-[-0.6px]">Despesas</h1>
@@ -55,7 +55,7 @@ export function DespesasCelular({ dados }: { dados: DadosDeDespesas }) {
         />
       </header>
 
-      <div className="flex flex-col gap-[18px] px-5 pt-5 pb-4">
+      <div className="flex flex-1 flex-col gap-[18px] px-5 pt-5 pb-4">
         <div className="flex items-center gap-2.5">
           <SeletorDeMes mes={mes} aoMudar={definirMes} className="flex-1" />
           <button
@@ -120,7 +120,7 @@ export function DespesasCelular({ dados }: { dados: DadosDeDespesas }) {
         ) : carregando ? (
           <ListaCarregando rotulo="Carregando despesas…" />
         ) : filtradas.length === 0 ? (
-          <SemResultados dados={dados} />
+          <SemResultados dados={dados} className="flex-1 justify-center" />
         ) : (
           <>
             {agruparPorDia(filtradas).map((grupo) => (

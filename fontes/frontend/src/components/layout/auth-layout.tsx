@@ -26,9 +26,10 @@ function Vitrine() {
           <span className="h-0.5 w-6 bg-mint" aria-hidden />
           REGISTRO DE DESPESAS POR VOZ
         </p>
-        <h2 className="max-w-3xl font-display text-[46px] leading-[1.1] font-semibold tracking-[-1.6px] text-paper">
+        {/* Slogan da vitrine, não um cabeçalho: vem antes do <h1> da tela e quebraria a ordem dos níveis. */}
+        <p className="max-w-3xl font-display text-[46px] leading-[1.1] font-semibold tracking-[-1.6px] text-paper">
           Fale o que pagou. O resto fica organizado.
-        </h2>
+        </p>
         <p className="max-w-[520px] text-[15.5px] leading-normal text-on-dark-soft">
           Do latim expensa — “o que foi pago”. Transcrição em português com extração automática de valor, local,
           categoria e pagamento.
@@ -56,9 +57,7 @@ function Vitrine() {
         </figure>
       </div>
 
-      <p className="text-xs text-on-dark-muted">
-        © {new Date().getFullYear()} Expensa · Sincronizado entre iOS, Android e Web
-      </p>
+      <p className="text-xs text-on-dark-muted">© {new Date().getFullYear()} Expensa</p>
     </section>
   );
 }
@@ -67,8 +66,8 @@ function Vitrine() {
  * Layout escuro de Entrar e Criar conta. No celular, a tela cheia com a
  * marca no topo; na web, a vitrine à esquerda e o formulário num cartão à
  * direita. A tela (A3) entra no `<Outlet />`: título, subtítulo e formulário.
- * O conteúdo é uma coluna flex, então um `flex-1` empurra o botão para baixo
- * no celular, como no design. O cartão da web ocupa a coluna da direita, com 72 px de margem.
+ * No celular, o conteúdo fica centralizado na vertical, abaixo da marca. Na web,
+ * o cartão fica no centro da coluna da direita, com largura máxima de 448 px.
  */
 export function AuthLayout() {
   // Rotas com `handle: { voltarPara }` trocam a marca do topo (só no celular) por um botão de voltar.
@@ -81,7 +80,7 @@ export function AuthLayout() {
       <Vitrine />
 
       <main className="flex w-full flex-col pt-safe pb-safe lg:flex-1 lg:items-center lg:justify-center lg:border-l lg:border-white/8 lg:px-18 lg:py-12">
-        <div className="flex flex-1 flex-col gap-5 px-6 pt-9 pb-6 lg:w-full lg:flex-none lg:rounded-3xl lg:border lg:border-white/8 lg:bg-dark-soft lg:p-9">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-6 pt-9 pb-6 lg:flex-none lg:rounded-3xl lg:border lg:border-white/8 lg:bg-dark-soft lg:p-9">
           {voltarPara ? (
             <Link
               to={voltarPara.voltarPara}
@@ -93,7 +92,10 @@ export function AuthLayout() {
           ) : (
             <Logo tone="dark" somenteMarca className="lg:hidden" />
           )}
-          <Outlet />
+          {/* No celular, o conteúdo fica centralizado na altura que sobra abaixo da marca. */}
+          <div className="flex flex-1 flex-col justify-center gap-5 lg:flex-none">
+            <Outlet />
+          </div>
         </div>
       </main>
     </div>

@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { InputHTMLAttributes } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Eye, EyeOff } from "lucide-react";
+import { foco } from "../../utils/estilos";
 
 // `dark`: campo sobre o fundo escuro da tela (mobile). `inset`: campo dentro de um cartão escuro (web).
 const tones = {
@@ -17,13 +18,13 @@ const borders = {
 } as const;
 
 const placeholders = {
-  light: "placeholder:text-text-tertiary",
+  light: "placeholder:text-text-secondary",
   dark: "placeholder:text-on-dark-soft",
   inset: "placeholder:text-on-dark-soft",
 } as const;
 
 const iconColors = {
-  light: "text-text-tertiary",
+  light: "text-text-secondary",
   dark: "text-on-dark-muted",
   inset: "text-on-dark-muted",
 } as const;
@@ -108,7 +109,7 @@ export function Input({
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
             aria-pressed={showPassword}
-            className={`relative -mr-1 flex size-8 shrink-0 items-center justify-center rounded-full after:absolute after:-inset-1 after:content-[''] focus-visible:outline-2 focus-visible:outline-mint-mid ${iconColors[tone]}`}
+            className={`relative -mr-1 flex size-8 shrink-0 items-center justify-center rounded-full after:absolute after:-inset-1 after:content-[''] ${foco} ${iconColors[tone]}`}
           >
             {showPassword ? (
               <Eye className="size-4" aria-hidden />
