@@ -29,7 +29,7 @@ export function TotalGasto({ dados }: { dados: DadosDeRelatorios }) {
   const { resumo, variacao, mesAnterior, carregando } = dados;
   return (
     <section aria-labelledby="total-gasto" className="flex flex-col gap-2">
-      <h2 id="total-gasto" className="text-[10px] font-semibold tracking-[1.2px] text-text-tertiary uppercase">
+      <h2 id="total-gasto" className="text-[10px] font-semibold tracking-[1.2px] text-text-secondary uppercase">
         Total gasto
       </h2>
       {carregando ? <Esqueleto className="h-12 w-56" /> : <Money value={resumo.total} size="display" />}

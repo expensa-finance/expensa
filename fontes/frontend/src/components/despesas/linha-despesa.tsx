@@ -27,7 +27,7 @@ export function LinhaDespesa({ transacao, detalhe, quando, variante = "celular",
         <span className={`truncate font-medium ${v.nome}`}>{transacao.descricao}</span>
         <span className="truncate text-[11.5px] text-text-secondary">{detalhe}</span>
       </div>
-      {quando && <span className="shrink-0 text-xs whitespace-nowrap text-text-tertiary">{quando}</span>}
+      {quando && <span className="shrink-0 text-xs whitespace-nowrap text-text-secondary">{quando}</span>}
       <Money value={transacao.valor} size="sm" />
     </li>
   );

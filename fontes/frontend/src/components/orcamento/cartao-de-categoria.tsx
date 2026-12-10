@@ -42,7 +42,7 @@ export function CartaoDeCategoria({ item }: { item: OrcamentoDaCategoria }) {
       <div className="flex flex-col gap-2.5">
         <p className="flex flex-wrap items-baseline gap-x-1.5">
           <Money value={gasto} size="lg" />
-          {limite !== null && <span className="font-mono text-[12.5px] text-text-tertiary">/ {formatarMoeda(limite)}</span>}
+          {limite !== null && <span className="font-mono text-[12.5px] text-text-secondary">/ {formatarMoeda(limite)}</span>}
         </p>
         {limite !== null && estilo && (
           <ProgressBar value={gasto} max={limite} tone={estilo.barra} label={`${categoria.nome}: ${uso?.percentual}% do limite`} />

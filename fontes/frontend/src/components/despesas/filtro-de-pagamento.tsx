@@ -13,7 +13,7 @@ export function FiltroDePagamento({
   const id = useId();
   return (
     <div
-      className={`relative flex h-[31px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-medium transition-colors focus-within:border-accent ${
+      className={`relative flex h-[31px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-medium transition-colors focus-within:border-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${
         valor ? "border-transparent bg-accent text-paper" : "border-line bg-card text-text-secondary hover:bg-tint"
       }`}
     >

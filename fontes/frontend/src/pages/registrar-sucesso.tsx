@@ -26,11 +26,11 @@ function ResumoDaDespesa({ transacao }: { transacao: Transacao }) {
         <Money value={valor} size="xl" />
         <div className="flex flex-col items-end gap-[3px]">
           <p className="text-[11px] text-text-secondary">{formatarDataHoraRelativa(dataHora)}</p>
-          {conta && <p className="font-mono text-[10.5px] text-text-tertiary">{conta}</p>}
+          {conta && <p className="font-mono text-[10.5px] text-text-secondary">{conta}</p>}
         </div>
       </div>
       {origem === "AUDIO" && duracaoAudioSegundos !== null && (
-        <p className="flex items-center gap-2 border-t border-line pt-3.5 text-[11px] text-text-tertiary">
+        <p className="flex items-center gap-2 border-t border-line pt-3.5 text-[11px] text-text-secondary">
           <Mic className="size-[11px]" aria-hidden />
           Registrada por voz em {formatarDuracao(duracaoAudioSegundos)}
         </p>

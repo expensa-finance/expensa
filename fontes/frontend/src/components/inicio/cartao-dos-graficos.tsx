@@ -23,7 +23,7 @@ export function CartaoDosGraficos({ dados }: { dados: DadosDoInicio }) {
           Gastos por dia e categoria
         </h2>
         {!carregando && resumo.quantidade > 0 && (
-          <span className="font-mono text-[11.5px] text-text-tertiary">
+          <span className="font-mono text-[11.5px] text-text-secondary">
             média {formatarMoeda(resumo.mediaDiaria, { centavos: false })}/dia
           </span>
         )}

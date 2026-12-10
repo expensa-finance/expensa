@@ -35,6 +35,9 @@
   --color-mint: #6fd9ae;
   --color-mint-mid: #4fae8b;
 
+  /* Anel de foco do teclado: 3:1 ou mais nos fundos claros e escuros (WCAG 2.2, 1.4.11). */
+  --color-focus: #2e8b6a;
+
   /* Provisórios: o design não define estado de erro (ver docs/TAREFAS.md). */
   --color-danger: #b3261e;
   --color-danger-on-dark: #ff9a8f;
@@ -78,6 +81,13 @@
     color: var(--color-text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* No celular, a barra inferior flutuante não pode cobrir o item que recebe o foco. */
+  @media not (min-width: 64rem) {
+    html {
+      scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
   }
 
   body {
