@@ -35,6 +35,8 @@ public class ProcessarMensagemJob implements JobRequestHandler<ProcessarMensagem
 
     static final String ERRO_DE_LEITURA = "Não consegui entender. Tente de novo, falando o valor e o local.";
 
+    static final String ERRO_AUDIO_VAZIO = "Não ouvi nada no áudio. Tente gravar de novo.";
+
     /** Data que a IA devolver fora desta janela é descartada (fica a hora do envio). */
     private static final Duration JANELA_DE_DATA = Duration.ofDays(366);
 
@@ -57,6 +59,10 @@ public class ProcessarMensagemJob implements JobRequestHandler<ProcessarMensagem
         LeituraDaMensagem leitura;
         try {
             leitura = processador.ler(entrada);
+        } catch (FalhaDeLeitura ex) {
+            log.warn("Falha ao ler a mensagem {}: {}", pedido.mensagemId(), ex.getClass().getSimpleName());
+            finalizarComErro(pedido, ex.textoParaUsuario());
+            return;
         } catch (RuntimeException ex) {
             log.warn("Falha ao ler a mensagem {}: {}", pedido.mensagemId(), ex.getClass().getSimpleName());
             finalizarComErro(pedido, ERRO_DE_LEITURA);

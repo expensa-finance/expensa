@@ -5,24 +5,29 @@ import com.expensa.backend.comum.texto.TextoDeBusca;
 import com.expensa.backend.mensagem.enums.TipoMensagemEnum;
 import com.expensa.backend.transacao.enums.FormaPagamentoEnum;
 import tools.jackson.databind.json.JsonMapper;
+import com.openai.models.audio.AudioResponseFormat;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import org.springframework.ai.audio.transcription.AudioTranscriptionPrompt;
+import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.openai.OpenAiAudioTranscriptionOptions;
 import org.springframework.ai.openai.OpenAiChatModel.ResponseFormat;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Component;
 
 /**
- * Lê o gasto com a OpenAI. O texto da pessoa entra só na mensagem de usuário,
- * entre delimitadores, e a resposta volta num JSON de schema estrito. Áudio entra
- * na etapa seguinte: aqui uma mensagem que não é texto falha sem chamar o chat.
+ * Lê o gasto com a OpenAI. O texto da pessoa (ou a transcrição do áudio) entra só
+ * na mensagem de usuário, entre delimitadores, e a resposta volta num JSON de
+ * schema estrito. Foto e PDF ficam de fora.
  */
 @Component
 @Profile("ia")
@@ -30,6 +35,10 @@ class ProcessadorComIa implements ProcessadorDeMensagem {
 
     /** Hora local sem segundos, como o pedido manda para o modelo: {@code 2026-12-09T22:00-03:00}. */
     private static final DateTimeFormatter HORA_LOCAL = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mmXXX");
+
+    /** Dica de idioma: o Spring AI 2.1 não envia {@code languages}, então o prompt vai em português. */
+    private static final String PROMPT_TRANSCRICAO =
+            "O áudio está em português do Brasil. Transcreva só o que a pessoa disse.";
 
     /**
      * Schema estrito: todos os campos obrigatórios, e cada um pode ser nulo.
@@ -53,27 +62,63 @@ class ProcessadorComIa implements ProcessadorDeMensagem {
             """;
 
     private final ChatModel chat;
+    private final TranscriptionModel transcricao;
     private final JsonMapper json;
     private final String modelo;
+    private final String modeloTranscricao;
 
-    ProcessadorComIa(ChatModel chat, JsonMapper json,
-            @Value("${spring.ai.openai.chat.model:gpt-6-luna}") String modelo) {
+    ProcessadorComIa(ChatModel chat, TranscriptionModel transcricao, JsonMapper json,
+            @Value("${spring.ai.openai.chat.model:gpt-6-luna}") String modelo,
+            @Value("${spring.ai.openai.audio.transcription.model:gpt-transcribe}") String modeloTranscricao) {
         this.chat = chat;
+        this.transcricao = transcricao;
         this.json = json;
         this.modelo = modelo;
+        this.modeloTranscricao = modeloTranscricao;
     }
 
     @Override
     public LeituraDaMensagem ler(EntradaDaLeitura entrada) {
-        if (entrada.tipo() != TipoMensagemEnum.TEXTO) {
-            throw new IllegalStateException("tipo " + entrada.tipo());
-        }
-        String texto = entrada.texto() == null ? "" : entrada.texto();
+        String texto = switch (entrada.tipo()) {
+            case TEXTO -> entrada.texto() == null ? "" : entrada.texto();
+            case AUDIO -> transcrever(entrada);
+            default -> throw new FalhaDeLeitura(ProcessarMensagemJob.ERRO_DE_LEITURA);
+        };
         GastoExtraido extraido = extrair(texto, entrada);
         return new LeituraDaMensagem(texto, extraido.valor(), extraido.descricao(),
                 categoria(extraido.categoria(), entrada.categorias()),
                 formaPagamento(extraido.formaPagamento()), extraido.conta(),
                 dataLocal(extraido.dataHora()), extraido.confianca());
+    }
+
+    private String transcrever(EntradaDaLeitura entrada) {
+        var opcoes = (OpenAiAudioTranscriptionOptions) OpenAiAudioTranscriptionOptions.builder()
+                .responseFormat(AudioResponseFormat.JSON)
+                .prompt(PROMPT_TRANSCRICAO)
+                .model(modeloTranscricao)
+                .build();
+        var resposta = transcricao.call(new AudioTranscriptionPrompt(audio(entrada), opcoes));
+        String texto = resposta.getResult() == null ? null : resposta.getResult().getOutput();
+        if (texto == null || texto.isBlank()) {
+            throw new FalhaDeLeitura(ProcessarMensagemJob.ERRO_AUDIO_VAZIO);
+        }
+        return texto.strip();
+    }
+
+    /** Nome com extensão, para a OpenAI reconhecer o formato. Nunca o nome enviado pelo cliente. */
+    private static ByteArrayResource audio(EntradaDaLeitura entrada) {
+        String extensao = switch (entrada.mimeType() == null ? "" : entrada.mimeType()) {
+            case "audio/mp4" -> "mp4";
+            case "audio/ogg" -> "ogg";
+            default -> "webm";
+        };
+        byte[] conteudo = entrada.audio() == null ? new byte[0] : entrada.audio();
+        return new ByteArrayResource(conteudo) {
+            @Override
+            public String getFilename() {
+                return "gravacao." + extensao;
+            }
+        };
     }
 
     private GastoExtraido extrair(String texto, EntradaDaLeitura entrada) {

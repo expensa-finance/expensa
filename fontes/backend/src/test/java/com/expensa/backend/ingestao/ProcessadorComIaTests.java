@@ -5,7 +5,9 @@ import com.expensa.backend.categoria.CategoriaEntity;
 import com.expensa.backend.categoria.CategoriaRepository;
 import com.expensa.backend.ingestao.processamento.ProcessarMensagemJob;
 import com.expensa.backend.ingestao.processamento.ProcessarMensagemRequest;
+import com.expensa.backend.suporte.Audios;
 import com.expensa.backend.suporte.ContaDeTeste;
+import com.openai.models.audio.AudioResponseFormat;
 import tools.jackson.databind.json.JsonMapper;
 import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
@@ -18,11 +20,16 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.audio.transcription.AudioTranscription;
+import org.springframework.ai.audio.transcription.AudioTranscriptionPrompt;
+import org.springframework.ai.audio.transcription.AudioTranscriptionResponse;
+import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.openai.OpenAiAudioTranscriptionOptions;
 import org.springframework.ai.openai.OpenAiChatModel.ResponseFormat;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +44,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -76,6 +84,9 @@ class ProcessadorComIaTests {
 
     @MockitoBean
     ChatModel chat;
+
+    @MockitoBean
+    TranscriptionModel transcricao;
 
     @MockitoBean
     Clock relogio;
@@ -227,6 +238,54 @@ class ProcessadorComIaTests {
                 .andExpect(jsonPath("$.rascunho.descricao").value("Padaria"));
     }
 
+    @Test
+    void audioViraTranscricaoERascunho() throws Exception {
+        String transcricaoTexto = "Gastei quarenta e dois e noventa no mercado no pix";
+        when(transcricao.call(any(AudioTranscriptionPrompt.class)))
+                .thenReturn(new AudioTranscriptionResponse(new AudioTranscription(transcricaoTexto)))
+                .thenReturn(new AudioTranscriptionResponse(new AudioTranscription("a".repeat(2500))));
+        when(chat.call(any(Prompt.class))).thenReturn(resposta(gasto("Mercado")));
+
+        long mensagem = enviarAudio(Audios.mp4());
+        job.run(new ProcessarMensagemRequest(mensagem, ana.id()));
+
+        ana.navegador().get("/api/mensagens/" + mensagem)
+                .andExpect(jsonPath("$.status").value("RASCUNHO"))
+                .andExpect(jsonPath("$.rascunho.transcricao").value(transcricaoTexto))
+                .andExpect(jsonPath("$.rascunho.descricao").value("Gasto"));
+
+        var pedidoAudio = org.mockito.ArgumentCaptor.forClass(AudioTranscriptionPrompt.class);
+        verify(transcricao).call(pedidoAudio.capture());
+        assertThat(pedidoAudio.getValue().getInstructions().getFilename()).isEqualTo("gravacao.mp4");
+        var opcoes = (OpenAiAudioTranscriptionOptions) pedidoAudio.getValue().getOptions();
+        assertThat(opcoes.getModel()).isEqualTo("gpt-transcribe");
+        assertThat(opcoes.getResponseFormat()).isEqualTo(AudioResponseFormat.JSON);
+        assertThat(opcoes.getLanguage()).isNull();
+        assertThat(opcoes.getPrompt()).contains("português");
+        assertThat(pedidoCapturado().getUserMessage().getText()).contains(transcricaoTexto);
+
+        long longa = enviarAudio(Audios.webm());
+        job.run(new ProcessarMensagemRequest(longa, ana.id()));
+        ana.navegador().get("/api/mensagens/" + longa)
+                .andExpect(jsonPath("$.rascunho.transcricao").value("a".repeat(2000)));
+    }
+
+    @Test
+    void audioSemFalaViraErroSemChamarOChat() throws Exception {
+        when(transcricao.call(any(AudioTranscriptionPrompt.class)))
+                .thenReturn(new AudioTranscriptionResponse(new AudioTranscription("  ")));
+
+        long mensagem = enviarAudio(Audios.ogg());
+        job.run(new ProcessarMensagemRequest(mensagem, ana.id()));
+
+        ana.navegador().get("/api/mensagens/" + mensagem)
+                .andExpect(jsonPath("$.status").value("ERRO"))
+                .andExpect(jsonPath("$.erro").value("Não ouvi nada no áudio. Tente gravar de novo."))
+                .andExpect(jsonPath("$.rascunho").isEmpty());
+        assertThat(anexosDa(mensagem)).isZero();
+        verify(chat, never()).call(any(Prompt.class));
+    }
+
     private long processar(String texto) throws Exception {
         long mensagem = enviar(texto);
         job.run(new ProcessarMensagemRequest(mensagem, ana.id()));
@@ -235,6 +294,15 @@ class ProcessadorComIaTests {
 
     private long enviar(String texto) throws Exception {
         String corpo = ana.navegador().postJson("/api/mensagens", json.writeValueAsString(Map.of("texto", texto)))
+                .andExpect(status().isAccepted())
+                .andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(corpo, "$.id");
+        return id.longValue();
+    }
+
+    private long enviarAudio(org.springframework.mock.web.MockMultipartFile audio) throws Exception {
+        String corpo = ana.navegador().enviarArquivo("/api/mensagens", audio,
+                        java.util.Map.of("mimeType", audio.getContentType(), "duracaoSegundos", "6"))
                 .andExpect(status().isAccepted())
                 .andReturn().getResponse().getContentAsString();
         Number id = JsonPath.read(corpo, "$.id");
@@ -264,6 +332,12 @@ class ProcessadorComIaTests {
 
     private int rascunhosDa(long mensagem) {
         Integer total = jdbc.queryForObject("select count(*) from rascunho where mensagem_id = ?",
+                Integer.class, mensagem);
+        return total == null ? 0 : total;
+    }
+
+    private int anexosDa(long mensagem) {
+        Integer total = jdbc.queryForObject("select count(*) from anexo where mensagem_id = ?",
                 Integer.class, mensagem);
         return total == null ? 0 : total;
     }
