@@ -52,8 +52,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Texto vira rascunho pela IA (perfil {@code ia}), com um {@link ChatModel} falso.
- * O áudio e as falhas da OpenAI ficam nas fatias seguintes.
+ * Texto e áudio viram rascunho pela IA (perfil {@code ia}), com modelos falsos.
  */
 @SpringBootTest(properties = {
         "jobrunr.background-job-server.enabled=false",
@@ -125,7 +124,10 @@ class ProcessadorComIaTests {
         assertThat(transacoesDaAna()).isZero();
 
         var pedido = pedidoCapturado();
-        var formato = ((OpenAiChatOptions) pedido.getOptions()).getResponseFormat();
+        var opcoes = (OpenAiChatOptions) pedido.getOptions();
+        assertThat(opcoes.getModel()).isEqualTo("gpt-6-luna");
+        assertThat(opcoes.getReasoningEffort()).isEqualTo("low");
+        var formato = opcoes.getResponseFormat();
         assertThat(formato.getType()).isEqualTo(ResponseFormat.Type.JSON_SCHEMA);
         assertThat(formato.getStrict()).isTrue();
         verify(chat, times(1)).call(any(Prompt.class));

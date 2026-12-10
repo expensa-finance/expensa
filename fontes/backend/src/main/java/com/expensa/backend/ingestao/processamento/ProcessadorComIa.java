@@ -12,9 +12,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.springframework.ai.audio.transcription.AudioTranscriptionPrompt;
 import org.springframework.ai.audio.transcription.TranscriptionModel;
+import java.util.function.Supplier;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.metadata.FinishReasonCategory;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiAudioTranscriptionOptions;
 import org.springframework.ai.openai.OpenAiChatModel.ResponseFormat;
@@ -97,7 +100,7 @@ class ProcessadorComIa implements ProcessadorDeMensagem {
                 .prompt(PROMPT_TRANSCRICAO)
                 .model(modeloTranscricao)
                 .build();
-        var resposta = transcricao.call(new AudioTranscriptionPrompt(audio(entrada), opcoes));
+        var resposta = chamar(() -> transcricao.call(new AudioTranscriptionPrompt(audio(entrada), opcoes)), true);
         String texto = resposta.getResult() == null ? null : resposta.getResult().getOutput();
         if (texto == null || texto.isBlank()) {
             throw new FalhaDeLeitura(ProcessarMensagemJob.ERRO_AUDIO_VAZIO);
@@ -133,12 +136,40 @@ class ProcessadorComIa implements ProcessadorDeMensagem {
                 .model(modelo)
                 .build();
         var prompt = new Prompt(List.of(new SystemMessage(sistema(entrada)), new UserMessage(delimitar(texto))), opcoes);
-        var resposta = chat.call(prompt);
-        String conteudo = resposta.getResult().getOutput().getText();
+        var resposta = chamar(() -> chat.call(prompt), false);
+        Generation geracao = resposta.getResult();
+        if (geracao == null || geracao.getOutput() == null || recusou(geracao)) {
+            throw new FalhaDeLeitura(ProcessarMensagemJob.ERRO_DE_LEITURA);
+        }
+        String conteudo = geracao.getOutput().getText();
+        if (conteudo == null || conteudo.isBlank()) {
+            throw new FalhaDeLeitura(ProcessarMensagemJob.ERRO_DE_LEITURA);
+        }
         try {
             return json.readValue(conteudo, GastoExtraido.class);
-        } catch (Exception ex) {
-            throw new IllegalStateException("resposta fora do schema", ex);
+        } catch (RuntimeException ex) {
+            throw new FalhaDeLeitura(ProcessarMensagemJob.ERRO_DE_LEITURA);
+        }
+    }
+
+    private static boolean recusou(Generation geracao) {
+        var meta = geracao.getMetadata();
+        if (meta == null) {
+            return false;
+        }
+        return meta.getFinishReasonCategory() == FinishReasonCategory.FILTERED
+                || "refusal".equalsIgnoreCase(meta.getFinishReason());
+    }
+
+    private static <T> T chamar(Supplier<T> chamada, boolean transcricao) {
+        try {
+            return chamada.get();
+        } catch (RuntimeException ex) {
+            RuntimeException classificada = FalhaDaOpenAi.classificar(ex, transcricao);
+            if (classificada != null) {
+                throw classificada;
+            }
+            throw ex;
         }
     }
 

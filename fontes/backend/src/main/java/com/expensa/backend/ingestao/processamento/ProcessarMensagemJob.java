@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jobrunr.jobs.annotations.Job;
 import org.jobrunr.jobs.lambdas.JobRequestHandler;
+import org.jobrunr.server.runner.ThreadLocalJobContext;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -36,6 +37,8 @@ public class ProcessarMensagemJob implements JobRequestHandler<ProcessarMensagem
     static final String ERRO_DE_LEITURA = "Não consegui entender. Tente de novo, falando o valor e o local.";
 
     static final String ERRO_AUDIO_VAZIO = "Não ouvi nada no áudio. Tente gravar de novo.";
+
+    static final String ERRO_AGORA = "Não consegui processar agora. Tente de novo em instantes.";
 
     /** Data que a IA devolver fora desta janela é descartada (fica a hora do envio). */
     private static final Duration JANELA_DE_DATA = Duration.ofDays(366);
@@ -60,15 +63,49 @@ public class ProcessarMensagemJob implements JobRequestHandler<ProcessarMensagem
         try {
             leitura = processador.ler(entrada);
         } catch (FalhaDeLeitura ex) {
-            log.warn("Falha ao ler a mensagem {}: {}", pedido.mensagemId(), ex.getClass().getSimpleName());
+            registrar(false, pedido, ex);
             finalizarComErro(pedido, ex.textoParaUsuario());
             return;
+        } catch (FalhaDeConfiguracao ex) {
+            registrar(true, pedido, ex);
+            finalizarComErro(pedido, ERRO_AGORA);
+            return;
+        } catch (FalhaTemporaria ex) {
+            registrar(false, pedido, ex);
+            if (ultimaTentativa()) {
+                finalizarComErro(pedido, ERRO_AGORA);
+                return;
+            }
+            throw ex;
         } catch (RuntimeException ex) {
-            log.warn("Falha ao ler a mensagem {}: {}", pedido.mensagemId(), ex.getClass().getSimpleName());
+            log.warn("Falha ao ler a mensagem {}: {} status={} code={} type={}",
+                    pedido.mensagemId(), ex.getClass().getSimpleName(), null, null, null);
             finalizarComErro(pedido, ERRO_DE_LEITURA);
             return;
         }
         gravar(pedido, leitura);
+    }
+
+    /**
+     * Tentativas 1 e 2 ({@code amountOfFailures} 0 e 1) deixam o JobRunr repetir.
+     * A 3ª, ou uma chamada direta sem contexto, encerra em ERRO.
+     */
+    private boolean ultimaTentativa() {
+        if (!ThreadLocalJobContext.hasJobContext()) {
+            return true;
+        }
+        return jobContext().amountOfFailures() >= 2;
+    }
+
+    /** Id, classe, status e code/type. A mensagem da exceção do provedor fica de fora. */
+    private void registrar(boolean erro, ProcessarMensagemRequest pedido, DetalheDaFalha falha) {
+        if (erro) {
+            log.error("Falha ao ler a mensagem {}: {} status={} code={} type={}",
+                    pedido.mensagemId(), falha.classe(), falha.statusHttp(), falha.codigo(), falha.tipo());
+            return;
+        }
+        log.warn("Falha ao ler a mensagem {}: {} status={} code={} type={}",
+                pedido.mensagemId(), falha.classe(), falha.statusHttp(), falha.codigo(), falha.tipo());
     }
 
     /** Transação curta: a conexão volta ao pool antes da chamada à IA. */
