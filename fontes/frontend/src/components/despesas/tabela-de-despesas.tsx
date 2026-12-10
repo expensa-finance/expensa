@@ -76,7 +76,7 @@ export function TabelaDeDespesas({ dados }: { dados: DadosDeDespesas }) {
                 </td>
                 <td className={celula}>
                   <span
-                    className={`inline-flex items-center gap-[5px] font-mono text-[11px] whitespace-nowrap ${t.origem === "AUDIO" ? "text-accent" : "text-text-tertiary"}`}
+                    className={`inline-flex items-center gap-[5px] font-mono text-[11px] whitespace-nowrap ${t.origem === "AUDIO" ? "text-accent" : "text-text-secondary"}`}
                   >
                     {t.origem === "AUDIO" && <Mic className="size-3" aria-hidden />}
                     {descreverOrigem(t)}

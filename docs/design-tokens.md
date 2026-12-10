@@ -14,13 +14,14 @@ Extraídos de `expensa_project.pen` (página "Registro de despesas por voz"). Fo
 | `inkSoft` | `#1E2422` | variação do `ink` |
 | `text-primary` | `#101311` | texto principal |
 | `text-secondary` | `#636A66` | texto secundário |
-| `text-tertiary` | `#A8AEAA` | texto de apoio, placeholders |
+| `text-tertiary` | `#A8AEAA` | só ícones decorativos (contraste 1,9 a 2,3 não serve para texto; texto de apoio e placeholders usam `text-secondary`) |
 | `accent` | `#17624B` | verde de ação (botões, item ativo, barras) |
 | `accent-soft` | `#DCEDE4` | fundo do item ativo, chips suaves |
 | `dark` | `#0C1411` | fundo das telas de login e cartões escuros |
 | `dark-soft` | `#1B2622` | campos e cartões sobre o fundo escuro |
 | `on-dark-soft` | `#93A09A` | texto secundário sobre o escuro |
 | `mint` | `#6FD9AE` | destaques e waveform sobre o escuro |
+| `focus` | `#2E8B6A` | anel de foco do teclado (não vem do design; criado na B6, 3:1 ou mais em fundos claros e escuros) |
 
 ## Cores usadas direto nos nós, sem variável
 
@@ -30,7 +31,7 @@ Sugestão: criar variáveis para as que se repetem muito.
 |---|---|---|
 | `#4FAE8B` | 63 | `mint-mid` (waveform, barras) |
 | `#EDEEE9` | 10 | `tint-strong` |
-| `#7E8B85` | 34 | `on-dark-muted` |
+| `#7E8B85` | 34 | `on-dark-muted` (no código é `#808D87`: o do design dá 4,39 sobre `dark-soft`, abaixo de 4,5; o novo dá 4,51 e continua mais escuro que `on-dark-soft`) |
 | `#D6DEDA`, `#E7EFEB` | 45 | `on-dark`, `on-dark-strong` (texto claro sobre escuro) |
 | `#FFFFFF0F`, `#FFFFFF14`, `#FFFFFF1A` | bordas e fundos translúcidos sobre o escuro | `white-6`, `white-8`, `white-10` |
 | `#4285F4` | ícone do Google | só se o login com Google entrar |

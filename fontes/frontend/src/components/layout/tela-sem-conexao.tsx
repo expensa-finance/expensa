@@ -8,8 +8,8 @@ import { Logo } from "./logo";
  */
 export function TelaSemConexao() {
   return (
-    <div role="alert" className="grid min-h-dvh place-items-center bg-paper px-6 pt-safe pb-safe">
-      <div className="flex max-w-sm flex-col items-center gap-4 text-center">
+    <main className="grid min-h-dvh place-items-center bg-paper px-6 pt-safe pb-safe">
+      <div role="alert" className="flex max-w-sm flex-col items-center gap-4 text-center">
         <Logo size="lg" somenteMarca />
         <h1 className="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.4px]">
           <WifiOff className="size-5 text-text-secondary" aria-hidden />
@@ -19,6 +19,6 @@ export function TelaSemConexao() {
           O Expensa precisa da internet para abrir sua conta. Esta tela continua sozinha assim que a conexão voltar.
         </p>
       </div>
-    </div>
+    </main>
   );
 }

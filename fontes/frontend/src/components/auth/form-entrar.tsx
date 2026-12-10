@@ -47,7 +47,7 @@ export function FormEntrar() {
   const tamanho = web ? "md" : "lg";
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-1 flex-col gap-4 lg:flex-none">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Input
         name="email"
         type="email"
@@ -81,7 +81,6 @@ export function FormEntrar() {
           {erroGeral}
         </p>
       )}
-      <div className="flex-1 lg:hidden" aria-hidden />
       <Button type="submit" variant="primary" size="lg" fullWidth disabled={login.isPending}>
         {login.isPending ? "Entrando..." : "Entrar"}
       </Button>

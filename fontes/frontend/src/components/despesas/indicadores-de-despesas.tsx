@@ -39,7 +39,7 @@ export function IndicadoresDeDespesas({ dados }: { dados: DadosDeDespesas }) {
           className="flex min-w-0 flex-col gap-2 rounded-cta px-5 py-[18px]"
         >
           <dt
-            className={`text-[10.5px] font-semibold tracking-[1.1px] uppercase ${escuro ? "text-on-dark-soft" : "text-text-tertiary"}`}
+            className={`text-[10.5px] font-semibold tracking-[1.1px] uppercase ${escuro ? "text-on-dark-soft" : "text-text-secondary"}`}
           >
             {rotulo}
           </dt>
