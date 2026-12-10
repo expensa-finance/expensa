@@ -9,7 +9,7 @@ import type { Gravacao } from "./use-gravador";
  * a mensagem em `PROCESSANDO`; o resultado vem por `useMensagemQuery`.
  *
  * Campos do formulário: `audio` (arquivo), `mimeType` e `duracaoSegundos`
- * (informativa; o servidor revalida o tipo pelo conteúdo e limita a duração).
+ * (inteiro, informativa; o servidor revalida o tipo pelo conteúdo e limita a duração).
  */
 export function useEnviarMensagemMutation() {
   const queryClient = useQueryClient();
@@ -19,7 +19,8 @@ export function useEnviarMensagemMutation() {
       // Nome fixo: o servidor gera o próprio nome de arquivo.
       corpo.append("audio", audio, "gravacao");
       corpo.append("mimeType", mimeType);
-      corpo.append("duracaoSegundos", String(duracaoSegundos));
+      // A API só aceita segundos inteiros (o gravador mede com uma casa decimal).
+      corpo.append("duracaoSegundos", String(Math.round(duracaoSegundos)));
       const { data } = await api.post("/mensagens", corpo, { timeout: 30_000 });
       return mensagemSchema.parse(data);
     },
