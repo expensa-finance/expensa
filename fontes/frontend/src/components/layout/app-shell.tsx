@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useMatches } from "react-router";
 import { ChartPie, House, Mic, Receipt, Wallet, type LucideIcon } from "lucide-react";
 import { useUsuario } from "../../services/use-sessao";
 import { foco } from "../../utils/estilos";
+import { BotaoSair } from "../auth/botao-sair";
 import { Logo } from "./logo";
 
 type ItemNavegacao = {
@@ -67,10 +68,11 @@ function Sidebar() {
         >
           {usuario.nome.charAt(0).toLocaleUpperCase("pt-BR")}
         </span>
-        <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-[12.5px] font-semibold">{usuario.nome}</span>
           <span className="truncate font-mono text-[10.5px] text-text-secondary">{usuario.email}</span>
         </div>
+        <BotaoSair variant="secondary" />
       </div>
     </aside>
   );
