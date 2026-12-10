@@ -14,6 +14,8 @@ pnpm test:e2e --project=web                    # só um formato: web, android ou
 pnpm test:e2e:ui                               # interface para ver e depurar
 ```
 
+O CI roda só o projeto `web` (`pnpm test:e2e --project=web`), para ser mais rápido. Os formatos `android` e `iphone` (layout de celular, WebKit) ficam por sua conta, localmente: rode `pnpm test:e2e` inteiro antes de abrir PR que mexe em layout, navegação ou telas.
+
 No Linux, o WebKit (projeto `iphone`) pode pedir bibliotecas do sistema: `sudo pnpm exec playwright install-deps webkit`.
 
 O Playwright sobe o próprio servidor na porta 5174. O relatório fica em `playwright-report/`.
