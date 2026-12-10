@@ -19,6 +19,8 @@ COPY --from=build --chown=app:app \
 
 USER app
 
+ENV SPRING_PROFILES_ACTIVE=api
+
 EXPOSE 8082
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

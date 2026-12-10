@@ -16,7 +16,7 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 - Pacote raiz `com.expensa.backend`, um subpacote por módulo: `usuario`, `categoria`, `mensagem`, `ingestao`, `transacao`, `orcamento`. O que é transversal (erros, segurança, configuração) fica em `comum`.
 - Dentro de cada módulo, os enums ficam em `enums/` e cada subdomínio em uma subpasta própria (ex.: `usuario/auth`).
 - Nomes de domínio, tabelas e colunas em português.
-- `api` e `worker` usam a mesma imagem e mudam só o perfil Spring (`org.jobrunr.background-job-server.enabled`). A IA roda só no worker.
+- `api` e `worker` usam a mesma imagem. O `Dockerfile` sobe com o perfil `api` (enfileira, sem IA). O `worker` não abre porta HTTP, processa a fila e é o único que recebe `OPENAI_API_KEY`.
 - Fluxo de registro: `POST /api/mensagens` enfileira um job e responde `202`, o worker grava um rascunho, o front faz polling em `GET /api/mensagens/{id}` e confirma em `POST /api/rascunhos/{id}/confirmar`. O painel lê direto do banco, sem IA.
 - Datas em UTC no banco (`timestamptz`, `Instant`). O mês e o dia de um lançamento são decididos no fuso `FusoHorario.BRASIL` (`comum/tempo`), e a resposta sai com o offset (`-03:00`). Para "agora", injete o `Clock`.
 - Busca sem acento: grave a versão normalizada com `TextoDeBusca.normalizar` (`comum/texto`), como `transacao.descricao_busca`, em vez de depender da extensão `unaccent`.

@@ -5,6 +5,7 @@ import com.expensa.backend.categoria.CategoriaEntity;
 import com.expensa.backend.categoria.CategoriaRepository;
 import com.expensa.backend.ingestao.processamento.ProcessarMensagemJob;
 import com.expensa.backend.ingestao.processamento.ProcessarMensagemRequest;
+import com.expensa.backend.ingestao.processamento.ProcessadorDeMensagem;
 import com.expensa.backend.suporte.Audios;
 import com.expensa.backend.suporte.ContaDeTeste;
 import com.openai.models.audio.AudioResponseFormat;
@@ -32,6 +33,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiAudioTranscriptionOptions;
 import org.springframework.ai.openai.OpenAiChatModel.ResponseFormat;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -71,6 +73,9 @@ class ProcessadorComIaTests {
 
     @Autowired
     ProcessarMensagemJob job;
+
+    @Autowired
+    ProcessadorDeMensagem processador;
 
     @Autowired
     CategoriaRepository categorias;
@@ -122,6 +127,7 @@ class ProcessadorComIaTests {
                 .andExpect(jsonPath("$.rascunho.dataHora").value("2026-12-09T22:00:00-03:00"))
                 .andExpect(jsonPath("$.rascunho.confianca").value(0.93));
         assertThat(transacoesDaAna()).isZero();
+        assertThat(AopUtils.getTargetClass(processador).getSimpleName()).isEqualTo("ProcessadorComIa");
 
         var pedido = pedidoCapturado();
         var opcoes = (OpenAiChatOptions) pedido.getOptions();
