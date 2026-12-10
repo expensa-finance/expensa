@@ -14,8 +14,8 @@ Em desenvolvimento (`pnpm dev`), o [MSW](https://mswjs.io) intercepta as chamada
 
 | Método e rota | Corpo | Resposta |
 |---|---|---|
-| `POST /api/auth/login` | `{ email, senha, lembrar }` | 200 `Usuario` · 401 senha errada |
-| `POST /api/auth/cadastro` | `{ nome, email, senha }` | 201 `Usuario` · 409 e-mail já existe |
+| `POST /api/auth/login` | `{ email, senha, lembrar }` | 200 `Usuario` · 401 senha errada ou conta bloqueada (5 falhas, `detail` traz o tempo) · 403 conta suspensa |
+| `POST /api/auth/cadastro` | `{ nome, email, senha }` | 201 `Usuario` · 400 campo inválido · 409 e-mail já existe (`erros.email`) |
 | `POST /api/auth/logout` | — | 204 |
 | `GET /api/me` | — | 200 `Usuario` · 401 sem sessão |
 | `GET /api/categorias` | — | 200 `Categoria[]` |
@@ -29,6 +29,10 @@ Em desenvolvimento (`pnpm dev`), o [MSW](https://mswjs.io) intercepta as chamada
 | `DELETE /api/rascunhos/{id}` | — | 204 (descartar) |
 
 Erros seguem o ProblemDetail do Spring (`application/problem+json`): `{ title, status, detail, erros? }`, em que `erros` é `{ campo: mensagem }`. Mostre ao usuário com `mensagemDeErro(error)` e use `errosDeCampo(error)` nos formulários (ambos de `utils/api.ts`).
+
+## Auth: conferido contra a API real
+
+Login, cadastro, logout e `GET /api/me` foram conferidos com `VITE_API_MOCK=false` (PR de integração de auth). O cookie `XSRF-TOKEN` já vem na resposta 401 do primeiro `GET /api/me`, antes do primeiro `POST`. Limites dos campos (iguais aos do backend): nome até 100, e-mail até 254, senha de 8 a 72 no cadastro e até 200 no login.
 
 ## Testar um caso específico
 
