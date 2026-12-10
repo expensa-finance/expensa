@@ -22,7 +22,7 @@ O Playwright sobe o próprio servidor na porta 5174. O relatório fica em `playw
 
 ### Contra a API real
 
-`pnpm test:e2e:real` testa front e backend juntos (login, cadastro e logout), sem mock, só no Chromium. Precisa do compose completo no ar (`docker compose --profile completo up -d --build`, na raiz) e apaga do banco as contas que cria. Detalhes em [fontes/frontend/e2e-real/README.md](../fontes/frontend/e2e-real/README.md). No CI, o workflow `testes-e2e-real.yml` sobe o compose e roda esses testes em toda PR que mexe em `fontes/frontend`, `fontes/backend` ou no `docker-compose.yaml`.
+`pnpm test:e2e:real` testa front e backend juntos, sem mock, só no Chromium: login, cadastro e logout (`auth.spec.ts`), o contrato das respostas contra os schemas Zod (`contrato.spec.ts`), Início, Despesas e Relatórios (`leitura.spec.ts`) e Orçamento (`orcamento.spec.ts`). Precisa do compose completo no ar (`docker compose --profile completo up -d --build`, na raiz) e apaga do banco as contas e os dados que cria. Detalhes em [fontes/frontend/e2e-real/README.md](../fontes/frontend/e2e-real/README.md). No CI, o workflow `testes-e2e-real.yml` sobe o compose e roda esses testes em toda PR que mexe em `fontes/frontend`, `fontes/backend` ou no `docker-compose.yaml`.
 
 No GitHub, o workflow `testes-frontend` roda tudo isso nos PRs que mexem no frontend. Se falhar, baixe o artefato `relatorio-playwright` na página da execução.
 

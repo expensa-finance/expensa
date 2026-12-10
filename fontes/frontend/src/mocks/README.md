@@ -34,6 +34,16 @@ Erros seguem o ProblemDetail do Spring (`application/problem+json`): `{ title, s
 
 Login, cadastro, logout e `GET /api/me` foram conferidos com `VITE_API_MOCK=false` (PR de integração de auth). O cookie `XSRF-TOKEN` já vem na resposta 401 do primeiro `GET /api/me`, antes do primeiro `POST`. Limites dos campos (iguais aos do backend): nome até 100, e-mail até 254, senha de 8 a 72 no cadastro e até 200 no login.
 
+## Leitura e orçamento: conferidos contra a API real
+
+Início, Despesas, Relatórios e Orçamento foram conferidos com `VITE_API_MOCK=false` (PR de integração das fases 2 e 3 do backend). O `e2e-real/contrato.spec.ts` passa cada resposta pelos schemas daqui, e o `leitura.spec.ts` e o `orcamento.spec.ts` cobrem as telas. Não houve diferença de contrato. O que vale saber:
+
+- **Filtros:** as telas só mandam `?mes=`. Categoria, forma de pagamento e busca são filtradas no front, sobre a lista do mês. O `categoriaId` e a `busca` da API existem e seguem as mesmas regras (sem acento, por descrição ou valor), mas ninguém os usa hoje.
+- **Mês:** sem `mes`, a API devolve o mês atual, não tudo. O mês de um lançamento é decidido no fuso de Brasília: 23h30 do dia 31 (já dia 1º em UTC) fica no mês 31.
+- **`dataHora`:** sai com o offset (`2025-03-31T23:30:00-03:00`), sem fração de segundo.
+- **Dinheiro:** número com duas casas (`120.00`), também na resposta do `PUT /api/orcamento` (antes, as metas por categoria saíam como `600.5`).
+- **Orçamento:** as metas por categoria voltam na ordem das categorias, não na ordem enviada. Os erros por campo usam o caminho do Zod: `limite`, `categorias.0.limite` e `categorias.0.categoriaId` ("Categoria não encontrada."). O formulário só recebe esses erros do servidor quando a validação do front deixa passar, como no caso da categoria.
+
 ## Testar um caso específico
 
 Para ver um estado de erro ou vazio sem mexer nos handlers, sobrescreva uma rota no console do navegador:

@@ -20,7 +20,18 @@ Referências:
 | 5. Worker e IA | **Falta** |
 | 6. Acabamento (deploy, CI, admin, lançamento manual) | **Falta** |
 
-Falta também **ligar cada tela do front à API real**. Nenhuma tela foi conferida contra o backend ainda, e é aí que aparecem os erros de parse do Zod.
+Integração das telas com a API real:
+
+| Etapa | Estado |
+|---|---|
+| Auth (fase 1) | Feita (#76), com e2e real |
+| Início, Despesas e Relatórios (fase 2) | Conferida, com e2e real (`contrato.spec.ts` e `leitura.spec.ts`). Sem diferença de contrato |
+| Orçamento (fase 3) | Conferida, com e2e real (`orcamento.spec.ts`). Só a escala do dinheiro na resposta do `PUT` mudou (ver abaixo) |
+| Registrar por voz (fase 4) | Integrado com o `ProcessadorFalso` (#75). Falta a IA (fase 5) |
+
+O `e2e-real/contrato.spec.ts` passa cada resposta pelos schemas Zod do front. Diferença de contrato nova aparece ali, com o caminho do campo.
+
+**Pendência para a Pessoa B (`ingestao/`): o `POST /api/mensagens` esgota o pool de conexões com uns dez envios simultâneos.** O `FilaDeMensagens` enfileira o job num `@TransactionalEventListener` (depois do commit), mas a conexão da transação JPA só é devolvida depois que os listeners rodam. O `enqueue` do JobRunr pede uma segunda conexão ao mesmo pool (Hikari, 10 conexões), e com cerca de 10 requisições ao mesmo tempo todas ficam segurando uma conexão e esperando outra. Resultado: 30 s parado e 500 (`Connection is not available, request timed out after 30000ms`). Achado no e2e real, que agora manda as mensagens uma por vez (`api.lancarTodos`). Caminhos possíveis: enfileirar fora da transação (no controller, depois do service) ou dar ao JobRunr um `DataSource` próprio. Aumentar o pool só adia o problema.
 
 Desvios do plano original, para ninguém procurar o que não existe:
 
@@ -102,7 +113,7 @@ Um PR por item, em branches `feat/integra-<tela>`:
   - Nunca expor a entity no JSON.
   - Campo sem valor sai como `null`, nunca omitido, porque o Zod exige a chave. Por isso, nada de `@JsonInclude(NON_NULL)`.
 - **Datas:** `dataHora` sai em ISO 8601 com offset (`-03:00`), no fuso `America/Sao_Paulo` (`FusoHorario.BRASIL`).
-- **Dinheiro:** `BigDecimal` com escala 2, que o Jackson serializa como número.
+- **Dinheiro:** `BigDecimal` com escala 2, que o Jackson serializa como número. Os setters das entidades (`TransacaoEntity.setValor`, `OrcamentoEntity.setLimite`, `OrcamentoCategoriaEntity.setLimite`) normalizam com `setScale(2)`: sem isso, a resposta de um `PUT` lida da sessão do Hibernate sai com a escala da entrada (`600.5`).
 - **Mês:** recebido como `?mes=AAAA-MM`, convertido para `YearMonth` e com 400 se vier inválido.
 - **Testes:** cada endpoint ganha pelo menos um teste de integração (MockMvc com Testcontainers) e um teste de isolamento entre dois usuários.
 - **Commits:** sem segredo e sem `.env` real.
