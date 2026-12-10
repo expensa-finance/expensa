@@ -51,7 +51,12 @@ pnpm lint && pnpm test && pnpm build && pnpm test:e2e
 - Para ganhar tempo em PR de dependência ou de tela pequena: `pnpm test:e2e --project=web` primeiro; matriz completa se algo falhar ou se a PR mexer em navegação, PWA ou layout.
 - Falha de E2E: abra o `error-context.md` em `test-results/` (traz o snapshot da página) e diga qual teste, qual passo e a causa provável. Rode de novo uma vez para separar teste instável de falha real. Marque como hipótese o que não foi confirmado.
 
-Backend (`fontes/backend`): `./mvnw -B verify`. Docker só se a PR mexer no `Dockerfile` ou no `compose.yaml`.
+Backend (`fontes/backend`): `./mvnw -B verify` (precisa de Java 25 e de Docker, porque os testes usam Testcontainers).
+
+- **Sem Java local** (confira com `java -version`): rode `docker build --no-cache --progress=plain -t verificar-pr-N:local fontes/backend`. O `Dockerfile` executa `mvn package -DskipTests`, incluindo a fase `prepare-package` (geração de docs). Procure no log `BUILD SUCCESS` e o plugin que a PR muda (ex.: `asciidoctor:3.2.0:process-asciidoc`). Esse build **não** roda os testes: declare no relatório que o `verify` não foi rodado e cite o resultado do CI.
+- **PR que mexe na versão do JDK ou da imagem de build** (`Dockerfile`, `java.version`): confira o bytecode gerado. Faça `docker build --target build`, extraia o jar com `jar xf` e leia o byte 7 de uma `.class` (`od -An -j7 -N1 -tu1`): 69 = Java 25, 71 = Java 27. Tem de bater com o runtime da imagem final (`eclipse-temurin:25-jre`); senão a aplicação quebra ao subir.
+- Docker só vale como verificação extra quando a PR mexer no `Dockerfile` ou no `compose.yaml`; para as demais, o `verify` basta.
+- Apague as imagens `verificar-pr-*` ao terminar (`docker rmi -f`).
 
 ### 3. Revisão automatizada do diff
 
