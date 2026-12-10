@@ -1,6 +1,6 @@
 ---
 name: seguranca-backend-spring
-description: Boas práticas seguras para o backend Spring Boot do Expensa (validação de entrada, Flyway, JPA, configuração, erros). Use ao criar controllers, DTOs, entidades, migrations ou mexer em application.properties e compose.yaml.
+description: Boas práticas seguras para o backend Spring Boot do Expensa (validação de entrada, Flyway, JPA, configuração, erros). Use ao criar controllers, DTOs, entidades, migrations ou mexer em application.properties e docker-compose.yaml.
 ---
 
 # Backend Spring seguro
@@ -23,10 +23,10 @@ Código em `fontes/backend` (Spring Boot 4, Java 25, Maven, PostgreSQL 16, Flywa
 
 ## Configuração
 
-- **Sem segredo literal** em `application.properties` ou `compose.yaml`: use `${VARIAVEL}`. Ver skill `seguranca-secrets-env`.
+- **Sem segredo literal** em `application.properties` ou `docker-compose.yaml`: use `${VARIAVEL}`. Ver skill `seguranca-secrets-env`.
 - `spring.jpa.show-sql=false` fora de dev (hoje está `true`: trate como pendência).
 - Perfil de produção: `server.error.include-message=never`, `include-stacktrace=never`, actuator restrito.
-- No `compose.yaml`, não publicar a porta do Postgres em produção.
+- No `docker-compose.yaml`, não publicar a porta do Postgres em produção.
 - CORS: não usar `*` com credenciais. A API deve ficar na mesma origem do frontend.
 
 ## Logs
