@@ -51,7 +51,7 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Luca | Em revisão | [#45](https://github.com/expensa-finance/expensa/pull/45) | | Fase 3 |
-| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Arthur | Em andamento | [#40](https://github.com/expensa-finance/expensa/pull/40) | | Fase 3 |
+| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Arthur | Em andamento | [#40](https://github.com/expensa-finance/expensa/pull/40), [#46](https://github.com/expensa-finance/expensa/pull/46), [#49](https://github.com/expensa-finance/expensa/pull/49), [#65](https://github.com/expensa-finance/expensa/pull/65) | | Fase 3 |
 
 ## Decisões e pendências
 
@@ -66,7 +66,7 @@ O código fica em `fontes/frontend`.
 - **Figma:** o plano Starter tem limite de chamadas do MCP. Se esgotar, exportar os frames em PNG para `docs/design/`.
 - **Estado de erro (provisório, A3; a A5 usa as mesmas cores no limite estourado: barra, pílula e texto):** o design não tem cor de erro. Foram criados `--color-danger` (`#B3261E`, fundo claro) e `--color-danger-on-dark` (`#FF9A8F`, fundo escuro), usados pelo `Input` (borda e mensagem, com `role="alert"` e `aria-invalid`) e pelos formulários de auth. Confirmar os valores com o design e checar o contraste; também falta definir toasts de erro.
 - **Telas de auth (A3):** usam o `AuthLayout` e os guards da B1; depois do login ou cadastro, o `RotaVisitante` redireciona para `/app` ou para a tela pedida. Textos, rótulos, botão de voltar (Criar conta, celular) e proporção da web conferidos com os frames do Figma. Ficam de fora, por escopo da fase 1, "Continuar com Google" e "Esqueci a senha".
-- **Estado de foco (pendente, A2):** o design também não define foco. Valores provisórios: campos com `focus-within:border-mint` (escuro) ou `border-accent` (claro); botões e chips com `outline-2 outline-offset-2 outline-mint-mid`. Confirmar com o design e checar o contraste em fundo claro e escuro.
+- **Estado de foco (decidido na B6, pendente de confirmar com o design):** o design não define foco. Campos com `focus-within:border-mint` (escuro) ou `border-accent` (claro); botões, chips e links com `outline-2 outline-offset-2 outline-focus`. O token `--color-focus` (`#2E8B6A`) tem de 3,7 a 4,5 de contraste nos fundos claros e escuros; o `mint-mid` antigo não passava de 3:1 em fundo claro. Também na B6, `text-tertiary` saiu dos textos e placeholders (contraste de 1,9 a 2,3) e ficou só nos ícones decorativos. As duas mudanças alteram o visual em relação ao Figma e pedem a confirmação do design.
 - **Início / Visão geral (B3):**
   - O limite do mês ("limite R$ 3.000") vem de uma rota nova, `GET /api/orcamento?mes=AAAA-MM` → `{ mes, limite }`, com `limite` nulo quando não houver (aí a tela mostra "Definir limite", que leva para `/app/orcamento`). A A5 acrescenta os limites por categoria nessa mesma resposta. Validar com o backend.
   - "12% vs. fev" compara com o mês anterior **até o mesmo dia** quando o mês é o atual, para não comparar meio mês com um mês inteiro. Sem gastos no período anterior, a pílula some.

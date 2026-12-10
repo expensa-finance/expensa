@@ -1,21 +1,18 @@
 package com.expensa.backend;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import com.expensa.backend.categoria.CategoriaEntity;
 import com.expensa.backend.ingestao.RascunhoEntity;
 import com.expensa.backend.mensagem.MensagemEntity;
-import com.expensa.backend.mensagem.StatusMensagemEnum;
+import com.expensa.backend.mensagem.enums.StatusMensagemEnum;
 import com.expensa.backend.orcamento.OrcamentoEntity;
-import com.expensa.backend.transacao.FormaPagamentoEnum;
-import com.expensa.backend.transacao.OrigemEnum;
-import com.expensa.backend.transacao.TipoTransacaoEnum;
 import com.expensa.backend.transacao.TransacaoEntity;
-import com.expensa.backend.usuario.NomeRoleEnum;
-import com.expensa.backend.usuario.PlanoEnum;
+import com.expensa.backend.transacao.enums.FormaPagamentoEnum;
+import com.expensa.backend.transacao.enums.OrigemEnum;
+import com.expensa.backend.transacao.enums.TipoTransacaoEnum;
 import com.expensa.backend.usuario.RoleEntity;
 import com.expensa.backend.usuario.UsuarioEntity;
+import com.expensa.backend.usuario.enums.NomeRoleEnum;
+import com.expensa.backend.usuario.enums.PlanoEnum;
 import jakarta.persistence.PersistenceException;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -26,6 +23,9 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Sobe o Postgres, roda as migrations e deixa o Hibernate validar as entidades contra o

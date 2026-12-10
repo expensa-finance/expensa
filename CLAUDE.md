@@ -23,12 +23,14 @@ Regras detalhadas do frontend: [fontes/frontend/CLAUDE.md](fontes/frontend/CLAUD
 | `seguranca-backend-spring` | Controllers, DTOs, entidades, migrations, configuração Spring |
 | `seguranca-upload-ia` | Upload de áudio/foto/PDF, worker e Spring AI |
 | `seguranca-secrets-env` | Variáveis de ambiente, segredos, antes de commitar |
+| `verificar-pr` | Verificar uma PR localmente (lint, testes, build, revisão) e dizer se dá para aprovar |
 
 ## Agentes (`.claude/agents/`)
 
 - `revisor-de-padroes`: revisão de nomenclatura, estrutura e estilo (somente leitura).
 - `revisor-de-seguranca`: revisão de segurança do diff (somente leitura).
 - `implementador-de-telas`: implementa telas a partir do Figma ou Pencil.
+- `aprovador-de-prs`: valida PRs abertas com a skill `verificar-pr`, atualiza com a `main` quando seguro e **aprova** no GitHub. Nunca faz merge. Permissões exigidas em `.claude/settings.json` (ver o agente).
 
 ## Hooks (`.claude/settings.json` e `.claude/hooks/`)
 

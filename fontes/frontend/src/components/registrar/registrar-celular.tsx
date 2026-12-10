@@ -39,6 +39,8 @@ export function RegistrarCelular({ registro }: { registro: RegistroPorVoz }) {
         </span>
       </header>
 
+      <h1 className="sr-only">Registrar por voz</h1>
+
       <p role="status" className="sr-only">
         {anuncioDaFase[fase]}
       </p>

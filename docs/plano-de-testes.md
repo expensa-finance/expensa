@@ -39,6 +39,7 @@ Emulação não substitui um aparelho real, principalmente no iPhone.
 - Cada teste começa limpo. Os dados do mock ficam na página: **recarregar (`page.goto`) apaga o que o teste criou**. Depois de gravar algo, navegue clicando.
 - O mock começa logado. Para testar deslogado, use `comecarDeslogado`, de `e2e/sessao.ts`.
 - O mês atual muda os dados de exemplo. Se um teste depender de valores ou datas, fixe o relógio com `page.clock`.
+- Para varrer uma tela nova com o axe, acrescente a rota em `acessibilidade.spec.ts`. A varredura só vale com a tela carregada: espere o `aria-busy` sumir.
 - Quando web e celular tiverem passos diferentes, use `isMobile` no teste, ou separe em dois testes.
 
 ## Etapas
@@ -57,13 +58,17 @@ Comece pela etapa 1 e só avance com a anterior passando nos três formatos.
 | 5 | `orcamento.spec.ts` | Uso da meta e das categorias, salvar, cancelar, valor inválido, mês sem meta, copiar mês anterior, link do Início | Feita (web, android e iphone) |
 | 6 | `erros-da-api.spec.ts` | Falha ao carregar e ao salvar, sessão expirada, login sem rede e com muitas tentativas, erro da IA | Feita (web, android e iphone; erro da IA só em web e android) |
 | 7 | `.github/workflows/testes-frontend.yml` | Lint, build e testes a cada PR que mexe no frontend | Feita (primeira execução no GitHub aprovada) |
+| 9 | `estrutura.spec.ts` | Acessibilidade (B6): título da aba, um só `<main>` e um só `<h1>` em cada rota, e ordem dos cabeçalhos (primeiro é o `<h1>`, nenhum nível pulado) | Feita (web, android e iphone; Confirmar e Despesa registrada só no celular) |
+| 9 | `teclado.spec.ts` | Acessibilidade (B6): Esc e foco no diálogo Ajustar metas, Tab preso ao diálogo, foco no título ao trocar de tela, ordem do Tab em Entrar | Feita (web, android e iphone) |
+| 9 | `acessibilidade.spec.ts` | Acessibilidade (B6): varredura do axe (WCAG 2.2 A e AA) em cada rota, no diálogo Ajustar metas e em Entrar com erro | Feita (web, android e iphone; Confirmar e Despesa registrada só no celular) |
 | 8 | `relatorios.spec.ts` | Relatórios (B5): total e comparação, gastos por dia e por categoria, insight, troca de mês, mês vazio, CSV, falha ao carregar | Feita (web, android e iphone; gráfico do Início só na web) |
 
 ### Pontos a investigar
 
 - **Voz no iPhone:** web e android gravam com o microfone falso do Chromium (`MICROFONE_FALSO` no `playwright.config.ts`). O WebKit do Playwright no Linux não tem `MediaRecorder`, então a gravação no iPhone precisa de teste manual num aparelho real.
 - **Erros da API:** `e2e/mock-da-api.ts` troca a resposta de uma rota durante o teste (`simularResposta`) e desfaz (`restaurarMock`). Falta testar a falha do `/me` na abertura do app, que acontece antes de dar para trocar o mock.
-- **PWA (A6):** o service worker do app pode conflitar com o do MSW. Rode a suíte quando a A6 for feita.
+- **PWA (A6):** o service worker só roda no build e o MSW só em `pnpm dev`, então não conflitam. A suíte passou depois do merge da A6 (#45).
+- **Axe:** acha só uma parte dos problemas de acessibilidade. Não mede ordem de leitura, anúncio do leitor de tela nem zoom: isso fica no roteiro manual de `docs/plano-de-acessibilidade.md`.
 
 ## Etapa 8: Relatórios (B5)
 
@@ -91,7 +96,7 @@ Cuidados ao escrever:
 
 Fora desta etapa:
 
-- As outras frases do insight ("caiu", "mais que dobrou", nenhuma despesa por voz, singular) não aparecem com os dados de exemplo. São funções puras em `utils/insight-do-mes.ts`, melhor cobertas por testes unitários (Vitest, ainda na B6).
+- As outras frases do insight ("caiu", "mais que dobrou", nenhuma despesa por voz, singular) não aparecem com os dados de exemplo. São funções puras em `utils/insight-do-mes.ts`, melhor cobertas por testes unitários (Vitest, ver abaixo).
 - A falha só do mês anterior (a comparação some e a tela continua) precisa que `simularResposta` diferencie o mês pedido. Fica para quando houver necessidade.
 
 ## Defeitos encontrados
@@ -103,6 +108,12 @@ Todos corrigidos.
 | Entrar e Criar conta | No primeiro envio com erro, o foco ficava no botão. | `flushSync` marca o `aria-invalid` antes de procurar o campo. | `entrar.spec.ts` e `criar-conta.spec.ts` |
 | Gravação no celular (`/app/registrar`, `/confirmar`, `/sucesso`) | Um `<main>` dentro do `<main>` do `AppShell`. | As três telas usam `<div>`. | `registrar-por-voz.spec.ts` |
 | Início | Com `/orcamento` falhando ou carregando, aparecia "Sem limite para este mês". | Carregando mostra um esqueleto; a falha avisa e oferece "Tentar de novo" e "Ver orçamento". | `erros-da-api.spec.ts` |
+
+## Testes unitários (Vitest)
+
+`pnpm test` roda os testes das funções puras de `src/utils/`: contas do orçamento e das despesas, insight, CSV, formatadores e leitura de formulários. Cada arquivo `*.test.ts` fica ao lado do que testa, e as despesas de exemplo vêm de `utils/dados-de-teste.ts`. O fuso é fixo em `America/Sao_Paulo`. Tela se testa no Playwright; conta com muitos casos, no Vitest.
+
+Os testes acharam um defeito no CSV, já corrigido: um texto como `-1+1` não era neutralizado e o Excel o lia como fórmula. Agora só um número inteiro ou decimal passa sem o apóstrofo.
 
 ## O que estes testes não cobrem
 

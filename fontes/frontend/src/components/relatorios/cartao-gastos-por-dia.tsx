@@ -14,7 +14,7 @@ export function CartaoGastosPorDia({ dados }: { dados: DadosDeRelatorios }) {
           Gastos por dia
         </h2>
         {!carregando && (
-          <span className="font-mono text-[10.5px] text-text-tertiary">
+          <span className="font-mono text-[10.5px] text-text-secondary">
             média {formatarMoeda(resumo.mediaDiaria, { centavos: false })}
             <span className="sr-only"> por dia</span>
           </span>

@@ -40,8 +40,8 @@ export function RotaProtegida() {
 
   if (isError) {
     return (
-      <div role="alert" className="grid min-h-dvh place-items-center bg-paper px-6 pt-safe pb-safe">
-        <div className="flex max-w-sm flex-col items-center gap-4 text-center">
+      <main className="grid min-h-dvh place-items-center bg-paper px-6 pt-safe pb-safe">
+        <div role="alert" className="flex max-w-sm flex-col items-center gap-4 text-center">
           <Logo size="lg" somenteMarca />
           <h1 className="font-display text-xl font-semibold tracking-[-0.4px]">Não foi possível abrir o Expensa</h1>
           <p className="text-[13.5px] text-text-secondary">{mensagemDeErro(error)}</p>
@@ -49,7 +49,7 @@ export function RotaProtegida() {
             Tentar de novo
           </Button>
         </div>
-      </div>
+      </main>
     );
   }
 

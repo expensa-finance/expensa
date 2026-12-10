@@ -1,5 +1,6 @@
 package com.expensa.backend.usuario;
 
+import com.expensa.backend.usuario.enums.NomeRoleEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

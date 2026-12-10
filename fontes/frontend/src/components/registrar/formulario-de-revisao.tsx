@@ -26,7 +26,7 @@ type Props = {
   audio?: Blob | null;
 };
 
-const rotuloDeSecao = "text-[10px] font-semibold tracking-[1.2px] text-text-tertiary";
+const rotuloDeSecao = "text-[10px] font-semibold tracking-[1.2px] text-text-secondary";
 
 /**
  * Formulário "Confirmar despesa": mostra o que a IA entendeu e deixa corrigir
@@ -65,7 +65,7 @@ export function FormularioDeRevisao({ rascunho, variante, aoSalvar, aoDescartar,
           </p>
           <div className="flex items-center justify-between gap-2.5">
             {r.editandoValor ? (
-              <div className="flex min-w-0 flex-1 items-baseline gap-2 font-mono text-[40px] font-medium tracking-[-1.6px] text-text-primary">
+              <div className="flex min-w-0 flex-1 items-baseline gap-2 rounded-field font-mono text-[40px] font-medium tracking-[-1.6px] text-text-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
                 <span aria-hidden>R$</span>
                 <input
                   autoFocus
@@ -75,7 +75,7 @@ export function FormularioDeRevisao({ rascunho, variante, aoSalvar, aoDescartar,
                   placeholder="0,00"
                   value={r.valorTexto}
                   onChange={(evento) => r.mudarValor(evento.target.value)}
-                  className="w-full min-w-0 bg-transparent outline-none placeholder:text-text-tertiary"
+                  className="w-full min-w-0 bg-transparent outline-none placeholder:text-text-secondary"
                 />
               </div>
             ) : (
@@ -138,7 +138,7 @@ export function FormularioDeRevisao({ rascunho, variante, aoSalvar, aoDescartar,
                 maxLength={120}
                 aria-invalid={r.erros.descricao ? true : undefined}
                 onChange={(evento) => r.mudarDescricao(evento.target.value)}
-                className="min-w-0 bg-transparent text-right outline-none placeholder:font-normal placeholder:text-text-tertiary"
+                className="min-w-0 bg-transparent text-right outline-none placeholder:font-normal placeholder:text-text-secondary"
               />
             )}
           </LinhaDeCampo>

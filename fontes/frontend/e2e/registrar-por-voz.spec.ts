@@ -42,6 +42,20 @@ test.describe("gravando", () => {
     await expect(page.getByText("Feira do teste", { exact: true })).toBeVisible();
   });
 
+  test("com movimento reduzido, as barras não seguem o volume do microfone", async ({ page, isMobile }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/app/registrar");
+    await page.getByRole("button", { name: isMobile ? "Gravar despesa" : "Começar a gravar" }).click();
+    await expect(page.getByRole("timer")).toHaveText("0:01");
+
+    const alturas = () => page.locator("main [aria-hidden] > span.w-1").evaluateAll((barras) => barras.map((b) => (b as HTMLElement).style.height));
+    const antes = await alturas();
+    await page.waitForTimeout(700); // deixa o microfone falso mudar de volume, se as barras o seguissem
+    expect(await alturas()).toEqual(antes);
+    // O estado continua dito em texto: a pessoa não depende das barras.
+    await expect(page.getByText("Ouvindo…")).toBeVisible();
+  });
+
   test("não salva sem o valor", async ({ page, isMobile }) => {
     await gravarEEsperarRevisao(page, isMobile);
     await page.getByRole("button", { name: "Editar valor" }).click();
