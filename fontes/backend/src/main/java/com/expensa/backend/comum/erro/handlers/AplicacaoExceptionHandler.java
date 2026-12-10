@@ -2,6 +2,7 @@ package com.expensa.backend.comum.erro.handlers;
 
 import com.expensa.backend.comum.erro.excecoes.AcessoNegadoException;
 import com.expensa.backend.comum.erro.excecoes.ConflitoException;
+import com.expensa.backend.comum.erro.excecoes.EntradaInvalidaException;
 import com.expensa.backend.comum.erro.excecoes.NaoAutenticadoException;
 import com.expensa.backend.comum.erro.excecoes.RecursoNaoEncontradoException;
 import com.expensa.backend.comum.erro.excecoes.RegraDeNegocioException;
@@ -29,6 +30,11 @@ class AplicacaoExceptionHandler {
     @ExceptionHandler(ConflitoException.class)
     ProblemDetail conflito(ConflitoException ex) {
         return problema(HttpStatus.CONFLICT, ex.getMessage(), ex.getErros());
+    }
+
+    @ExceptionHandler(EntradaInvalidaException.class)
+    ProblemDetail entradaInvalida(EntradaInvalidaException ex) {
+        return problema(HttpStatus.BAD_REQUEST, ex.getMessage(), ex.getErros());
     }
 
     @ExceptionHandler(NaoAutenticadoException.class)

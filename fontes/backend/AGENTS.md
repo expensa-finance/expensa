@@ -19,6 +19,7 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 - Fluxo de registro: `POST /api/mensagens` enfileira um job e responde `202`, o worker grava um rascunho, o front faz polling em `GET /api/mensagens/{id}` e confirma em `POST /api/rascunhos/{id}/confirmar`. O painel lê direto do banco, sem IA.
 - Datas em UTC no banco (`timestamptz`, `Instant`). O mês e o dia de um lançamento são decididos no fuso `FusoHorario.BRASIL` (`comum/tempo`), e a resposta sai com o offset (`-03:00`). Para "agora", injete o `Clock`.
 - Busca sem acento: grave a versão normalizada com `TextoDeBusca.normalizar` (`comum/texto`), como `transacao.descricao_busca`, em vez de depender da extensão `unaccent`.
+- Erros em ProblemDetail (`comum/erro`): `detail` em pt-BR e, na validação, `erros: { campo: mensagem }`. Campo de item de lista sai no formato do Zod (`categorias.0.limite`), que o front usa para achar o campo do formulário. Para recusar algo que só o banco sabe (categoria de outro usuário, item repetido), lance `EntradaInvalidaException` com os erros por campo.
 - Schema só via Flyway, em `src/main/resources/db/migration/V{n}__descricao.sql`. Nunca edite uma migração já aplicada.
 
 ## Isolamento entre usuários: regras que não podem quebrar
