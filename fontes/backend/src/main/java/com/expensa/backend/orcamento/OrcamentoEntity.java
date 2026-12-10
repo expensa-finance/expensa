@@ -10,6 +10,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.util.Objects;
@@ -55,7 +56,7 @@ public class OrcamentoEntity {
             throw new IllegalArgumentException("O limite precisa ser maior que zero");
         }
         // Escala 2, como a coluna (o DTO já recusa mais de duas casas).
-        this.limite = limite.setScale(2);
+        this.limite = limite.setScale(2, RoundingMode.UNNECESSARY);
     }
 
     @PrePersist

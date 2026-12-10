@@ -14,6 +14,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.util.Objects;
@@ -70,7 +71,7 @@ public class OrcamentoCategoriaEntity {
         }
         // Escala 2, como a coluna: sem isso, a resposta do PUT sai "600.5" em vez de "600.50".
         // O DTO já recusa mais de duas casas, então não há arredondamento.
-        this.limite = limite.setScale(2);
+        this.limite = limite.setScale(2, RoundingMode.UNNECESSARY);
     }
 
     @PrePersist
