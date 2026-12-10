@@ -65,6 +65,30 @@
       transform: scaleY(1);
     }
   }
+
+  /* Depois de gravar, enquanto a IA trabalha: as barras pulsam em sequência, da esquerda para a direita. */
+  --animate-wave-pulse: wave-pulse 1.6s ease-in-out infinite;
+  @keyframes wave-pulse {
+    0%, 100% {
+      transform: scaleY(0.45);
+      opacity: 0.4;
+    }
+    50% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  /* O mesmo pulso para quem pediu menos movimento: só o brilho muda, as barras não crescem. */
+  --animate-wave-fade: wave-fade 1.6s ease-in-out infinite;
+  @keyframes wave-fade {
+    0%, 100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
 }
 
 @utility pt-safe {

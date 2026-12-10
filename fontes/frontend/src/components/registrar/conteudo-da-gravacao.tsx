@@ -53,7 +53,9 @@ export function ConteudoDaGravacao({ registro, tamanho, barras }: Props) {
   })();
 
   const comExemplo = fase === "repouso" || fase === "pedindo-permissao" || fase === "gravando";
-  const animar = (fase === "gravando" && !niveis) || fase === "enviando" || fase === "processando";
+  // Ouvindo sem os níveis do microfone: onda. Depois de finalizar, enquanto o áudio sobe e a IA trabalha: pulso.
+  const animacao =
+    fase === "enviando" || fase === "processando" ? "pulse" : fase === "gravando" && !niveis ? "wave" : undefined;
 
   return (
     <div className={`flex flex-col ${web ? "gap-7" : "gap-11"}`}>
@@ -87,7 +89,7 @@ export function ConteudoDaGravacao({ registro, tamanho, barras }: Props) {
           bars={barras}
           height={web ? 76 : 72}
           gap={web ? "lg" : "sm"}
-          animated={animar}
+          animation={animacao}
         />
       )}
     </div>

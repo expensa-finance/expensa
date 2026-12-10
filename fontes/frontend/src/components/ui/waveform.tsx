@@ -21,9 +21,25 @@ type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Altura total em px (42, 56, 72 e 76 no design). */
   height?: number;
   gap?: keyof typeof gaps;
-  /** Anima as barras (ouvindo). Respeita `prefers-reduced-motion`. */
-  animated?: boolean;
+  /**
+   * Anima as barras. `wave`: ouvindo. `pulse`: esperando a IA, com um pulso que
+   * atravessa as barras. Com `prefers-reduced-motion` (no Windows, "Efeitos de
+   * animação" desligados), `wave` para e `pulse` só muda o brilho: a espera
+   * continua visível, sem movimento.
+   */
+  animation?: "wave" | "pulse";
 };
+
+const animations = {
+  wave: "origin-center animate-wave motion-reduce:animate-none",
+  pulse: "origin-center animate-wave-pulse motion-reduce:animate-wave-fade",
+} as const;
+
+/** Atraso de cada barra, em segundos (negativo: a animação já começa em andamento). */
+function animationDelay(animation: NonNullable<Props["animation"]>, i: number, total: number): string {
+  // `wave`: ciclo curto que se repete a cada 12 barras. `pulse`: um pulso só, que percorre todas as barras.
+  return animation === "wave" ? `${(i % 12) * -0.1}s` : `${-(total - i) * (1.6 / total)}s`;
+}
 
 /** Barras de áudio em verde-menta, para fundos escuros. Decorativa: o estado é dito em texto na tela. */
 export function Waveform({
@@ -31,7 +47,7 @@ export function Waveform({
   bars = 44,
   height = 72,
   gap = "md",
-  animated = false,
+  animation,
   className = "",
   ...props
 }: Props) {
@@ -47,10 +63,10 @@ export function Waveform({
       {values.map((level, i) => (
         <span
           key={i}
-          className={`w-1 shrink-0 rounded-full ${i % 3 === 1 ? "bg-mint-mid" : "bg-mint"} ${animated ? "origin-center animate-wave motion-reduce:animate-none" : ""}`}
+          className={`w-1 shrink-0 rounded-full ${i % 3 === 1 ? "bg-mint-mid" : "bg-mint"} ${animation ? animations[animation] : ""}`}
           style={{
             height: `${Math.max(8, Math.min(1, Math.max(0, level)) * 100)}%`,
-            ...(animated ? { animationDelay: `${(i % 12) * -0.1}s` } : {}),
+            ...(animation ? { animationDelay: animationDelay(animation, i, values.length) } : {}),
           }}
         />
       ))}
