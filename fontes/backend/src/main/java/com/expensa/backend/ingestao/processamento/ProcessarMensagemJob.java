@@ -10,6 +10,7 @@ import com.expensa.backend.mensagem.MensagemRepository;
 import com.expensa.backend.mensagem.enums.StatusMensagemEnum;
 import com.expensa.backend.mensagem.enums.TipoMensagemEnum;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -18,12 +19,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.jobrunr.jobs.annotations.Job;
 import org.jobrunr.jobs.lambdas.JobRequestHandler;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Roda no worker: lê a mensagem com o {@link ProcessadorDeMensagem} e grava o
  * rascunho ({@code RASCUNHO}), ou marca {@code ERRO} com um texto para o usuário.
- * Só busca a mensagem junto com o {@code usuarioId} do job.
+ * A leitura (IA) fica fora de transação. Só busca a mensagem junto com o
+ * {@code usuarioId} do job, e só grava se ela ainda estiver em {@code PROCESSANDO}.
  */
 @Slf4j
 @Component
@@ -41,30 +44,82 @@ public class ProcessarMensagemJob implements JobRequestHandler<ProcessarMensagem
     private final CategoriaRepository categorias;
     private final ProcessadorDeMensagem processador;
     private final Clock relogio;
+    private final PlatformTransactionManager transacoes;
 
     @Override
     @Job(name = "Processar mensagem %0", retries = 2)
-    @Transactional
     public void run(ProcessarMensagemRequest pedido) {
-        Long usuarioId = pedido.usuarioId();
-        MensagemEntity mensagem = mensagens.findByIdAndUsuarioId(pedido.mensagemId(), usuarioId).orElse(null);
-        // Descartada ou já processada (por exemplo, numa nova tentativa do job).
-        if (mensagem == null || !mensagem.estaEm(StatusMensagemEnum.PROCESSANDO)) {
+        EntradaDaLeitura entrada = carregar(pedido);
+        if (entrada == null) {
             return;
         }
 
         LeituraDaMensagem leitura;
         try {
-            leitura = processador.ler(entrada(mensagem, usuarioId));
+            leitura = processador.ler(entrada);
         } catch (RuntimeException ex) {
-            log.warn("Falha ao ler a mensagem {}", mensagem.getId(), ex);
-            mensagem.marcarErro(ERRO_DE_LEITURA);
-            anexos.deleteByMensagemIdAndUsuarioId(mensagem.getId(), usuarioId);
+            log.warn("Falha ao ler a mensagem {}: {}", pedido.mensagemId(), ex.getClass().getSimpleName());
+            finalizarComErro(pedido, ERRO_DE_LEITURA);
             return;
         }
+        gravar(pedido, leitura);
+    }
 
-        rascunhos.save(rascunho(mensagem, leitura, usuarioId));
-        mensagem.marcarRascunho();
+    /** Transação curta: a conexão volta ao pool antes da chamada à IA. */
+    private EntradaDaLeitura carregar(ProcessarMensagemRequest pedido) {
+        return transacao().execute(status -> {
+            MensagemEntity mensagem = mensagens.findByIdAndUsuarioId(pedido.mensagemId(), pedido.usuarioId())
+                    .orElse(null);
+            if (mensagem == null || !mensagem.estaEm(StatusMensagemEnum.PROCESSANDO)) {
+                return null;
+            }
+            return entrada(mensagem, pedido.usuarioId());
+        });
+    }
+
+    private void gravar(ProcessarMensagemRequest pedido, LeituraDaMensagem leitura) {
+        transacao().executeWithoutResult(status -> {
+            MensagemEntity mensagem = aindaProcessando(pedido);
+            if (mensagem == null) {
+                return;
+            }
+            BigDecimal valor = valorValido(leitura.valor());
+            String descricao = cortar(leitura.descricao(), 140);
+            if (valor == null && descricao == null) {
+                recusar(mensagem, pedido.usuarioId(), ERRO_DE_LEITURA);
+                return;
+            }
+            rascunhos.save(rascunho(mensagem, leitura, pedido.usuarioId(), valor, descricao));
+            mensagem.marcarRascunho();
+        });
+    }
+
+    private void finalizarComErro(ProcessarMensagemRequest pedido, String motivo) {
+        transacao().executeWithoutResult(status -> {
+            MensagemEntity mensagem = aindaProcessando(pedido);
+            if (mensagem == null) {
+                return;
+            }
+            recusar(mensagem, pedido.usuarioId(), motivo);
+        });
+    }
+
+    private MensagemEntity aindaProcessando(ProcessarMensagemRequest pedido) {
+        MensagemEntity mensagem = mensagens.findByIdAndUsuarioId(pedido.mensagemId(), pedido.usuarioId())
+                .orElse(null);
+        if (mensagem == null || !mensagem.estaEm(StatusMensagemEnum.PROCESSANDO)) {
+            return null;
+        }
+        return mensagem;
+    }
+
+    private void recusar(MensagemEntity mensagem, Long usuarioId, String motivo) {
+        mensagem.marcarErro(motivo);
+        anexos.deleteByMensagemIdAndUsuarioId(mensagem.getId(), usuarioId);
+    }
+
+    private TransactionTemplate transacao() {
+        return new TransactionTemplate(transacoes);
     }
 
     private EntradaDaLeitura entrada(MensagemEntity mensagem, Long usuarioId) {
@@ -80,7 +135,8 @@ public class ProcessarMensagemJob implements JobRequestHandler<ProcessarMensagem
     }
 
     /** Confere de novo o que veio do processador: o que não passar fica nulo, para o usuário preencher. */
-    private RascunhoEntity rascunho(MensagemEntity mensagem, LeituraDaMensagem leitura, Long usuarioId) {
+    private RascunhoEntity rascunho(MensagemEntity mensagem, LeituraDaMensagem leitura, Long usuarioId,
+            BigDecimal valor, String descricao) {
         Instant agora = relogio.instant();
         Instant dataHora = leitura.dataHora() != null
                 && leitura.dataHora().isAfter(agora.minus(JANELA_DE_DATA))
@@ -89,8 +145,8 @@ public class ProcessarMensagemJob implements JobRequestHandler<ProcessarMensagem
 
         var rascunho = new RascunhoEntity(mensagem, dataHora);
         rascunho.setTranscricao(cortar(leitura.transcricao(), 2000));
-        rascunho.setValor(valorValido(leitura.valor()));
-        rascunho.setDescricao(cortar(leitura.descricao(), 140));
+        rascunho.setValor(valor);
+        rascunho.setDescricao(descricao);
         rascunho.setFormaPagamento(leitura.formaPagamento());
         rascunho.setConta(cortar(leitura.conta(), 60));
         rascunho.setConfianca(confiancaValida(leitura.confianca()));
@@ -104,14 +160,14 @@ public class ProcessarMensagemJob implements JobRequestHandler<ProcessarMensagem
         if (valor == null || valor.signum() <= 0 || valor.compareTo(new BigDecimal("9999999999.99")) > 0) {
             return null;
         }
-        return valor.setScale(2, java.math.RoundingMode.HALF_UP);
+        return valor.setScale(2, RoundingMode.HALF_UP);
     }
 
     private static BigDecimal confiancaValida(BigDecimal confianca) {
         if (confianca == null || confianca.signum() < 0 || confianca.compareTo(BigDecimal.ONE) > 0) {
             return null;
         }
-        return confianca.setScale(2, java.math.RoundingMode.HALF_UP);
+        return confianca.setScale(2, RoundingMode.HALF_UP);
     }
 
     private static String cortar(String texto, int maximo) {

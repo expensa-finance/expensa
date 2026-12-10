@@ -3,14 +3,16 @@ package com.expensa.backend.ingestao.processamento;
 import com.expensa.backend.mensagem.enums.TipoMensagemEnum;
 import com.expensa.backend.transacao.enums.FormaPagamentoEnum;
 import java.math.BigDecimal;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
- * Provisório, até a IA (Fase 5): devolve sempre o mesmo gasto, para o front já
- * testar o fluxo de voz de ponta a ponta. Numa mensagem de texto, a transcrição é
- * o próprio texto.
+ * Fora do perfil {@code ia} (desenvolvimento e testes): devolve sempre o mesmo
+ * gasto, para o fluxo de voz funcionar sem chave da OpenAI. Numa mensagem de
+ * texto, a transcrição é o próprio texto.
  */
 @Component
+@Profile("!ia")
 class ProcessadorFalso implements ProcessadorDeMensagem {
 
     @Override
