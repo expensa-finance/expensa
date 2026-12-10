@@ -1,6 +1,6 @@
-package com.expensa.backend.transacao;
+package com.expensa.backend.transacao.enums;
 
-import com.expensa.backend.mensagem.TipoMensagemEnum;
+import com.expensa.backend.mensagem.enums.TipoMensagemEnum;
 
 /** Como o lançamento entrou: digitado (MANUAL) ou a partir de uma mensagem. */
 public enum OrigemEnum {

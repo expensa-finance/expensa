@@ -13,12 +13,14 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.validation.method.ParameterErrors;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static com.expensa.backend.comum.erro.Problemas.VALOR_INVALIDO;
+import static com.expensa.backend.comum.erro.Problemas.caminhoDoCampo;
 import static com.expensa.backend.comum.erro.Problemas.camposInvalidos;
 import static com.expensa.backend.comum.erro.Problemas.problema;
 
@@ -32,12 +34,12 @@ class ValidacaoExceptionHandler {
 
     private static final HttpStatus STATUS = HttpStatus.BAD_REQUEST;
 
-    /** {@code @Valid @RequestBody}. */
+    /** {@code @Valid @RequestBody}. Itens de lista saem como {@code categorias.0.limite}, como no Zod. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ProblemDetail> corpoInvalido(MethodArgumentNotValidException ex) {
         Map<String, String> erros = new LinkedHashMap<>();
         for (FieldError erro : ex.getBindingResult().getFieldErrors()) {
-            erros.putIfAbsent(erro.getField(), mensagemOuPadrao(erro.getDefaultMessage()));
+            erros.putIfAbsent(caminhoDoCampo(erro.getField()), mensagemOuPadrao(erro.getDefaultMessage()));
         }
         ex.getBindingResult().getGlobalErrors()
                 .forEach(erro -> erros.putIfAbsent(erro.getObjectName(), mensagemOuPadrao(erro.getDefaultMessage())));
@@ -49,6 +51,13 @@ class ValidacaoExceptionHandler {
     ResponseEntity<ProblemDetail> parametroInvalido(HandlerMethodValidationException ex) {
         Map<String, String> erros = new LinkedHashMap<>();
         ex.getParameterValidationResults().forEach(resultado -> {
+            // Corpo com @Valid num método que também valida parâmetros: os erros são
+            // dos campos do corpo, não do parâmetro inteiro.
+            if (resultado instanceof ParameterErrors errosDoCorpo) {
+                errosDoCorpo.getFieldErrors().forEach(erro -> erros.putIfAbsent(
+                        caminhoDoCampo(erro.getField()), mensagemOuPadrao(erro.getDefaultMessage())));
+                return;
+            }
             String nome = resultado.getMethodParameter().getParameterName();
             resultado.getResolvableErrors().stream().findFirst().ifPresent(erro ->
                     erros.putIfAbsent(nome != null ? nome : "parametro", mensagemOuPadrao(erro.getDefaultMessage())));
@@ -62,7 +71,7 @@ class ValidacaoExceptionHandler {
         Map<String, String> erros = new LinkedHashMap<>();
         ex.getConstraintViolations().forEach(violacao -> {
             String caminho = violacao.getPropertyPath().toString();
-            erros.putIfAbsent(caminho.substring(caminho.lastIndexOf('.') + 1), violacao.getMessage());
+            erros.putIfAbsent(caminhoDoCampo(caminho.substring(caminho.lastIndexOf('.') + 1)), violacao.getMessage());
         });
         return camposInvalidos(STATUS, erros);
     }

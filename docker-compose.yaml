@@ -1,0 +1,56 @@
+# Expensa inteiro (banco, API e app) com um comando, na raiz do repositório:
+#   1. copie .env.exemple para .env e troque a senha
+#   2. docker compose up -d --build
+# App em http://localhost:8080 (WEB_PORT). Ver README.md, "Rodar com Docker".
+
+name: expensa
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-expensa}
+      POSTGRES_USER: ${POSTGRES_USER:-expensa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env (copie de .env.exemple)}
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    # Só em 127.0.0.1: o banco não fica exposto para a rede.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./fontes/backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-expensa}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-expensa}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SERVER_PORT: "8082"
+      COOKIE_SEGURO: ${COOKIE_SEGURO:-false}
+      CSRF_ATIVO: ${CSRF_ATIVO:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+    # Exposta só para testar a API à mão (Postman, curl). O app usa o proxy do Nginx.
+    ports:
+      - "127.0.0.1:${API_PORT:-8082}:8082"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./fontes/frontend
+      args:
+        VITE_BACKEND_BASE_URL: ${VITE_BACKEND_BASE_URL:-}
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  dados-postgres:

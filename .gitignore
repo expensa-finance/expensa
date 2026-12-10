@@ -1,4 +1,9 @@
 .cursor/
 .vscode/
 .windsurf/
-layout/
+
+# Variáveis de ambiente: só os exemplos vão para o git
+.env
+.env.*
+!.env.exemple
+!.env.example
