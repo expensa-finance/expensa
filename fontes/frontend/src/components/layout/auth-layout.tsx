@@ -26,9 +26,10 @@ function Vitrine() {
           <span className="h-0.5 w-6 bg-mint" aria-hidden />
           REGISTRO DE DESPESAS POR VOZ
         </p>
-        <h2 className="max-w-3xl font-display text-[46px] leading-[1.1] font-semibold tracking-[-1.6px] text-paper">
+        {/* Slogan da vitrine, não um cabeçalho: vem antes do <h1> da tela e quebraria a ordem dos níveis. */}
+        <p className="max-w-3xl font-display text-[46px] leading-[1.1] font-semibold tracking-[-1.6px] text-paper">
           Fale o que pagou. O resto fica organizado.
-        </h2>
+        </p>
         <p className="max-w-[520px] text-[15.5px] leading-normal text-on-dark-soft">
           Do latim expensa — “o que foi pago”. Transcrição em português com extração automática de valor, local,
           categoria e pagamento.
