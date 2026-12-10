@@ -255,6 +255,19 @@ class AuthControllerTests {
         assertThat(sessoes).isZero();
     }
 
+    @Test
+    void depoisDoLogoutOProximoLoginFuncionaSemRecarregar() throws Exception {
+        String email = emailNovo();
+        cadastrar(email);
+        navegador.get("/api/me");
+        navegador.postJson("/api/auth/login", login(email, SENHA, false)).andExpect(status().isOk());
+        navegador.postJson("/api/auth/logout", "{}").andExpect(status().isNoContent());
+
+        // O front não recarrega: sem GET no meio, o token vem do próprio logout.
+        assertThat(navegador.cookie("XSRF-TOKEN")).isNotBlank();
+        navegador.postJson("/api/auth/login", login(email, SENHA, false)).andExpect(status().isOk());
+    }
+
     // ── Apoio ─────────────────────────────────────────────────────────────
 
     private void cadastrar(String email) throws Exception {
