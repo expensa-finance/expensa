@@ -38,15 +38,22 @@ jobs:
         with:
           persist-credentials: false
 
-      # Senha descartável, só desta execução: o compose exige POSTGRES_PASSWORD
+      # Senha descartável, só desta execução: o compose exige as variáveis do banco
       # e não há .env no runner. O banco não sai da máquina (127.0.0.1).
       - name: Senha do banco desta execução
         run: |
           senha="$(openssl rand -hex 16)"
           echo "::add-mask::$senha"
-          echo "POSTGRES_PASSWORD=$senha" >> "$GITHUB_ENV"
+          {
+            echo "POSTGRES_DB=expensa"
+            echo "POSTGRES_USER=expensa"
+            echo "POSTGRES_PASSWORD=$senha"
+          } >> "$GITHUB_ENV"
 
-      - name: Subir banco, API e app
+      # Sem chave da OpenAI no CI: o worker usa o processador falso.
+      - name: Subir banco, API, worker e app
+        env:
+          WORKER_PERFIL: worker-falso
         run: docker compose --profile completo up -d --build
 
       # O Nginx responde antes da API estar pronta (502). A API pronta responde 401 sem sessão.

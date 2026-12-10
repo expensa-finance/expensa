@@ -37,8 +37,8 @@ No dia a dia, use o `docker-compose.yaml` da raiz: suba só o banco e rode a API
 Na raiz do repositório:
 
 ```bash
-cp .env.exemple .env                                  # depois troque POSTGRES_PASSWORD no .env
-docker compose --profile completo up -d --build       # banco, API e app
+cp .env.exemple .env                                  # depois preencha POSTGRES_PASSWORD e OPENAI_API_KEY no .env
+docker compose --profile completo up -d --build       # banco, API, worker e app
 ```
 
 Sem `--profile completo`, o compose sobe só o banco (é o que você quer no dia a dia, seção 2).
@@ -50,7 +50,7 @@ Sem `--profile completo`, o compose sobe só o banco (é o que você quer no dia
 | localhost:5433 | Banco (PostgreSQL) |
 
 ```bash
-docker compose logs -f api                  # acompanhar os logs da API
+docker compose --profile completo logs -f api worker   # acompanhar os logs da API e do worker
 docker compose --profile completo down      # parar
 docker compose --profile completo down -v   # parar e apagar o banco
 ```
@@ -119,6 +119,10 @@ Os arquivos de exemplo vão para o git; as cópias com os valores (`.env`, `.env
 | `WEB_PORT` | `8080` | Porta do app no seu computador |
 | `COOKIE_SEGURO` | `false` | Cookie de sessão só por HTTPS. `true` em produção |
 | `CSRF_ATIVO` | `true` | Proteção CSRF. `false` só para testar a API à mão, na sua máquina |
+| `OPENAI_API_KEY` | obrigatória para a IA | Chave da OpenAI, usada só pelo worker |
+| `IA_MODELO_CHAT` | `gpt-6-luna` | Modelo que extrai o gasto |
+| `IA_MODELO_TRANSCRICAO` | `gpt-transcribe` | Modelo que transcreve o áudio |
+| `WORKER_PERFIL` | `worker` | `worker-falso` roda sem a OpenAI |
 | `VITE_BACKEND_BASE_URL` | vazio | Base da API no build do app. Deixe vazio: o Nginx repassa `/api` |
 
 **API (`fontes/backend/.env`, opcional, a partir de `.env.example`)**: só para sobrescrever algo na sua máquina. Vence o da raiz. Mesmos nomes e sentido da tabela acima.
@@ -134,7 +138,7 @@ Os arquivos de exemplo vão para o git; as cópias com os valores (`.env`, `.env
 ## Como usar
 
 1. Abra o app (http://localhost:8080) e crie uma conta em **Criar conta**.
-2. Toque em **Falar despesa** (no menu ou no Início) e diga o gasto, por exemplo: "Gastei 42 e 90 no mercado no Pix". A IA ainda não está ligada: por enquanto, todo áudio vira o mesmo rascunho de exemplo (R$ 42,90, Mercado, Pix).
+2. Toque em **Falar despesa** (no menu ou no Início) e diga o gasto, por exemplo: "Gastei 42 e 90 no mercado no Pix". O worker transcreve o áudio e extrai o gasto com a OpenAI; para isso, preencha `OPENAI_API_KEY` no `.env` da raiz. Sem chave, use `WORKER_PERFIL=worker-falso`: todo áudio vira o mesmo rascunho de exemplo (R$ 42,90, Mercado, Pix).
 3. Revise o rascunho e toque em **Confirmar despesa**. O gasto aparece em **Início** e em **Despesas**.
 4. Em **Orçamento**, defina a meta do mês e os limites por categoria.
 5. Em **Relatórios**, veja os gastos por dia e por categoria.
