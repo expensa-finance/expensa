@@ -31,7 +31,7 @@ Sugestão: criar variáveis para as que se repetem muito.
 |---|---|---|
 | `#4FAE8B` | 63 | `mint-mid` (waveform, barras) |
 | `#EDEEE9` | 10 | `tint-strong` |
-| `#7E8B85` | 34 | `on-dark-muted` |
+| `#7E8B85` | 34 | `on-dark-muted` (no código é `#808D87`: o do design dá 4,39 sobre `dark-soft`, abaixo de 4,5; o novo dá 4,51 e continua mais escuro que `on-dark-soft`) |
 | `#D6DEDA`, `#E7EFEB` | 45 | `on-dark`, `on-dark-strong` (texto claro sobre escuro) |
 | `#FFFFFF0F`, `#FFFFFF14`, `#FFFFFF1A` | bordas e fundos translúcidos sobre o escuro | `white-6`, `white-8`, `white-10` |
 | `#4285F4` | ícone do Google | só se o login com Google entrar |
