@@ -62,7 +62,7 @@ Plano e divisão em [fontes/backend/PLAN.md](../fontes/backend/PLAN.md). O backe
 | I1 | Auth: Entrar, Criar conta, sair e `GET /api/me`, com e2e real, correção do CSRF no logout e CI do e2e real | Arthur | Feito | [#76](https://github.com/expensa-finance/expensa/pull/76), [#77](https://github.com/expensa-finance/expensa/pull/77) | Arthur, 2026-12-10 | A6, B6 |
 | I2 | Início, Despesas e Relatórios: `GET /api/categorias`, `GET /api/transacoes` (mês, categoria, busca) e `GET /api/transacoes/{id}`, com e2e real (`contrato.spec.ts` e `leitura.spec.ts`) | Arthur | Em revisão | [#79](https://github.com/expensa-finance/expensa/pull/79) | | I1 |
 | I3 | Orçamento: `GET` e `PUT /api/orcamento`, barra de limite do Início e erros por campo, com e2e real (`orcamento.spec.ts`) | Arthur | Em revisão | [#79](https://github.com/expensa-finance/expensa/pull/79) | | I1 |
-| I4 | Registrar por voz no front (`POST /api/mensagens`, polling, confirmar e descartar rascunho), primeiro com o `ProcessadorFalso`; depende da Fase 5 do backend para a IA real | | A fazer | | | I1 |
+| I4 | Registrar por voz no front (`POST /api/mensagens`, polling, confirmar e descartar rascunho), primeiro com o `ProcessadorFalso`; depois com a IA do worker | Isaac | Em revisão | [#82](https://github.com/expensa-finance/expensa/pull/82) | | I1 |
 
 ## Decisões e pendências
 

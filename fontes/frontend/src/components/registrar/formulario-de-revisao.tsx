@@ -135,7 +135,7 @@ export function FormularioDeRevisao({ rascunho, variante, aoSalvar, aoDescartar,
                 id={id}
                 value={r.descricao}
                 placeholder="Onde foi?"
-                maxLength={120}
+                maxLength={140}
                 aria-invalid={r.erros.descricao ? true : undefined}
                 onChange={(evento) => r.mudarDescricao(evento.target.value)}
                 className="min-w-0 bg-transparent text-right outline-none placeholder:font-normal placeholder:text-text-secondary"

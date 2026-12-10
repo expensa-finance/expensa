@@ -40,13 +40,16 @@ export const mensagemSchema = z.object({
 });
 export type Mensagem = z.infer<typeof mensagemSchema>;
 
-/** Corpo de `POST /api/rascunhos/{id}/confirmar`, com o que o usuário revisou. */
+/** Corpo de `POST /api/rascunhos/{id}/confirmar`, com o que o usuário revisou. Limites iguais aos do backend. */
 export const confirmarRascunhoSchema = z.object({
-  valor: z.number({ error: "Informe o valor." }).positive("O valor precisa ser maior que zero."),
-  descricao: z.string().trim().min(1, "Informe o local."),
+  valor: z
+    .number({ error: "Informe o valor." })
+    .positive("O valor precisa ser maior que zero.")
+    .max(9_999_999_999.99, "Valor alto demais."),
+  descricao: z.string().trim().min(1, "Informe o local.").max(140, "Use no máximo 140 caracteres."),
   categoriaId: idSchema,
   formaPagamento: formaPagamentoSchema.nullable(),
-  conta: z.string().trim().nullable(),
+  conta: z.string().trim().max(60, "Use no máximo 60 caracteres.").nullable(),
   dataHora: dataHoraSchema,
 });
 export type ConfirmarRascunhoInput = z.infer<typeof confirmarRascunhoSchema>;

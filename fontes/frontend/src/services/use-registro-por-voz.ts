@@ -7,8 +7,17 @@ import { useMensagemQuery } from "./use-mensagem-query";
 import { useOnline } from "./use-online";
 import { useDescartarRascunhoMutation } from "./use-rascunho-mutations";
 
-/** Quanto esperar a IA antes de desistir e oferecer gravar de novo. */
-const TEMPO_LIMITE_MS = 60_000;
+/** Depois disso, a tela avisa que está demorando, mas segue esperando. */
+const TEMPO_DE_AVISO_MS = 15_000;
+
+/**
+ * Quanto esperar a IA antes de oferecer gravar de novo. O worker tenta até três
+ * vezes, com até 40 s cada (transcrever e extrair, 20 s por chamada), mais o
+ * intervalo da fila: desistir antes faria a pessoa pagar por dois envios.
+ */
+const TEMPO_LIMITE_MS = 150_000;
+
+type Espera = "normal" | "demorando" | "expirou";
 
 export type FaseRegistro =
   | "repouso"
@@ -50,7 +59,7 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
   const { mutate: apagarRascunho } = useDescartarRascunhoMutation();
 
   const [mensagemId, setMensagemId] = useState<number>();
-  const [expirou, setExpirou] = useState(false);
+  const [espera, setEspera] = useState<Espera>("normal");
   const mensagem = useMensagemQuery(mensagemId);
   /** O áudio que já foi mandado (ou está indo): impede enviar duas vezes, porque cada envio custa IA. */
   const enviada = useRef<Gravacao | null>(null);
@@ -60,7 +69,7 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
   const enviar = useCallback(
     (audio: Gravacao) => {
       enviada.current = audio;
-      setExpirou(false);
+      setEspera("normal");
       enviarAudio(audio, { onSuccess: (nova) => setMensagemId(nova.id) });
     },
     [enviarAudio],
@@ -75,8 +84,12 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
   const aguardandoIA = mensagemId !== undefined && status === "PROCESSANDO";
   useEffect(() => {
     if (!aguardandoIA) return;
-    const limite = setTimeout(() => setExpirou(true), TEMPO_LIMITE_MS);
-    return () => clearTimeout(limite);
+    const aviso = setTimeout(() => setEspera("demorando"), TEMPO_DE_AVISO_MS);
+    const limite = setTimeout(() => setEspera("expirou"), TEMPO_LIMITE_MS);
+    return () => {
+      clearTimeout(aviso);
+      clearTimeout(limite);
+    };
   }, [aguardandoIA, mensagemId]);
 
   let fase: FaseRegistro = "repouso";
@@ -91,14 +104,19 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
     fase = "erro";
     erro = { mensagem: mensagemDeErro(erroDoEnvio), acao: acaoDoErroDeEnvio(statusDoErro(erroDoEnvio)) };
   } else if (mensagemId !== undefined) {
-    if (expirou) {
-      fase = "erro";
-      erro = { mensagem: "A análise está demorando mais que o normal. Grave de novo.", acao: "regravar" };
-    } else if (status === "RASCUNHO") {
+    // O resultado vem antes do tempo limite: se a IA responder atrasada, o rascunho ainda aparece.
+    if (status === "RASCUNHO") {
       fase = "rascunho";
     } else if (status === "ERRO") {
       fase = "erro";
       erro = { mensagem: mensagem.data?.erro ?? "Não entendemos a despesa. Grave de novo.", acao: "regravar" };
+    } else if (statusDoErro(mensagem.error) === 404) {
+      // A consulta para no 404, mas o `PROCESSANDO` do envio continua no cache.
+      fase = "erro";
+      erro = { mensagem: "Não encontramos essa gravação. Grave de novo.", acao: "regravar" };
+    } else if (espera === "expirou") {
+      fase = "erro";
+      erro = { mensagem: "Não conseguimos analisar a tempo. Grave de novo.", acao: "regravar" };
     } else if (mensagem.isError && !mensagem.data) {
       fase = "erro";
       erro = { mensagem: mensagemDeErro(mensagem.error), acao: "regravar" };
@@ -118,7 +136,7 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
     cancelar();
     reiniciarEnvio();
     setMensagemId(undefined);
-    setExpirou(false);
+    setEspera("normal");
     enviada.current = null;
   }, [cancelar, reiniciarEnvio]);
 
@@ -152,6 +170,8 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
     fase,
     erro,
     online,
+    /** A IA está demorando mais que o normal, mas ainda dentro do limite. */
+    demorando: fase === "processando" && espera === "demorando",
     /** Nível de cada barra do waveform (só enquanto grava). */
     niveis: fase === "gravando" ? gravador.niveis : undefined,
     segundos: gravador.segundos,
