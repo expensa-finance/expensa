@@ -91,7 +91,7 @@ Cuidados ao escrever:
 
 Fora desta etapa:
 
-- As outras frases do insight ("caiu", "mais que dobrou", nenhuma despesa por voz, singular) não aparecem com os dados de exemplo. São funções puras em `utils/insight-do-mes.ts`, melhor cobertas por testes unitários (Vitest, ainda na B6).
+- As outras frases do insight ("caiu", "mais que dobrou", nenhuma despesa por voz, singular) não aparecem com os dados de exemplo. São funções puras em `utils/insight-do-mes.ts`, melhor cobertas por testes unitários (Vitest, ver abaixo).
 - A falha só do mês anterior (a comparação some e a tela continua) precisa que `simularResposta` diferencie o mês pedido. Fica para quando houver necessidade.
 
 ## Defeitos encontrados
@@ -103,6 +103,12 @@ Todos corrigidos.
 | Entrar e Criar conta | No primeiro envio com erro, o foco ficava no botão. | `flushSync` marca o `aria-invalid` antes de procurar o campo. | `entrar.spec.ts` e `criar-conta.spec.ts` |
 | Gravação no celular (`/app/registrar`, `/confirmar`, `/sucesso`) | Um `<main>` dentro do `<main>` do `AppShell`. | As três telas usam `<div>`. | `registrar-por-voz.spec.ts` |
 | Início | Com `/orcamento` falhando ou carregando, aparecia "Sem limite para este mês". | Carregando mostra um esqueleto; a falha avisa e oferece "Tentar de novo" e "Ver orçamento". | `erros-da-api.spec.ts` |
+
+## Testes unitários (Vitest)
+
+`pnpm test` roda os testes das funções puras de `src/utils/`: contas do orçamento e das despesas, insight, CSV, formatadores e leitura de formulários. Cada arquivo `*.test.ts` fica ao lado do que testa, e as despesas de exemplo vêm de `utils/dados-de-teste.ts`. O fuso é fixo em `America/Sao_Paulo`. Tela se testa no Playwright; conta com muitos casos, no Vitest.
+
+Os testes acharam um defeito no CSV, já corrigido: um texto como `-1+1` não era neutralizado e o Excel o lia como fórmula. Agora só um número inteiro ou decimal passa sem o apóstrofo.
 
 ## O que estes testes não cobrem
 

@@ -51,7 +51,7 @@ O código fica em `fontes/frontend`.
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
 | A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Luca | Em revisão | [#45](https://github.com/expensa-finance/expensa/pull/45) | | Fase 3 |
-| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Arthur | Em andamento | [#40](https://github.com/expensa-finance/expensa/pull/40) | | Fase 3 |
+| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Arthur | Em andamento | [#40](https://github.com/expensa-finance/expensa/pull/40), [#46](https://github.com/expensa-finance/expensa/pull/46), [#49](https://github.com/expensa-finance/expensa/pull/49) | | Fase 3 |
 
 ## Decisões e pendências
 

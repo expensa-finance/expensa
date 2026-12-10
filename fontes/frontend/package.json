@@ -8,6 +8,8 @@
     "build": "node ./node_modules/typescript7/bin/tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "gerar-icones-pwa": "pwa-assets-generator",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
@@ -46,7 +48,8 @@
     "typescript-eslint": "^8.74.0",
     "typescript7": "npm:typescript@7.0.2",
     "vite": "^8.4.1",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.26.0",
   "engines": {
