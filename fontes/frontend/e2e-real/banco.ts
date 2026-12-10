@@ -18,7 +18,22 @@ export const DOMINIO_EMAIL = "expensa.test";
 
 const EMAIL_VALIDO = new RegExp(`^${PREFIXO_EMAIL}[a-z0-9-]+@${DOMINIO_EMAIL.replace(".", "\\.")}$`);
 
+/**
+ * Trava contra rodar a limpeza num ambiente de verdade: o cadastro é aberto, e
+ * qualquer pessoa poderia criar uma conta `e2e-…@expensa.test` que a varredura
+ * apagaria. Só aceita o app em localhost (o padrão e o do CI).
+ */
+function exigirAmbienteLocal() {
+  const alvo = process.env.E2E_BASE_URL;
+  if (alvo === undefined) return;
+  const host = new URL(alvo).hostname;
+  if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(host)) {
+    throw new Error(`Recusado: a limpeza do e2e real só roda contra localhost, e E2E_BASE_URL aponta para "${host}".`);
+  }
+}
+
 function containerDoBanco(): string {
+  exigirAmbienteLocal();
   const ids = execFileSync(
     "docker",
     [
@@ -42,20 +57,35 @@ function containerDoBanco(): string {
 function psql(sql: string): string {
   return execFileSync(
     "docker",
-    ["exec", "-i", containerDoBanco(), "psql", "-U", USUARIO_DO_BANCO, "-d", BANCO, "-v", "ON_ERROR_STOP=1", "-tA", "-c", sql],
+    // `-q` esconde as tags (`BEGIN`, `DELETE 3`): sobra só o resultado do `select`.
+    ["exec", "-i", containerDoBanco(), "psql", "-q", "-U", USUARIO_DO_BANCO, "-d", BANCO, "-v", "ON_ERROR_STOP=1", "-tA", "-c", sql],
     { encoding: "utf8" },
   ).trim();
 }
 
-// Sessões primeiro (o principal da sessão é o id do usuário), depois o usuário.
-// Se um teste passar a criar dados de cliente (transações etc.), apague-os aqui
-// antes do `usuario`: as FKs não têm `on delete cascade`.
+// Os dados do cliente saem antes do `usuario`, porque as FKs não têm `on delete
+// cascade`: primeiro o que aponta para `mensagem` (transação, rascunho, anexo),
+// depois a mensagem, as metas, as categorias próprias e as sessões (o principal
+// da sessão é o id do usuário). Tabela nova do cliente entra aqui.
+//
+// Cada `delete` é um comando à parte, na mesma transação: numa CTE única o
+// Postgres roda todos sobre a mesma foto do banco, e o `delete from mensagem`
+// ainda veria as transações que apontam para ela.
 function sqlDeApagar(filtro: string): string {
+  const doAlvo = `usuario_id in (select id from usuario where ${filtro})`;
   return `
-    with alvo as (select id from usuario where ${filtro}),
-    sessoes as (delete from spring_session where principal_name in (select id::text from alvo) returning 1),
-    apagados as (delete from usuario where id in (select id from alvo) returning 1)
-    select count(*) from apagados;`;
+    begin;
+    delete from transacao where ${doAlvo};
+    delete from rascunho where ${doAlvo};
+    delete from anexo where ${doAlvo};
+    delete from mensagem where ${doAlvo};
+    delete from orcamento_categoria where ${doAlvo};
+    delete from orcamento where ${doAlvo};
+    delete from categoria where ${doAlvo};
+    delete from spring_session where principal_name in (select id::text from usuario where ${filtro});
+    with apagados as (delete from usuario where ${filtro} returning 1)
+    select count(*) from apagados;
+    commit;`;
 }
 
 /** Apaga as contas de teste informadas (e as sessões delas). Devolve quantas foram. */

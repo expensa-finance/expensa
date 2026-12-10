@@ -20,7 +20,32 @@ Referências:
 | 5. Worker e IA | **Falta** |
 | 6. Acabamento (deploy, CI, admin, lançamento manual) | **Falta** |
 
-Falta também **ligar cada tela do front à API real**. Nenhuma tela foi conferida contra o backend ainda, e é aí que aparecem os erros de parse do Zod.
+Integração das telas com a API real:
+
+| Etapa | Estado |
+|---|---|
+| Auth (fase 1) | Feita (#76), com e2e real |
+| Início, Despesas e Relatórios (fase 2) | Conferida, com e2e real (`contrato.spec.ts` e `leitura.spec.ts`). Sem diferença de contrato |
+| Orçamento (fase 3) | Conferida, com e2e real (`orcamento.spec.ts`). Só a escala do dinheiro na resposta do `PUT` mudou (ver abaixo) |
+| Registrar por voz (fase 4) | Integrado com o `ProcessadorFalso` (#75). Falta a IA (fase 5) |
+
+O `e2e-real/contrato.spec.ts` passa cada resposta pelos schemas Zod do front. Diferença de contrato nova aparece ali, com o caminho do campo.
+
+**Pendência para a Pessoa B (`ingestao/`): o `POST /api/mensagens` esgota o pool de conexões com uns dez envios simultâneos.** O `FilaDeMensagens` enfileira o job num `@TransactionalEventListener` (depois do commit), mas a conexão da transação JPA só é devolvida depois que os listeners rodam. O `enqueue` do JobRunr pede uma segunda conexão ao mesmo pool (Hikari, 10 conexões), e com cerca de 10 requisições ao mesmo tempo todas ficam segurando uma conexão e esperando outra. Resultado: 30 s parado e 500 (`Connection is not available, request timed out after 30000ms`). Achado no e2e real, que agora manda as mensagens uma por vez (`api.lancarTodos`). Caminhos possíveis: enfileirar fora da transação (no controller, depois do service) ou dar ao JobRunr um `DataSource` próprio. Aumentar o pool só adia o problema.
+
+Pela revisão de segurança do #79, isso é um **risco de indisponibilidade**, e o rate limit não protege:
+
+- **Limite furável:** o limite de 10 por minuto é "conta e depois insere" (`exigirDentroDoLimite`), sem lock. Envios simultâneos do mesmo usuário leem a mesma contagem e passam todos.
+- **Qualquer um consegue:** o cadastro é aberto. Uma conta nova com uns dez envios simultâneos trava o pool por 30 s e derruba a API para todo mundo, leituras incluídas.
+- **Áudio piora:** o áudio de até 5 MB é lido com a conexão já presa.
+
+**Resolver antes da fase 5**, porque com a IA cada envio passa a custar dinheiro. O que fazer:
+
+- Enfileirar fora da transação.
+- Tornar o limite atômico (`pg_advisory_xact_lock(usuarioId)` no início do service, ou um balde em memória por usuário).
+- Baixar o `spring.datasource.hikari.connection-timeout` para 3 a 5 s, para falhar rápido.
+- Confirmar que a `LimpezaDeMensagens` recupera uma mensagem cujo `enqueue` falhou depois do commit.
+- Cobrir o `confirmar` com um valor de três casas, esperando 400. O `TransacaoEntity.setValor` usa `setScale(2, UNNECESSARY)` e confia nessa validação.
 
 Desvios do plano original, para ninguém procurar o que não existe:
 
@@ -102,7 +127,7 @@ Um PR por item, em branches `feat/integra-<tela>`:
   - Nunca expor a entity no JSON.
   - Campo sem valor sai como `null`, nunca omitido, porque o Zod exige a chave. Por isso, nada de `@JsonInclude(NON_NULL)`.
 - **Datas:** `dataHora` sai em ISO 8601 com offset (`-03:00`), no fuso `America/Sao_Paulo` (`FusoHorario.BRASIL`).
-- **Dinheiro:** `BigDecimal` com escala 2, que o Jackson serializa como número.
+- **Dinheiro:** `BigDecimal` com escala 2, que o Jackson serializa como número. Os setters das entidades (`TransacaoEntity.setValor`, `OrcamentoEntity.setLimite`, `OrcamentoCategoriaEntity.setLimite`) normalizam com `setScale(2)`: sem isso, a resposta de um `PUT` lida da sessão do Hibernate sai com a escala da entrada (`600.5`).
 - **Mês:** recebido como `?mes=AAAA-MM`, convertido para `YearMonth` e com 400 se vier inválido.
 - **Testes:** cada endpoint ganha pelo menos um teste de integração (MockMvc com Testcontainers) e um teste de isolamento entre dois usuários.
 - **Commits:** sem segredo e sem `.env` real.

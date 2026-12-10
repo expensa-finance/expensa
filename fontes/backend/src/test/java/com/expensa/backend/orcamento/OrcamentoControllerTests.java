@@ -14,8 +14,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -74,6 +76,15 @@ class OrcamentoControllerTests {
         ana.navegador().get(MARCO)
                 .andExpect(jsonPath("$.limite").value(3000))
                 .andExpect(jsonPath("$.categorias", hasSize(2)));
+    }
+
+    @Test
+    void respostaDoPutSaiComDuasCasasComoOGet() throws Exception {
+        // O jsonPath lê 600.5 e 600.50 como o mesmo número: por isso o texto cru.
+        salvar(ana, MARCO, 1500, "[{\"categoriaId\": 2, \"limite\": 600.5}]")
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("\"limite\":1500.00")))
+                .andExpect(content().string(containsString("\"limite\":600.50")));
     }
 
     @Test
