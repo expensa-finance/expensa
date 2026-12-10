@@ -27,7 +27,7 @@ const variantes = {
   // Texto discreto abaixo do título (Relatórios no celular): "Março de 2025 ⌄".
   texto: {
     caixa:
-      "-mx-1 h-6 self-start rounded-md px-1 hover:bg-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mint-mid",
+      "-mx-1 h-6 self-start rounded-md px-1 hover:bg-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
     icone: null,
     texto: "pr-4 text-xs text-text-secondary field-sizing-content",
     seta: "right-1 size-3",

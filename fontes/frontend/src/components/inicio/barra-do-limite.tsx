@@ -70,7 +70,7 @@ export function BarraDoLimite({ resumo, limite, tom }: { resumo: ResumoDoMes; li
         <Link
           to={orcamento}
           aria-label={`Limite ${limiteFormatado}: ver orçamento`}
-          className={`relative inline-flex shrink-0 items-center gap-0.5 font-mono text-[11px] underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-[''] hover:underline lg:text-[11.5px] ${escuro ? "text-on-dark-muted" : "text-text-tertiary"} ${foco}`}
+          className={`relative inline-flex shrink-0 items-center gap-0.5 font-mono text-[11px] underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-[''] hover:underline lg:text-[11.5px] ${escuro ? "text-on-dark-muted" : "text-text-secondary"} ${foco}`}
         >
           limite {limiteFormatado}
           <ChevronRight className="size-3" aria-hidden />

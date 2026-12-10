@@ -90,7 +90,7 @@ function BarraInferior() {
                 end={para === "/app"}
                 className={({ isActive }) =>
                   `flex h-11 flex-1 flex-col items-center justify-center gap-[3px] rounded-[22px] text-[10px] font-medium transition-colors ${foco} ${
-                    isActive ? "bg-accent-soft text-accent" : "text-text-tertiary hover:text-text-secondary"
+                    isActive ? "bg-accent-soft text-accent" : "text-text-secondary hover:text-text-primary"
                   }`
                 }
               >

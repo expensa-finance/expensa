@@ -13,7 +13,7 @@ const sizes = {
 const tones = {
   primary: "text-text-primary",
   secondary: "text-text-secondary",
-  tertiary: "text-text-tertiary",
+  tertiary: "text-text-secondary",
   accent: "text-accent",
   onDark: "text-on-dark-strong",
   mint: "text-mint",

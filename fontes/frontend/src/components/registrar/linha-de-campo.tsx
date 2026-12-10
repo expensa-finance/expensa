@@ -19,7 +19,7 @@ export function LinhaDeCampo({ icone: Icone, rotulo, erro, children }: Props) {
           <Icone className="size-3.5" aria-hidden />
           {rotulo}
         </label>
-        <div className="flex min-w-0 items-center gap-1.5 rounded-field font-medium text-text-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-mint-mid">
+        <div className="flex min-w-0 items-center gap-1.5 rounded-field font-medium text-text-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
           {children(id)}
           <ChevronRight className="size-3.5 shrink-0 text-text-tertiary" aria-hidden />
         </div>

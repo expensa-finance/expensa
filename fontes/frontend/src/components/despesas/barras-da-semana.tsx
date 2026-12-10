@@ -43,7 +43,7 @@ export function BarrasDaSemana({ dias, variante }: Props) {
               style={{ height: `${maior > 0 ? Math.max(4, (dia.total / maior) * v.alturaMaxima) : 4}px` }}
               aria-hidden
             />
-            <span className={`${v.rotulo} ${destaque ? v.destaque : "text-text-tertiary"}`} aria-hidden>
+            <span className={`${v.rotulo} ${destaque ? v.destaque : "text-text-secondary"}`} aria-hidden>
               {v.usarInicial ? dia.inicial : dia.rotulo}
             </span>
             <span className="sr-only">
