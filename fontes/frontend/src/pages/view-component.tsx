@@ -105,7 +105,8 @@ export function ViewComponent() {
       </Section>
       <Section title="Waveform" dark>
         <Waveform className="w-full" />
-        <Waveform className="w-full" height={42} gap="lg" bars={30} animated />
+        <Waveform className="w-full" height={42} gap="lg" bars={30} animation="wave" />
+        <Waveform className="w-full" height={42} gap="lg" bars={30} animation="pulse" />
         <Waveform className="w-full" height={56} gap="sm" bars={36} levels={Array.from({ length: 36 }, (_, i) => (i % 9) / 9)} />
       </Section>
       <Section title="Card">
