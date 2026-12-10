@@ -24,7 +24,7 @@ export function gerarCsvDespesas(transacoes: Transacao[]): string {
 /** Aspas em volta quando o texto tem `;`, aspas ou quebra de linha; e neutraliza fórmulas (`=`, `+`, `-`, `@`). */
 function celula(valor: string): string {
   // Um estabelecimento como "=HYPERLINK(...)" viraria fórmula no Excel.
-  const seguro = /^[=+\-@]/.test(valor) && !/^-?\d/.test(valor) ? `'${valor}` : valor;
+  const seguro = /^[=+\-@]/.test(valor) && !/^-?\d+(,\d+)?$/.test(valor) ? `'${valor}` : valor;
   return /[;"\r\n]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
 }
 

@@ -37,6 +37,14 @@ public final class Problemas {
         return ResponseEntity.status(status).body(problema(status, CAMPOS_INVALIDOS, erros));
     }
 
+    /**
+     * Caminho de um campo no formato do Zod, que o front usa para achar o campo do
+     * formulário: {@code categorias[0].limite} vira {@code categorias.0.limite}.
+     */
+    public static String caminhoDoCampo(String caminho) {
+        return caminho.replaceAll("\\[(\\d+)]", ".$1");
+    }
+
     /** Mensagem genérica em pt-BR para quando a exceção não traz uma própria. */
     public static String mensagemPadrao(HttpStatusCode status) {
         return switch (status.value()) {
