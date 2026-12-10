@@ -2,6 +2,9 @@ package com.expensa.backend.transacao;
 
 import com.expensa.backend.categoria.CategoriaEntity;
 import com.expensa.backend.mensagem.MensagemEntity;
+import com.expensa.backend.transacao.enums.FormaPagamentoEnum;
+import com.expensa.backend.transacao.enums.OrigemEnum;
+import com.expensa.backend.transacao.enums.TipoTransacaoEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

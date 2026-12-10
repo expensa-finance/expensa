@@ -1,4 +1,4 @@
-package com.expensa.backend.mensagem;
+package com.expensa.backend.mensagem.enums;
 
 public enum TipoMensagemEnum {
     TEXTO,

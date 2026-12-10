@@ -1,5 +1,7 @@
 package com.expensa.backend.mensagem;
 
+import com.expensa.backend.mensagem.enums.StatusMensagemEnum;
+import com.expensa.backend.mensagem.enums.TipoMensagemEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
