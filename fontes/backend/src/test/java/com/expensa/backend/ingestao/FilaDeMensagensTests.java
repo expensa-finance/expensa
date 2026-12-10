@@ -1,6 +1,7 @@
 package com.expensa.backend.ingestao;
 
 import com.expensa.backend.TestcontainersConfiguration;
+import com.expensa.backend.ingestao.processamento.ProcessadorDeMensagem;
 import com.expensa.backend.suporte.Audios;
 import com.expensa.backend.suporte.ContaDeTeste;
 import com.jayway.jsonpath.JsonPath;
@@ -8,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -28,6 +30,14 @@ class FilaDeMensagensTests {
 
     @Autowired
     MockMvc mvc;
+
+    @Autowired
+    ProcessadorDeMensagem processador;
+
+    @Test
+    void semPerfilUsaOProcessadorFalso() {
+        assertThat(AopUtils.getTargetClass(processador).getSimpleName()).isEqualTo("ProcessadorFalso");
+    }
 
     @Test
     void audioEnviadoViraRascunhoPelaFila() throws Exception {

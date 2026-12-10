@@ -47,10 +47,10 @@ O conjunto completo (`docker compose --profile completo up -d --build`: banco, A
 
 ### Um compose só e a porta do banco
 
-Há **um único compose**, o `docker-compose.yaml` da raiz (decisão 9, resolvida neste PR). O de `fontes/backend` foi removido.
+O dia a dia usa o `docker-compose.yaml` da raiz (decisão 9). O `fontes/backend/compose.yaml` continua nesta branch: sobe a API, o worker e o Postgres 17.
 
-- **Banco:** `127.0.0.1:5433` (`POSTGRES_PORT`, padrão 5433), volume `dados-postgres`. Um banco só, para todo mundo e para os dois fluxos.
-- **Variáveis:** a API lê o `.env` da raiz (`spring.config.import`). O `fontes/backend/.env` virou opcional e, se existir, vence. O `.env.example` do backend agora usa a 5433, igual à raiz.
+- **Banco:** `127.0.0.1:5433` (`POSTGRES_PORT`, padrão 5433), volume `dados-postgres`, no compose da raiz. O compose do backend publica na 5432, volume `postgres_data`.
+- **Variáveis:** a API lê o `.env` da raiz (`spring.config.import`). O `fontes/backend/.env`, se existir, vence. O `.env.example` do backend deixa `POSTGRES_PASSWORD` vazio e usa a porta 5432, a do `compose.yaml`.
 - **Profiles:** `db` sobe sempre. `api` e `web` só com `--profile completo`. Por isso o `spring-boot:run`, que sobe o compose sozinho, sobe só o banco.
 - **Antes (para entender relatos antigos):** o compose do backend publicava o banco na 5432, em todas as interfaces, com o volume `postgres_data`. Quem tinha dados lá não os verá no banco novo.
 - **Se o app completo estiver no ar,** pare-o antes do `spring-boot:run`: a API dele usa a mesma 8082.
@@ -219,7 +219,7 @@ Branch: `feature/deploy-e-testes`, ou várias menores.
 
 | # | Decisão | Resultado | Onde |
 |---|---|---|---|
-| 9 | Um compose só | O da raiz, com `api` e `web` no profile `completo`. O de `fontes/backend` foi removido. | Este PR |
+| 9 | Um compose só | O da raiz, com `api` e `web` no profile `completo`. Esta branch manteve o `fontes/backend/compose.yaml` para a API, o worker e o Postgres 17. | Este PR |
 
 ### Decisão 9: um compose só
 
@@ -234,7 +234,7 @@ Branch: `feature/deploy-e-testes`, ou várias menores.
 **O que a C mudou:**
 
 - `docker-compose.yaml`: `api` e `web` ganharam `profiles: [completo]`.
-- `fontes/backend/compose.yaml`: removido.
+- `fontes/backend/compose.yaml`: a main removeu; esta branch manteve, com o serviço `worker` e `postgres:17-alpine`.
 - `application-dev.properties`: `spring.docker.compose.file=../../docker-compose.yaml`.
 - `pom.xml`: o `spring-boot:run` ativa o perfil `dev` (só ele; o jar não muda).
 - `application.properties`: também importa o `.env` da raiz.

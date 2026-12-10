@@ -1,9 +1,9 @@
 package com.expensa.backend.ingestao.processamento;
 
 /**
- * Lê uma mensagem (transcreve o áudio e extrai o gasto). Hoje só existe o
- * {@link ProcessadorFalso}; o com IA (Spring AI) entra na Fase 5 do PLAN.md.
- * Qualquer exceção vira {@code ERRO} na mensagem, com texto genérico para o usuário.
+ * Lê uma mensagem (transcreve o áudio e extrai o gasto). Fora do perfil {@code ia}
+ * quem responde é o {@link ProcessadorFalso}; com o perfil, o {@link ProcessadorComIa}.
+ * Falha temporária da OpenAI sobe para a fila tentar de novo; as outras viram {@code ERRO}.
  */
 public interface ProcessadorDeMensagem {
 

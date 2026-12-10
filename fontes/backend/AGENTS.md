@@ -6,22 +6,22 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 - Java 25, Spring Boot 4.2, monólito modular. Data JPA, Flyway, PostgreSQL 17, Spring Security, Lombok.
 - Boot 4 mudou nomes de starters e APIs (ex.: `spring-boot-starter-webmvc`). Confira a doc atual em vez de confiar no que vale para o Boot 3.
 - Fila: JobRunr 9 (`jobrunr-spring-boot-4-starter`), com as tabelas no Postgres criadas pelo próprio JobRunr (fora do Flyway).
-- Previstos mas ainda fora do `pom.xml`: Spring AI (OpenAI/Gemini), PDFBox. Os testes usam Testcontainers.
+- Spring AI 2.1 (OpenAI) está no `pom.xml`, ligado só no perfil `ia`. PDFBox continua fora. Os testes usam Testcontainers.
 
 ## Comandos
-- `./mvnw spring-boot:run`: ativa o perfil `dev` e sobe só o `db` do `docker-compose.yaml` da raiz (precisa do Docker). Não há compose em `fontes/backend`.
+- `./mvnw spring-boot:run`: ativa o perfil `dev` e sobe só o `db` do `docker-compose.yaml` da raiz (precisa do Docker). O `compose.yaml` deste diretório sobe a API, o worker e o Postgres 17.
 - `./mvnw test` · `./mvnw package`
 
 ## Estrutura
 - Pacote raiz `com.expensa.backend`, um subpacote por módulo: `usuario`, `categoria`, `mensagem`, `ingestao`, `transacao`, `orcamento`. O que é transversal (erros, segurança, configuração) fica em `comum`.
 - Dentro de cada módulo, os enums ficam em `enums/` e cada subdomínio em uma subpasta própria (ex.: `usuario/auth`).
 - Nomes de domínio, tabelas e colunas em português.
-- `api` e `worker` usam a mesma imagem e mudam só o perfil Spring (`org.jobrunr.background-job-server.enabled`). A IA roda só no worker.
+- `api` e `worker` usam a mesma imagem. O `Dockerfile` sobe com o perfil `api` (enfileira, sem IA). O `worker` não abre porta HTTP, processa a fila e é o único que recebe `OPENAI_API_KEY`.
 - Fluxo de registro: `POST /api/mensagens` enfileira um job e responde `202`, o worker grava um rascunho, o front faz polling em `GET /api/mensagens/{id}` e confirma em `POST /api/rascunhos/{id}/confirmar`. O painel lê direto do banco, sem IA.
 - Datas em UTC no banco (`timestamptz`, `Instant`). O mês e o dia de um lançamento são decididos no fuso `FusoHorario.BRASIL` (`comum/tempo`), e a resposta sai com o offset (`-03:00`). Para "agora", injete o `Clock`.
 - Busca sem acento: grave a versão normalizada com `TextoDeBusca.normalizar` (`comum/texto`), como `transacao.descricao_busca`, em vez de depender da extensão `unaccent`.
 - Erros em ProblemDetail (`comum/erro`): `detail` em pt-BR e, na validação, `erros: { campo: mensagem }`. Campo de item de lista sai no formato do Zod (`categorias.0.limite`), que o front usa para achar o campo do formulário. Para recusar algo que só o banco sabe (categoria de outro usuário, item repetido), lance `EntradaInvalidaException` com os erros por campo.
-- Ingestão (`ingestao/`): `mensagens/` (envio e consulta), `rascunhos/` (confirmar e descartar) e `processamento/` (job da fila, `ProcessadorDeMensagem` e limpezas). Hoje o processador é o `ProcessadorFalso`, que devolve sempre o mesmo gasto; a IA entra na Fase 5. O job só busca a mensagem com o `usuarioId` que veio no pedido.
+- Ingestão (`ingestao/`): `mensagens/` (envio e consulta), `rascunhos/` (confirmar e descartar) e `processamento/` (job da fila, `ProcessadorDeMensagem` e limpezas). Sem o perfil `ia`, o processador é o `ProcessadorFalso`; com o perfil, o `ProcessadorComIa` transcreve o áudio e extrai o gasto pela OpenAI. Falha temporária da OpenAI volta para a fila (no máximo 3 tentativas); falha de conta ou de leitura marca `ERRO` com um texto fixo, sem a mensagem do provedor. O job só busca a mensagem com o `usuarioId` que veio no pedido e chama a IA fora da transação.
 - Áudio: tipo detectado pelos magic bytes (`FormatoDeAudioEnum`), guardado em `anexo` (bytea) e apagado quando a mensagem é confirmada, descartada ou dá erro.
 - Schema só via Flyway, em `src/main/resources/db/migration/V{n}__descricao.sql`. Nunca edite uma migração já aplicada.
 
@@ -42,5 +42,6 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 
 ## Armadilhas atuais
 - Testes de endpoint com sessão: use o `Navegador` (`src/test/.../suporte`), que guarda os cookies `SESSION` e `XSRF-TOKEN` e manda o header CSRF como o front.
+- O `compose.yaml` fixa `postgres:17-alpine`, a mesma versão da arquitetura. O volume não sobe em uma imagem mais antiga: o Postgres não lê um diretório criado por uma major maior.
 - O `docker-compose.yaml` da raiz usa `postgres:16-alpine`; a arquitetura fixa a versão 17.
 - Os testes com banco (`@SpringBootTest`, `@DataJpaTest`) sobem um Postgres pelo Testcontainers (`TestcontainersConfiguration`), então precisam do Docker.

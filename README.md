@@ -22,7 +22,7 @@ está indo.</p>
 
 ## Como rodar
 
-Há **um único compose**, o `docker-compose.yaml` da raiz. Para desenvolver, suba só o banco e rode a API e o app fora do Docker, com recarga automática (seções 2 e 3). Para ver tudo junto, ou validar antes de abrir um PR, suba o conjunto completo (seção 1).
+No dia a dia, use o `docker-compose.yaml` da raiz: suba só o banco e rode a API e o app fora do Docker, com recarga automática (seções 2 e 3). Para ver tudo junto, ou validar antes de abrir um PR, suba o conjunto completo (seção 1). O `fontes/backend/compose.yaml` sobe a API, o worker e o Postgres 17.
 
 ### Pré-requisitos
 
@@ -59,7 +59,7 @@ Mudou o código? Rode `docker compose --profile completo up -d --build` de novo.
 
 O app fala com a API pelo próprio Nginx (`/api`, mesma origem), como o cookie de sessão e o CSRF exigem.
 
-**Porta do banco:** o banco é um só, no `db` deste compose, publicado em `127.0.0.1:5433` (`POSTGRES_PORT`, padrão `5433`). Não existe mais o compose de `fontes/backend`, que usava a 5432 e outro volume. Se você tinha esse banco, os dados dele ficaram no volume `postgres_data` e não aparecem neste.
+**Porta do banco:** o `db` deste compose publica em `127.0.0.1:5433` (`POSTGRES_PORT`, padrão `5433`), no volume `dados-postgres`. O `fontes/backend/compose.yaml` publica o banco na 5432, no volume `postgres_data`, e sobe também a API e o worker. Os dados de um volume não aparecem no outro.
 
 ### 2. API em desenvolvimento (`fontes/backend`)
 

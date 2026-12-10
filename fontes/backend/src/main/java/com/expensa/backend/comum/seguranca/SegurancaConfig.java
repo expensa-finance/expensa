@@ -5,6 +5,7 @@ import com.expensa.backend.comum.erro.excecoes.NaoAutenticadoException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -12,8 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -39,6 +38,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @Slf4j
 @Configuration(proxyBeanMethods = false)
 @EnableMethodSecurity
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 class SegurancaConfig {
 
     static final String CSRF_INVALIDO = "Sua sessão de segurança expirou. Recarregue a página e tente de novo.";
@@ -121,12 +121,6 @@ class SegurancaConfig {
     @Bean
     CsrfTokenRepository repositorioDeCsrf() {
         return CookieCsrfTokenRepository.withHttpOnlyFalse();
-    }
-
-    /** bcrypt, com prefixo {@code {bcrypt}} no hash para dar para trocar de algoritmo depois. */
-    @Bean
-    PasswordEncoder codificadorDeSenha() {
-        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
     /**
