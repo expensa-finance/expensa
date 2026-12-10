@@ -1,37 +1,40 @@
 # Expensa — Backend
 
-API do Expensa, um SaaS multi-tenant de gastos com IA. A fonte da verdade é `../../ARCHITECTURE.md`; leia antes de mudar estrutura, segurança ou modelo de dados.
+API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas tabelas, separados pela coluna `usuario_id` (não há tenant). A fonte da verdade é `../../ARCHITECTURE.md`; leia antes de mudar estrutura, segurança ou modelo de dados.
 
 ## Stack
 - Java 25, Spring Boot 4.2, monólito modular. Data JPA, Flyway, PostgreSQL 17, Spring Security, Lombok.
 - Boot 4 mudou nomes de starters e APIs (ex.: `spring-boot-starter-webmvc`). Confira a doc atual em vez de confiar no que vale para o Boot 3.
-- Previstos mas ainda fora do `pom.xml`: JobRunr, Spring AI (OpenAI/Gemini), Spring Session JDBC, PDFBox, Testcontainers.
+- Previstos mas ainda fora do `pom.xml`: JobRunr, Spring AI (OpenAI/Gemini), PDFBox. Os testes usam Testcontainers.
 
 ## Comandos
 - `./mvnw spring-boot:run`: sobe o Postgres pelo `compose.yaml` (precisa do Docker).
 - `./mvnw test` · `./mvnw package`
 
 ## Estrutura
-- Pacote raiz `com.expensa.backend`, um subpacote por módulo: `seguranca`, `tenant`, `mensagem`, `ingestao`, `transacao`, `categoria`, `relatorio`.
+- Pacote raiz `com.expensa.backend`, um subpacote por módulo: `usuario`, `categoria`, `mensagem`, `ingestao`, `transacao`, `orcamento`. O que é transversal (erros, segurança, configuração) fica em `comum`.
+- Dentro de cada módulo, os enums ficam em `enums/` e cada subdomínio em uma subpasta própria (ex.: `usuario/auth`).
 - Nomes de domínio, tabelas e colunas em português.
 - `api` e `worker` usam a mesma imagem e mudam só o perfil Spring (`org.jobrunr.background-job-server.enabled`). A IA roda só no worker.
 - Fluxo de registro: `POST /api/mensagens` enfileira um job e responde `202`, o worker grava um rascunho, o front faz polling em `GET /api/mensagens/{id}` e confirma em `POST /api/rascunhos/{id}/confirmar`. O painel lê direto do banco, sem IA.
 - Schema só via Flyway, em `src/main/resources/db/migration/V{n}__descricao.sql`. Nunca edite uma migração já aplicada.
 
-## Multi-tenant: regras que não podem quebrar
-- O `tenant_id` vem **sempre** do usuário autenticado (`TenantContext`), nunca de header, URL ou corpo.
-- As entidades de negócio (`usuario`, `categoria`, `mensagem`, `transacao`) têm `tenantId` com `@TenantId`. As tabelas `tenant` e `role` são globais.
-- Row Level Security em toda tabela de negócio, com `SET LOCAL app.tenant_id` no início de cada transação. A app conecta com um usuário do Postgres que não é dono das tabelas.
-- Jobs do JobRunr recebem `tenantId` por parâmetro, e o worker abre e fecha o `TenantContext` ao redor do processamento.
-- Toda migração nova de tabela de negócio leva: `tenant_id uuid not null` com FK, policy RLS, índices começando por `tenant_id`, e `unique` incluindo `tenant_id` (a exceção é `usuario.email`, único na plataforma).
-- Acessar um recurso de outro tenant devolve `404`.
+## Isolamento entre usuários: regras que não podem quebrar
+- O `usuario_id` vem **sempre** da sessão, nunca de header, URL ou corpo. O controller recebe o usuário com `@AuthenticationPrincipal` e passa o `usuarioId` aos services como parâmetro explícito. Não há contexto próprio (`TenantContext`, `ThreadLocal`, `ScopedValue`).
+- As tabelas do cliente (`mensagem`, `rascunho`, `transacao`, `orcamento`) têm `usuario_id bigint not null` com FK para `usuario`. Em `categoria`, `usuario_id` nulo marca as categorias padrão, que valem para todos. `role` é global.
+- Os repositórios dessas tabelas só têm métodos que recebem o usuário (`findByIdAndUsuarioId`, `findAllByUsuarioIdAnd...`); nunca `findById` sozinho. Ao gravar, o service preenche `usuario_id` com o valor da sessão e ignora o que vier no DTO.
+- Jobs do JobRunr recebem `usuarioId` por parâmetro e o repassam aos mesmos services.
+- Toda migração nova de tabela do cliente leva: `usuario_id bigint not null` com FK, índices começando por `usuario_id` e `unique` incluindo `usuario_id` (a exceção é `usuario.email`, único na plataforma). Quando uma tabela aponta para outra do cliente, use FK composta `(id, usuario_id)` para o banco recusar a mistura de usuários.
+- Acessar um recurso de outro usuário devolve `404`, não `403`, para não revelar que o id existe.
+- Row Level Security é opcional (ver `ARCHITECTURE.md`, seção 5) e ainda não está ligado.
 
 ## Segurança
 - Sessão com cookie (Spring Session JDBC), CSRF com `CookieCsrfTokenRepository`, bcrypt via `DelegatingPasswordEncoder`, bloqueio após 5 falhas.
-- Uma role por usuário: `ADMIN` (dono da conta, vê o tenant inteiro) ou `USUARIO` (vê só os próprios dados: filtre também por `usuario_id`). Use `@PreAuthorize("hasRole('ADMIN')")`.
-- No cadastro, o `tenant`, o primeiro `usuario` (`ADMIN`) e as categorias padrão são criados numa única transação.
+- Configuração em `comum/seguranca/SegurancaConfig`. Login e cadastro são endpoints próprios (`usuario/auth/AuthController`) que abrem a sessão pelo `SessaoService`; o logout é o do Spring (`POST /api/auth/logout`). Só `POST /api/auth/login` e `/api/auth/cadastro` são liberados sem sessão.
+- Uma role por usuário: `USUARIO` (o cliente, vê só os próprios dados) ou `ADMIN` (a equipe do Expensa: gerencia planos e contas, sem acessar os lançamentos dos clientes). Use `@PreAuthorize("hasRole('ADMIN')")`.
+- No cadastro, a API cria só o `usuario`, com role `USUARIO` e plano `FREE`. As categorias padrão já aparecem para ele porque são globais.
 
 ## Armadilhas atuais
-- Ainda não existe config do Security, então todo endpoint exige autenticação (senha gerada no log).
+- Testes de endpoint com sessão: use o `Navegador` (`src/test/.../suporte`), que guarda os cookies `SESSION` e `XSRF-TOKEN` e manda o header CSRF como o front.
 - O `compose.yaml` usa `postgres:latest`; a arquitetura fixa a versão 17.
-- `BackendApplicationTests` (`@SpringBootTest`) precisa de um banco: o Docker Compose não sobe em testes e o Testcontainers ainda não está no `pom.xml`.
+- Os testes com banco (`@SpringBootTest`, `@DataJpaTest`) sobem um Postgres pelo Testcontainers (`TestcontainersConfiguration`), então precisam do Docker.
