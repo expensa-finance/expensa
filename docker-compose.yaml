@@ -1,7 +1,14 @@
-# Expensa inteiro (banco, API e app) com um comando, na raiz do repositório:
+# Único compose do repositório. Na raiz:
 #   1. copie .env.exemple para .env e troque a senha
-#   2. docker compose up -d --build
-# App em http://localhost:8080 (WEB_PORT). Ver README.md, "Rodar com Docker".
+#   2. docker compose up -d                              só o banco (dia a dia)
+#      docker compose --profile completo up -d --build   banco, API e app
+#
+# Só o banco: é o que o `./mvnw spring-boot:run` sobe sozinho (ver
+# fontes/backend/src/main/resources/application-dev.properties), para a API e o
+# app rodarem fora do Docker, com recarga automática.
+# Completo: app em http://localhost:8080 (WEB_PORT). Serve para validar antes de
+# abrir o PR e para demonstração; reconstrói a imagem a cada mudança.
+# Ver README.md, "Como rodar".
 
 name: expensa
 
@@ -25,6 +32,7 @@ services:
     restart: unless-stopped
 
   api:
+    profiles: [completo]
     build: ./fontes/backend
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-expensa}
@@ -42,6 +50,7 @@ services:
     restart: unless-stopped
 
   web:
+    profiles: [completo]
     build:
       context: ./fontes/frontend
       args:
