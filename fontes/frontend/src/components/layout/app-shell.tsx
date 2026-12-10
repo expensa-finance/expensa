@@ -109,6 +109,8 @@ function BarraInferior() {
 /**
  * Layout das telas logadas: sidebar fixa na web (`lg:`) e barra inferior
  * flutuante no celular. Cada tela cuida do próprio cabeçalho e do `pt-safe`.
+ * O `<main>` é uma coluna flex com a altura da tela: uma tela com `flex-1`
+ * ocupa o que sobra (para centralizar um estado vazio, por exemplo).
  */
 export function AppShell() {
   const matches = useMatches();
@@ -118,7 +120,7 @@ export function AppShell() {
     <div className="min-h-dvh lg:flex">
       <Sidebar />
       {/* No celular, o espaço de baixo evita que a barra cubra o fim da tela (56 + 12 px). */}
-      <main className={`min-w-0 flex-1 ${comBarra ? "pb-[calc(68px+env(safe-area-inset-bottom))] lg:pb-0" : ""}`}>
+      <main className={`flex min-h-dvh min-w-0 flex-1 flex-col ${comBarra ? "pb-[calc(68px+env(safe-area-inset-bottom))] lg:pb-0" : ""}`}>
         <Outlet />
       </main>
       {comBarra && <BarraInferior />}

@@ -50,7 +50,8 @@ export function RelatoriosWeb({ dados }: { dados: DadosDeRelatorios }) {
       {erro ? (
         <ErroAoCarregar titulo="Não foi possível carregar os relatórios" erro={erro} aoTentarDeNovo={tentarDeNovo} />
       ) : (
-        <div className="grid items-start gap-5 xl:grid-cols-2">
+        // Sem despesas, uma coluna só: o aviso ocupa a largura toda, centralizado.
+        <div className={`grid items-start gap-5 ${vazio ? "" : "xl:grid-cols-2"}`}>
           <div className="flex flex-col gap-5">
             <Card padding="lg">
               <TotalGasto dados={dados} />
