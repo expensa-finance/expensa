@@ -14,6 +14,10 @@ pnpm test:e2e:real
 
 Se a porta 8082 estiver ocupada (por exemplo, pela API de `./mvnw spring-boot:run`), suba o compose com `API_PORT=18082`. Para testar outro endereço, defina `E2E_BASE_URL`.
 
+## No CI
+
+O workflow `.github/workflows/testes-e2e-real.yml` faz o mesmo passo a passo: gera uma senha descartável para o banco, sobe o compose completo, espera a API responder, roda `pnpm test:e2e:real` e publica o relatório (`relatorio-playwright-real`). Em falha, mostra os logs dos containers. No fim, derruba tudo e apaga os volumes.
+
 ## Dados criados e limpeza
 
 - Cada teste usa uma conta própria, `e2e-<uuid>@expensa.test` (`fixtures.ts`), então os testes rodam em paralelo sem depender uns dos outros.
