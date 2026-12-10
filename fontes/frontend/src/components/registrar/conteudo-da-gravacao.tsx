@@ -1,6 +1,7 @@
 import { RotateCcw } from "lucide-react";
 import { Button } from "../ui/button";
 import { Waveform } from "../ui/waveform";
+import { useMediaQuery } from "../../services/use-media-query";
 import type { RegistroPorVoz } from "../../services/use-registro-por-voz";
 import { FRASE_DE_EXEMPLO, rotuloDoTentarDeNovo } from "./rotulos";
 
@@ -37,6 +38,8 @@ function legenda(registro: RegistroPorVoz): string {
 export function ConteudoDaGravacao({ registro, tamanho, barras }: Props) {
   const { fase, niveis, erro } = registro;
   const web = tamanho === "web";
+  // As barras que seguem o volume do microfone se mexem por código, não por CSS: o `motion-reduce:` não as alcança.
+  const reduzirMovimento = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   const titulo = (() => {
     if (fase === "enviando") return "Enviando o áudio…";
@@ -80,7 +83,7 @@ export function ConteudoDaGravacao({ registro, tamanho, barras }: Props) {
         )
       ) : (
         <Waveform
-          levels={fase === "gravando" ? niveis : undefined}
+          levels={fase === "gravando" && !reduzirMovimento ? niveis : undefined}
           bars={barras}
           height={web ? 76 : 72}
           gap={web ? "lg" : "sm"}
