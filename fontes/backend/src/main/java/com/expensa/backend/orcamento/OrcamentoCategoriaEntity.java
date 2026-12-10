@@ -68,7 +68,9 @@ public class OrcamentoCategoriaEntity {
         if (limite == null || limite.signum() <= 0) {
             throw new IllegalArgumentException("O limite precisa ser maior que zero");
         }
-        this.limite = limite;
+        // Escala 2, como a coluna: sem isso, a resposta do PUT sai "600.5" em vez de "600.50".
+        // O DTO já recusa mais de duas casas, então não há arredondamento.
+        this.limite = limite.setScale(2);
     }
 
     @PrePersist

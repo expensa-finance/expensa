@@ -54,7 +54,8 @@ public class OrcamentoEntity {
         if (limite == null || limite.signum() <= 0) {
             throw new IllegalArgumentException("O limite precisa ser maior que zero");
         }
-        this.limite = limite;
+        // Escala 2, como a coluna (o DTO já recusa mais de duas casas).
+        this.limite = limite.setScale(2);
     }
 
     @PrePersist

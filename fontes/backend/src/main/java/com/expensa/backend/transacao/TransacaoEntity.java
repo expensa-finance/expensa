@@ -133,7 +133,9 @@ public class TransacaoEntity {
         if (valor == null || valor.signum() <= 0) {
             throw new IllegalArgumentException("O valor precisa ser maior que zero");
         }
-        this.valor = valor;
+        // Escala 2, como a coluna: a resposta do confirmar sai "18.00", igual ao GET.
+        // Quem grava (o DTO de confirmar e o job) já garante no máximo duas casas.
+        this.valor = valor.setScale(2);
     }
 
     @PrePersist
