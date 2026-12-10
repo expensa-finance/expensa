@@ -23,6 +23,7 @@ Regras detalhadas do frontend: [fontes/frontend/CLAUDE.md](fontes/frontend/CLAUD
 | `seguranca-backend-spring` | Controllers, DTOs, entidades, migrations, configuração Spring |
 | `seguranca-upload-ia` | Upload de áudio/foto/PDF, worker e Spring AI |
 | `seguranca-secrets-env` | Variáveis de ambiente, segredos, antes de commitar |
+| `verificar-pr` | Verificar uma PR localmente (lint, testes, build, revisão) e dizer se dá para aprovar |
 
 ## Agentes (`.claude/agents/`)
 
