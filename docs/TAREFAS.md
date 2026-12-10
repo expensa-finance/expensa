@@ -50,8 +50,19 @@ O código fica em `fontes/frontend`.
 
 | ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
 |---|---|---|---|---|---|---|
-| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Luca | Em revisão | [#45](https://github.com/expensa-finance/expensa/pull/45) | | Fase 3 |
-| B6 | Acessibilidade, testes (Vitest), revisão visual contra o Figma, trocar mocks pela API real | Arthur | Em andamento | [#40](https://github.com/expensa-finance/expensa/pull/40), [#46](https://github.com/expensa-finance/expensa/pull/46), [#49](https://github.com/expensa-finance/expensa/pull/49), [#65](https://github.com/expensa-finance/expensa/pull/65) | | Fase 3 |
+| A6 | PWA (manifest, ícones, offline básico) e estados de erro, vazio e carregando | Luca | Feito | [#45](https://github.com/expensa-finance/expensa/pull/45) | Luca, 2026-12-08 | Fase 3 |
+| B6 | Acessibilidade, testes (Vitest e Playwright) e revisão visual contra o Figma. A troca dos mocks pela API real saiu daqui e segue o plano da Fase 5 | Arthur | Feito | [#40](https://github.com/expensa-finance/expensa/pull/40), [#46](https://github.com/expensa-finance/expensa/pull/46), [#49](https://github.com/expensa-finance/expensa/pull/49), [#65](https://github.com/expensa-finance/expensa/pull/65) | Arthur, 2026-12-10 | Fase 3 |
+
+## Fase 5: integração com a API real
+
+Plano e divisão em [fontes/backend/PLAN.md](../fontes/backend/PLAN.md). O backend das fases 0 a 4 está pronto; aqui o trabalho é ligar cada tela à API (`VITE_API_MOCK=false`), achar diferenças de contrato e cobrir o fluxo com o e2e real (`pnpm test:e2e:real`, ver [plano-de-testes.md](plano-de-testes.md)). Branches `feat/integra-<tela>`.
+
+| ID | Tarefa | Responsável | Status | PR | Feito por / data | Depende de |
+|---|---|---|---|---|---|---|
+| I1 | Auth: Entrar, Criar conta, sair e `GET /api/me`, com e2e real, correção do CSRF no logout e CI do e2e real | Arthur | Em revisão | [#76](https://github.com/expensa-finance/expensa/pull/76), [#77](https://github.com/expensa-finance/expensa/pull/77) | | A6, B6 |
+| I2 | Início, Despesas e Relatórios: `GET /api/categorias`, `GET /api/transacoes` (mês, categoria, busca) e `GET /api/transacoes/{id}` | Arthur | Em andamento | | | I1 |
+| I3 | Orçamento: `GET` e `PUT /api/orcamento`, barra de limite do Início e erros por campo | | A fazer | | | I1 |
+| I4 | Registrar por voz no front (`POST /api/mensagens`, polling, confirmar e descartar rascunho), primeiro com o `ProcessadorFalso`; depende da Fase 5 do backend para a IA real | | A fazer | | | I1 |
 
 ## Decisões e pendências
 
