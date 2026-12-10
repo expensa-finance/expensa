@@ -51,3 +51,35 @@ test("depois do login, volta para a tela pedida", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/app\/despesas$/);
 });
+
+test("sair pede confirmação, encerra a sessão e volta para Entrar", async ({ page }) => {
+  await page.goto("/entrar");
+  await entrar(page, SENHA);
+  await expect(page).toHaveURL(/\/app$/);
+
+  await page.getByRole("button", { name: "Sair da conta" }).click();
+  const confirmacao = page.getByRole("alertdialog", { name: "Sair da conta?" });
+  await expect(confirmacao).toBeVisible();
+  await confirmacao.getByRole("button", { name: "Sair" }).click();
+
+  await expect(page).toHaveURL(/\/entrar$/);
+  await expect(page.getByRole("heading", { name: "Bem-vindo de volta" })).toBeVisible();
+  // Sem sessão, o app não abre de novo.
+  await page.goto("/app");
+  await expect(page).toHaveURL(/\/entrar$/);
+});
+
+test("cancelar a saída continua no app", async ({ page }) => {
+  await page.goto("/entrar");
+  await entrar(page, SENHA);
+  await expect(page).toHaveURL(/\/app$/);
+
+  await page.getByRole("button", { name: "Sair da conta" }).click();
+  const confirmacao = page.getByRole("alertdialog", { name: "Sair da conta?" });
+  await confirmacao.getByRole("button", { name: "Cancelar" }).click();
+
+  await expect(confirmacao).toBeHidden();
+  await expect(page).toHaveURL(/\/app$/);
+  await page.reload();
+  await expect(page).toHaveURL(/\/app$/);
+});

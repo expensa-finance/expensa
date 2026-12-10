@@ -32,7 +32,10 @@ export function useCadastro() {
   });
 }
 
-/** `POST /auth/logout`. Limpa o cache, para não vazar dados entre contas, e grava `null` na sessão. */
+/**
+ * `POST /auth/logout`. Tira do cache os dados da conta, para não vazar entre
+ * contas, e grava `null` na sessão: o `RotaProtegida` leva para `/entrar`.
+ */
 export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -40,7 +43,9 @@ export function useLogout() {
       await api.post("/auth/logout");
     },
     onSuccess: () => {
-      queryClient.clear();
+      // Não use `queryClient.clear()`: ele descarta a consulta da sessão que o
+      // `RotaProtegida` observa, e o `null` gravado depois não chega até ele.
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== sessaoQueryKey[0] });
       queryClient.setQueryData(sessaoQueryKey, null);
     },
   });
