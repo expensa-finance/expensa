@@ -31,21 +31,11 @@ Integração das telas com a API real:
 
 O `e2e-real/contrato.spec.ts` passa cada resposta pelos schemas Zod do front. Diferença de contrato nova aparece ali, com o caminho do campo.
 
-**Pendência para a Pessoa B (`ingestao/`): o `POST /api/mensagens` esgota o pool de conexões com uns dez envios simultâneos.** O `FilaDeMensagens` enfileira o job num `@TransactionalEventListener` (depois do commit), mas a conexão da transação JPA só é devolvida depois que os listeners rodam. O `enqueue` do JobRunr pede uma segunda conexão ao mesmo pool (Hikari, 10 conexões), e com cerca de 10 requisições ao mesmo tempo todas ficam segurando uma conexão e esperando outra. Resultado: 30 s parado e 500 (`Connection is not available, request timed out after 30000ms`). Achado no e2e real, que agora manda as mensagens uma por vez (`api.lancarTodos`). Caminhos possíveis: enfileirar fora da transação (no controller, depois do service) ou dar ao JobRunr um `DataSource` próprio. Aumentar o pool só adia o problema.
+**Resolvido: o `POST /api/mensagens` esgotava o pool de conexões** (achado no e2e real do #79 e na revisão de segurança).
 
-Pela revisão de segurança do #79, isso é um **risco de indisponibilidade**, e o rate limit não protege:
-
-- **Limite furável:** o limite de 10 por minuto é "conta e depois insere" (`exigirDentroDoLimite`), sem lock. Envios simultâneos do mesmo usuário leem a mesma contagem e passam todos.
-- **Qualquer um consegue:** o cadastro é aberto. Uma conta nova com uns dez envios simultâneos trava o pool por 30 s e derruba a API para todo mundo, leituras incluídas.
-- **Áudio piora:** o áudio de até 5 MB é lido com a conexão já presa.
-
-**Resolver antes da fase 5**, porque com a IA cada envio passa a custar dinheiro. O que fazer:
-
-- Enfileirar fora da transação.
-- Tornar o limite atômico (`pg_advisory_xact_lock(usuarioId)` no início do service, ou um balde em memória por usuário).
-- Baixar o `spring.datasource.hikari.connection-timeout` para 3 a 5 s, para falhar rápido.
-- Confirmar que a `LimpezaDeMensagens` recupera uma mensagem cujo `enqueue` falhou depois do commit.
-- Cobrir o `confirmar` com um valor de três casas, esperando 400. O `TransacaoEntity.setValor` usa `setScale(2, UNNECESSARY)` e confia nessa validação.
+- **O problema:** o job ia para a fila num `@TransactionalEventListener`. O listener roda depois do commit, mas antes de a conexão da transação voltar ao pool, e o JobRunr pedia uma segunda conexão. Com tantos envios simultâneos quanto conexões (10), todos ficavam segurando uma e esperando outra: a API inteira parava 30 s e respondia 500. O limite de 10 por minuto não protegia, porque era "conta e depois insere", sem lock: envios simultâneos liam a mesma contagem e passavam juntos. Como o cadastro é aberto, qualquer conta nova derrubava a API para todo mundo.
+- **A correção:** o `MensagemService` valida a entrada e lê o áudio sem banco, grava numa transação curta (`TransactionTemplate`) e só depois chama `FilaDeMensagens.enfileirar`, que recusa rodar dentro de uma transação. O limite pega um `pg_advisory_xact_lock(usuarioId)` antes de contar. O Hikari desiste em 5 s em vez de 30 s. Se o `enqueue` falhar depois do commit, a `LimpezaDeMensagens` encerra a mensagem presa em `PROCESSANDO`.
+- **Testes:** `EnvioSemEsgotarConexoesTests` (pool de 2 conexões e 6 envios simultâneos) e `limiteValeTambemParaEnviosSimultaneos` (15 envios juntos, só 10 entram; antes entravam 12).
 
 Desvios do plano original, para ninguém procurar o que não existe:
 

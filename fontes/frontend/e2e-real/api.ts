@@ -70,15 +70,12 @@ export class ApiDoUsuario {
   }
 
   /**
-   * Vários lançamentos. Os envios vão um por vez: hoje o `POST /api/mensagens`
-   * segura uma conexão do banco e pede outra para pôr o job na fila, e uns dez
-   * envios simultâneos esgotam o pool da API (ver o `PLAN.md` do backend). A
-   * espera pelo rascunho e a confirmação correm em paralelo.
+   * Vários lançamentos, todos ao mesmo tempo, como um teste de carga pequeno do
+   * envio. A API aceita até 10 mensagens por minuto por pessoa: mais que isso
+   * responde 429.
    */
-  async lancarTodos(lancamentos: NovoLancamento[]): Promise<Transacao[]> {
-    const ids: number[] = [];
-    for (const lancamento of lancamentos) ids.push(await this.enviar(lancamento));
-    return Promise.all(ids.map((id, i) => this.confirmar(id, lancamentos[i])));
+  lancarTodos(lancamentos: NovoLancamento[]): Promise<Transacao[]> {
+    return Promise.all(lancamentos.map((lancamento) => this.lancar(lancamento)));
   }
 
   /** Manda a descrição como mensagem de texto e devolve o id da mensagem. */

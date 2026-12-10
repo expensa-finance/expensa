@@ -51,5 +51,5 @@ Importe `test` e `expect` de `./fixtures`, não de `@playwright/test`. As fixtur
 Cuidados:
 
 - **Contexto de API novo:** use `contextoDeApiLimpo`, não `playwright.request.newContext` direto. O Playwright aplica o `storageState` do teste ao contexto novo, que nasceria com a sessão do navegador. Um cadastro nele troca o id daquela sessão (proteção contra session fixation) e desloga o navegador.
-- **Muitos envios ao mesmo tempo:** crie vários lançamentos com `api.lancarTodos`, que manda as mensagens uma por vez. Uns dez `POST /api/mensagens` simultâneos esgotam o pool de conexões da API (pendência no `PLAN.md` do backend).
+- **Vários lançamentos:** use `api.lancarTodos`, que manda as mensagens ao mesmo tempo. A API aceita até 10 por minuto por pessoa; acima disso, 429.
 - **Erros de contrato:** `lerJson` mostra o caminho do campo que não bateu com o schema. Uma falha ali é diferença de contrato, não do teste.
