@@ -1,7 +1,7 @@
 # Único compose do repositório. Na raiz:
 #   1. copie .env.exemple para .env e troque a senha
 #   2. docker compose up -d                              só o banco (dia a dia)
-#      docker compose --profile completo up -d --build   banco, API e app
+#      docker compose --profile completo up -d --build   banco, API, worker e app
 #
 # Só o banco: é o que o `./mvnw spring-boot:run` sobe sozinho (ver
 # fontes/backend/src/main/resources/application-dev.properties), para a API e o
@@ -35,6 +35,8 @@ services:
     profiles: [completo]
     build: ./fontes/backend
     environment:
+      # Só enfileira as mensagens; quem processa é o worker.
+      SPRING_PROFILES_ACTIVE: api
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-expensa}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-expensa}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
@@ -47,6 +49,25 @@ services:
     # Exposta só para testar a API à mão (Postman, curl). O app usa o proxy do Nginx.
     ports:
       - "127.0.0.1:${API_PORT:-8082}:8082"
+    restart: unless-stopped
+
+  # Lê as mensagens da fila com a OpenAI (transcreve o áudio e extrai o gasto).
+  # Sem OPENAI_API_KEY no .env ele não sobe, e a gravação fica em "Entendendo".
+  # WORKER_PERFIL=worker-falso dispensa a chave: todo áudio vira o mesmo rascunho.
+  worker:
+    profiles: [completo]
+    build: ./fontes/backend
+    environment:
+      SPRING_PROFILES_ACTIVE: ${WORKER_PERFIL:-worker}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-expensa}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-expensa}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      IA_MODELO_CHAT: ${IA_MODELO_CHAT:-gpt-6-luna}
+      IA_MODELO_TRANSCRICAO: ${IA_MODELO_TRANSCRICAO:-gpt-transcribe}
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   web:
