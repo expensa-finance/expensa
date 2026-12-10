@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 /**
  * Faz o papel do navegador nos testes: guarda os cookies que a API grava
@@ -32,6 +33,15 @@ public class Navegador {
 
     public ResultActions postJson(String url, String json) throws Exception {
         return enviar(post(url).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    public ResultActions putJson(String url, String json) throws Exception {
+        return enviar(put(url).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    /** PUT sem o header CSRF, para testar a proteção. */
+    public ResultActions putJsonSemCsrf(String url, String json) throws Exception {
+        return executar(put(url).contentType(MediaType.APPLICATION_JSON).content(json), false);
     }
 
     /** POST sem o header CSRF, para testar a proteção. */
