@@ -26,7 +26,9 @@ function legenda(registro: RegistroPorVoz): string {
     case "enviando":
       return "Enviando o áudio.";
     case "processando":
-      return "Isso leva alguns segundos.";
+      return registro.demorando
+        ? "Está demorando um pouco mais que o normal. Pode continuar nesta tela."
+        : "Isso leva alguns segundos.";
     case "rascunho":
       return "Confira os dados ao lado.";
     case "erro":
