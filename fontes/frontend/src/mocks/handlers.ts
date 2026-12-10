@@ -213,6 +213,17 @@ export const handlers = [
     if (bloqueado) return bloqueado;
 
     const ehAudio = request.headers.get("Content-Type")?.startsWith("multipart/form-data") ?? false;
+    if (ehAudio) {
+      // As mesmas recusas do backend: sem áudio, ou duração que não é um inteiro.
+      const form = await request.formData();
+      if (!(form.get("audio") instanceof Blob)) {
+        return problema(400, "Confira os campos destacados.", { audio: "Envie o áudio." });
+      }
+      const duracao = form.get("duracaoSegundos");
+      if (duracao !== null && !/^\d+$/.test(String(duracao))) {
+        return problema(400, "Confira os campos destacados.", { duracaoSegundos: "Valor inválido." });
+      }
+    }
     const id = proximoId++;
     const mensagem: Mensagem = {
       id,

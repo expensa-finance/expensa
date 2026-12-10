@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { mensagemDeErro } from "../utils/api";
+import { mensagemDeErro, statusDoErro } from "../utils/api";
+import { acaoDoErroDeEnvio } from "../utils/erro-do-envio";
 import { useEnviarMensagemMutation } from "./use-enviar-mensagem-mutation";
 import { useGravador, type ErroGravador, type Gravacao } from "./use-gravador";
 import { useMensagemQuery } from "./use-mensagem-query";
@@ -88,7 +89,7 @@ export function useRegistroPorVoz({ barras }: { barras?: number } = {}) {
     fase = "enviando";
   } else if (isError) {
     fase = "erro";
-    erro = { mensagem: mensagemDeErro(erroDoEnvio), acao: "enviar" };
+    erro = { mensagem: mensagemDeErro(erroDoEnvio), acao: acaoDoErroDeEnvio(statusDoErro(erroDoEnvio)) };
   } else if (mensagemId !== undefined) {
     if (expirou) {
       fase = "erro";
