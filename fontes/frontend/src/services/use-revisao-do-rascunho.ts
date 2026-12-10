@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { confirmarRascunhoSchema, type Rascunho } from "../schemas/mensagem";
 import { formaPagamentoSchema, type FormaPagamento, type Transacao } from "../schemas/transacao";
 import { errosDeCampo, mensagemDeErro } from "../utils/api";
-import { campoParaDataHora, dataHoraParaCampo, lerValor } from "../utils/entrada-de-formulario";
+import { campoParaDataHora, dataHoraParaCampo, lerValor, mascararValor } from "../utils/entrada-de-formulario";
 import { formatarDecimal } from "../utils/formatters";
 import { useConfirmarRascunhoMutation } from "./use-rascunho-mutations";
 
@@ -20,7 +20,9 @@ const CAMPOS: readonly string[] = ["valor", "descricao", "categoriaId", "formaPa
 export function useRevisaoDoRascunho(rascunho: Rascunho, aoSalvar: (transacao: Transacao) => void) {
   const confirmar = useConfirmarRascunhoMutation(rascunho.id);
 
-  const [valorTexto, setValorTexto] = useState(rascunho.valor !== null ? formatarDecimal(rascunho.valor) : "");
+  const [valorTexto, setValorTexto] = useState(
+    rascunho.valor !== null ? mascararValor(formatarDecimal(rascunho.valor)) : "",
+  );
   const [editandoValor, setEditandoValor] = useState(rascunho.valor === null);
   const [descricao, setDescricao] = useState(rascunho.descricao ?? "");
   const [categoriaId, setCategoriaId] = useState<number | null>(rascunho.categoria?.id ?? null);
@@ -98,7 +100,7 @@ export function useRevisaoDoRascunho(rascunho: Rascunho, aoSalvar: (transacao: T
     editarValor: () => setEditandoValor(true),
     mudarValor: (texto: string) => {
       limparErro("valor");
-      setValorTexto(texto);
+      setValorTexto(mascararValor(texto));
     },
     mudarDescricao: (texto: string) => {
       limparErro("descricao");

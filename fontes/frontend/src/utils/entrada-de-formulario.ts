@@ -17,6 +17,23 @@ export function lerValor(texto: string): number | undefined {
   return /^\d+(\.\d{1,2})?$/.test(normal) ? Number(normal) : undefined;
 }
 
+/** Dígitos aceitos no valor: 10 antes da vírgula e 2 depois, o máximo da API. */
+const DIGITOS_DO_VALOR = 12;
+
+/**
+ * Máscara de dinheiro enquanto a pessoa digita, como nos apps de banco: os
+ * dígitos entram pela direita, os dois últimos são os centavos e os pontos de
+ * milhar aparecem sozinhos. "4290" → "42,90"; "100000000" → "1.000.000,00".
+ * Aceita texto já formatado ("R$ 1.842,60") e ignora dígitos além do máximo.
+ */
+export function mascararValor(texto: string): string {
+  const digitos = texto.replace(/\D/g, "").replace(/^0+/, "").slice(0, DIGITOS_DO_VALOR);
+  if (!digitos) return "";
+  const completo = digitos.padStart(3, "0");
+  const inteiro = completo.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${inteiro},${completo.slice(-2)}`;
+}
+
 /** ISO da API → texto de `<input type="datetime-local">` no fuso do aparelho (`2025-03-13T09:41`). */
 export function dataHoraParaCampo(iso: string): string {
   const data = parseData(iso);
