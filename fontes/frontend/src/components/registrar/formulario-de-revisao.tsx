@@ -69,7 +69,7 @@ export function FormularioDeRevisao({ rascunho, variante, aoSalvar, aoDescartar,
                 <span aria-hidden>R$</span>
                 <input
                   autoFocus
-                  inputMode="decimal"
+                  inputMode="numeric"
                   aria-label="Valor da despesa"
                   aria-invalid={r.erros.valor ? true : undefined}
                   placeholder="0,00"
