@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { campoParaDataHora, dataHoraParaCampo, lerIdDaUrl, lerValor } from "./entrada-de-formulario";
+import { campoParaDataHora, dataHoraParaCampo, lerIdDaUrl, lerValor, mascararValor } from "./entrada-de-formulario";
 
 describe("lerValor", () => {
   it.each([
@@ -14,6 +14,31 @@ describe("lerValor", () => {
 
   it.each(["", "abc", "-5", "1,234", "12,3,4"])("recusa %j", (texto) => {
     expect(lerValor(texto)).toBeUndefined();
+  });
+});
+
+describe("mascararValor", () => {
+  it.each([
+    ["4", "0,04"],
+    ["42", "0,42"],
+    ["4290", "42,90"],
+    ["1000000", "10.000,00"],
+    ["100000000", "1.000.000,00"],
+    ["1842,60", "1.842,60"], // valor inicial vindo de formatarDecimal
+    ["R$ 1.842,60", "1.842,60"], // colado já formatado
+    ["42,9", "4,29"], // apagou o último dígito
+    ["0,004", "0,04"],
+    ["9999999999999", "9.999.999.999,99"], // passou do máximo: ignora o dígito a mais
+  ])("%s → %s", (texto, esperado) => {
+    expect(mascararValor(texto)).toBe(esperado);
+  });
+
+  it.each(["", "0", "0,00", "abc"])("%j fica vazio", (texto) => {
+    expect(mascararValor(texto)).toBe("");
+  });
+
+  it("o texto mascarado volta como número", () => {
+    expect(lerValor(mascararValor("100000000"))).toBe(1_000_000);
   });
 });
 
