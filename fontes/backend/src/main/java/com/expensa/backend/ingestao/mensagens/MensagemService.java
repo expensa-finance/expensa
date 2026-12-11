@@ -7,7 +7,7 @@ import com.expensa.backend.comum.erro.excecoes.MuitasRequisicoesException;
 import com.expensa.backend.comum.erro.excecoes.RecursoNaoEncontradoException;
 import com.expensa.backend.comum.tempo.FusoHorario;
 import com.expensa.backend.ingestao.RascunhoRepository;
-import com.expensa.backend.ingestao.processamento.MensagemRecebidaEvent;
+import com.expensa.backend.ingestao.processamento.FilaDeMensagens;
 import com.expensa.backend.ingestao.rascunhos.RascunhoDto;
 import com.expensa.backend.mensagem.AnexoEntity;
 import com.expensa.backend.mensagem.AnexoRepository;
@@ -23,15 +23,21 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Recebe o que o usuário manda para registrar um gasto (áudio ou texto), grava e
  * põe na fila. O resultado sai por {@link #buscar}, que o front consulta até o
  * status sair de {@code PROCESSANDO}.
+ *
+ * <p>O envio tem três passos, nesta ordem: validar a entrada (sem banco), gravar
+ * numa transação curta e, depois do commit, enfileirar. Nunca enfileire dentro da
+ * transação: o JobRunr pega outra conexão do pool, e cada envio seguraria duas ao
+ * mesmo tempo (ver {@link FilaDeMensagens}).
  */
 @Service
 @RequiredArgsConstructor
@@ -48,16 +54,16 @@ public class MensagemService {
     private final MensagemRepository mensagens;
     private final AnexoRepository anexos;
     private final RascunhoRepository rascunhos;
-    private final ApplicationEventPublisher eventos;
+    private final FilaDeMensagens fila;
+    private final TransactionTemplate transacao;
+    private final JdbcTemplate jdbc;
     private final Clock relogio;
 
     /**
      * @param duracaoSegundos informada pelo cliente; só é usada como referência
      *     (o {@code .webm} do Chrome sai sem duração). O limite real é o tamanho.
      */
-    @Transactional
     public MensagemDto enviarAudio(Long usuarioId, MultipartFile audio, Integer duracaoSegundos) {
-        exigirDentroDoLimite(usuarioId);
         if (audio == null || audio.isEmpty()) {
             throw new EntradaInvalidaException(Map.of("audio", "Envie o áudio."));
         }
@@ -74,18 +80,24 @@ public class MensagemService {
                 .orElseThrow(() -> new ConteudoNaoSuportadoException(
                         "Formato de áudio não suportado. Grave de novo pelo app."));
 
-        var mensagem = mensagens.save(MensagemEntity.deAudio(usuarioId, duracaoSegundos == null ? 0 : duracaoSegundos));
-        anexos.save(new AnexoEntity(mensagem, formato, conteudo));
-        eventos.publishEvent(new MensagemRecebidaEvent(mensagem.getId(), usuarioId));
-        return MensagemDto.de(mensagem, null);
+        // O áudio já foi lido acima, sem conexão presa: a transação só grava.
+        MensagemDto gravada = transacao.execute(status -> {
+            exigirDentroDoLimite(usuarioId);
+            var mensagem = mensagens.save(MensagemEntity.deAudio(usuarioId, duracaoSegundos == null ? 0 : duracaoSegundos));
+            anexos.save(new AnexoEntity(mensagem, formato, conteudo));
+            return MensagemDto.de(mensagem, null);
+        });
+        fila.enfileirar(gravada.id(), usuarioId);
+        return gravada;
     }
 
-    @Transactional
     public MensagemDto enviarTexto(Long usuarioId, String texto) {
-        exigirDentroDoLimite(usuarioId);
-        var mensagem = mensagens.save(MensagemEntity.deTexto(usuarioId, texto.strip()));
-        eventos.publishEvent(new MensagemRecebidaEvent(mensagem.getId(), usuarioId));
-        return MensagemDto.de(mensagem, null);
+        MensagemDto gravada = transacao.execute(status -> {
+            exigirDentroDoLimite(usuarioId);
+            return MensagemDto.de(mensagens.save(MensagemEntity.deTexto(usuarioId, texto.strip())), null);
+        });
+        fila.enfileirar(gravada.id(), usuarioId);
+        return gravada;
     }
 
     /** A mensagem e, se já estiver em {@code RASCUNHO}, o rascunho. De outro usuário: 404. */
@@ -99,7 +111,14 @@ public class MensagemService {
         return MensagemDto.de(mensagem, rascunho);
     }
 
+    /**
+     * Chame dentro da transação que grava a mensagem. O lock por usuário faz a
+     * contagem e o insert de envios simultâneos da mesma pessoa acontecerem um de
+     * cada vez: sem ele, todos liam a mesma contagem e passavam juntos. O lock é
+     * do Postgres e sai sozinho no commit ou no rollback.
+     */
     private void exigirDentroDoLimite(Long usuarioId) {
+        jdbc.query("select pg_advisory_xact_lock(?)", resultado -> null, usuarioId);
         Instant agora = relogio.instant();
         if (mensagens.countByUsuarioIdAndCriadoEmAfter(usuarioId, agora.minus(Duration.ofMinutes(1))) >= MAXIMO_POR_MINUTO) {
             throw new MuitasRequisicoesException("Muitos envios seguidos. Espere um minuto e tente de novo.");

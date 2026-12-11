@@ -3,6 +3,8 @@ package com.expensa.backend.ingestao;
 import com.expensa.backend.TestcontainersConfiguration;
 import com.expensa.backend.categoria.CategoriaEntity;
 import com.expensa.backend.categoria.CategoriaRepository;
+import com.expensa.backend.comum.erro.excecoes.MuitasRequisicoesException;
+import com.expensa.backend.ingestao.mensagens.MensagemService;
 import com.expensa.backend.ingestao.processamento.LimpezaDeMensagens;
 import com.expensa.backend.ingestao.processamento.ProcessadorDeMensagem;
 import com.expensa.backend.ingestao.processamento.ProcessarMensagemJob;
@@ -11,7 +13,13 @@ import com.expensa.backend.suporte.Audios;
 import com.expensa.backend.suporte.ContaDeTeste;
 import com.expensa.backend.suporte.Navegador;
 import com.jayway.jsonpath.JsonPath;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +65,9 @@ class MensagemERascunhoTests {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    MensagemService mensagemService;
 
     @MockitoSpyBean
     ProcessadorDeMensagem processador;
@@ -124,6 +135,39 @@ class MensagemERascunhoTests {
         enviarTexto(ana, "café 5 reais")
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.detail").value(startsWith("Muitos envios seguidos")));
+    }
+
+    /**
+     * O limite era "conta e depois insere", sem lock: envios simultâneos liam a
+     * mesma contagem e passavam todos. Aqui 15 saem juntos e só 10 podem entrar.
+     */
+    @Test
+    void limiteValeTambemParaEnviosSimultaneos() throws Exception {
+        int tentativas = 15;
+        var largada = new CountDownLatch(1);
+        List<Future<Boolean>> resultados = new ArrayList<>();
+        try (var threads = Executors.newFixedThreadPool(tentativas)) {
+            for (int i = 0; i < tentativas; i++) {
+                resultados.add(threads.submit(() -> {
+                    largada.await();
+                    try {
+                        mensagemService.enviarTexto(ana.id(), "café 5 reais");
+                        return true;
+                    } catch (MuitasRequisicoesException recusado) {
+                        return false;
+                    }
+                }));
+            }
+            largada.countDown();
+            long aceitos = 0;
+            for (Future<Boolean> resultado : resultados) {
+                if (resultado.get(30, TimeUnit.SECONDS)) {
+                    aceitos++;
+                }
+            }
+
+            assertThat(aceitos).isEqualTo(10);
+        }
     }
 
     // ── Processamento e consulta ──────────────────────────────────────────
@@ -210,6 +254,13 @@ class MensagemERascunhoTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros.valor").exists())
                 .andExpect(jsonPath("$.erros.descricao").value("Informe o local."));
+        // Três casas: recusado aqui, antes de chegar ao setScale(2, UNNECESSARY) da entidade.
+        ana.navegador().postJson("/api/rascunhos/" + rascunho + "/confirmar", """
+                { "valor": 10.555, "descricao": "Café", "categoriaId": 2, "formaPagamento": null,
+                  "conta": null, "dataHora": "2025-03-13T08:12:00-03:00" }
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erros.valor").value("Use no máximo duas casas decimais."));
 
         // Nada foi gravado: o rascunho continua lá.
         ana.navegador().get("/api/mensagens/" + mensagem).andExpect(jsonPath("$.status").value("RASCUNHO"));

@@ -30,6 +30,7 @@ API do Expensa, um SaaS de gastos com IA. Todos os usuários ficam nas mesmas ta
 - As tabelas do cliente (`mensagem`, `rascunho`, `transacao`, `orcamento`) têm `usuario_id bigint not null` com FK para `usuario`. Em `categoria`, `usuario_id` nulo marca as categorias padrão, que valem para todos. `role` é global.
 - Os repositórios dessas tabelas só têm métodos que recebem o usuário (`findByIdAndUsuarioId`, `findAllByUsuarioIdAnd...`); nunca `findById` sozinho. Ao gravar, o service preenche `usuario_id` com o valor da sessão e ignora o que vier no DTO.
 - Jobs do JobRunr recebem `usuarioId` por parâmetro e o repassam aos mesmos services.
+- Enfileire job **depois do commit e fora da transação** (`FilaDeMensagens.enfileirar`, que recusa rodar dentro de uma). O JobRunr pega outra conexão do pool: dentro da transação, cada requisição seguraria duas, e envios simultâneos travariam a API.
 - Toda migração nova de tabela do cliente leva: `usuario_id bigint not null` com FK, índices começando por `usuario_id` e `unique` incluindo `usuario_id` (a exceção é `usuario.email`, único na plataforma). Quando uma tabela aponta para outra do cliente, use FK composta `(id, usuario_id)` para o banco recusar a mistura de usuários.
 - Acessar um recurso de outro usuário devolve `404`, não `403`, para não revelar que o id existe.
 - Row Level Security é opcional (ver `ARCHITECTURE.md`, seção 5) e ainda não está ligado.
