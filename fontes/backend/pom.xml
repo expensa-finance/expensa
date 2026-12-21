@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.expensa</groupId>
@@ -28,8 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
-		<jobrunr.version>9.1.0</jobrunr.version>
-		<spring-ai.version>2.1.0</spring-ai.version>
+		<jobrunr.version>9.1.1</jobrunr.version>
+		<spring-ai.version>2.1.1</spring-ai.version>
 		<sonar.projectKey>expensa-finance_expensa-backend</sonar.projectKey>
 		<sonar.organization>expensa-finance</sonar.organization>
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
